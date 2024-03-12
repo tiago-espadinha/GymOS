@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Input, Label, Select, Divider } from "../../shared";
+import { Input, Label, PillButton } from "../../shared";
 import { today, formatDate } from "../../../utils/date";
 import { ExerciseLog, TrainingPlan, WorkoutSession } from "../../../types";
-import { computeMetric, getExerciseMeta } from "../../../utils/metrics";
 import {
   ActiveSession,
   fromPlan,
@@ -11,8 +10,13 @@ import {
   isLoggedSet,
 } from "../../../utils/activeSession";
 import { generateId } from "../../../utils/id";
-import ExerciseLogger from "../ExerciseLogger";
+import { clearSessionRests } from "../../../utils/restTimers";
+import FinishScreen from "../FinishScreen";
+import LogHome from "../LogHome";
+import SessionList from "../SessionList";
 import "./LogTab.css";
+
+const FINISH_ID = "logTabFinish";
 
 interface LogTabProps {
   plans: TrainingPlan[];
@@ -37,24 +41,26 @@ export function LogTab({
 }: LogTabProps) {
   const [homeDate, setHomeDate] = useState(today());
   const [saved, setSaved] = useState("");
+  const [finishing, setFinishing] = useState(false);
 
-  const titleRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const inSession = Boolean(session);
 
   // Starting or ending a session removes the button that was focused, so move
   // focus to the title instead of letting it fall back to the top of the page.
+  // Back to logging returns to the Finish pill that opened the Done screen.
   const mounted = useRef(false);
+  const backFromFinish = useRef(false);
   useEffect(() => {
-    if (mounted.current || inSession) titleRef.current?.focus();
+    if (backFromFinish.current) document.getElementById(FINISH_ID)?.focus();
+    else if (mounted.current || inSession) titleRef.current?.focus();
+    backFromFinish.current = false;
     mounted.current = true;
-  }, [inSession]);
+  }, [inSession, finishing]);
 
   const editingId = session?.editingId;
-  const date = session ? session.date : homeDate;
 
-  const handlePlanChange = (id: string) => {
-    const plan = plans.find((p) => p.id === id);
-    if (!plan) return;
+  const startPlan = (plan: TrainingPlan) => {
     setSaved("");
     onBegin(fromPlan(plan, homeDate));
   };
@@ -70,6 +76,8 @@ export function LogTab({
       const question = editingId ? "Discard your changes?" : "Discard this session?";
       if (!window.confirm(question)) return;
     }
+    if (session) clearSessionRests(session.exercises);
+    setFinishing(false);
     onEnd();
   };
 
@@ -99,6 +107,8 @@ export function LogTab({
     }
     setSaved(editingId ? "✓ Session updated!" : "✓ Session saved!");
     setTimeout(() => setSaved(""), 4000);
+    clearSessionRests(session.exercises);
+    setFinishing(false);
     onEnd();
   };
 
@@ -108,166 +118,96 @@ export function LogTab({
     }
   };
 
-  const recent = sessions.slice(0, 6);
+  const canFinish = session ? hasLoggedSets(session) : false;
 
+  // The status region stays mounted while the Done screen shows, so a save
+  // message that appears on Save is announced.
   return (
     <div>
-      <div className="logTabTitle" ref={titleRef} tabIndex={-1}>
-        {editingId ? "Edit Session" : "Log Session"}
-      </div>
+      {!(session && finishing) && (
+        <h1 className={session ? "logTabTitle" : "logTabTitle logTabTitle--home"} ref={titleRef} tabIndex={-1}>
+          {editingId ? "Edit Session" : session ? "Log Session" : "Log"}
+        </h1>
+      )}
 
       <div role="status" className="logTabSaved">
         {saved}
       </div>
 
-      {session?.editingId && (
-        <div className="logTabEditing">
-          <div className="logTabEditingText">
-            <span>✏</span>
-            <span>
-              Editing session · {session.planName} · {formatDate(date)}
-            </span>
-          </div>
-        </div>
-      )}
-
-      <div className="logTabForm">
-        {session ? (
-          <div className="logTabPlanName">{session.planName}</div>
-        ) : (
-          <div>
-            <Label>Training Plan</Label>
-            <Select value="" onChange={handlePlanChange} ariaLabel="Training plan">
-              <option value="">Select a plan...</option>
-              {plans
-                .filter((p) => !p.isArchived)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-            </Select>
-          </div>
-        )}
-        <div>
-          <Label>Date</Label>
-          <Input
-            value={date}
-            onChange={(d) => (session ? onUpdate({ date: d }) : setHomeDate(d))}
-            type="date"
-            ariaLabel="Session date"
-            style={{ width: "160px" }}
-          />
-        </div>
-      </div>
-
-      {session ? (
-        <>
-          <div className="logTabExercises">
-            {session.exercises.map((ex) => (
-              <ExerciseLogger
-                key={ex.id}
-                exercise={ex}
-                onChange={onUpdateExercise}
-              />
-            ))}
-          </div>
-          <div className="logTabNotes">
-            <Label>Session Notes (optional)</Label>
-            <Input
-              value={session.notes}
-              onChange={(notes) => onUpdate({ notes })}
-              placeholder="How did it go? Any PRs or setbacks?"
-              ariaLabel="Session notes"
-            />
-          </div>
-          <div className="logTabActions">
-            <Button onClick={saveSession}>
-              {editingId ? "Update Session" : "Save Session"}
-            </Button>
-            <Button onClick={cancelSession} variant="ghost">
-              Cancel
-            </Button>
-          </div>
-        </>
+      {session && finishing ? (
+        <FinishScreen
+          session={session}
+          onNotes={(notes) => onUpdate({ notes })}
+          onSave={saveSession}
+          onBack={() => {
+            backFromFinish.current = true;
+            setFinishing(false);
+          }}
+          onCancel={cancelSession}
+        />
       ) : (
-        <div className="logTabEmpty">
-          Select a training plan to begin logging
-        </div>
-      )}
-
-      {!session && recent.length > 0 && (
         <>
-          <Divider />
-          <div className="logTabRecentTitle">Recent Sessions</div>
-          <div className="logTabRecentList">
-            {recent.map((s) => {
-              const totalVol = s.exercises.reduce(
-                (sum, ex) =>
-                  sum +
-                  ex.sets.reduce(
-                    (sv, st) =>
-                      sv +
-                      (parseFloat(st.weight) || 0) * (parseInt(st.reps) || 0),
-                    0,
-                  ),
-                0,
-              );
-              return (
-                <div
-                  key={s.id}
-                  className="logTabRecentItem"
+          {session?.editingId && (
+            <div className="logTabEditing">
+              <div className="logTabEditingText">
+                <span>✏</span>
+                <span>
+                  Editing session · {session.planName} · {formatDate(session.date)}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {session && (
+            <div className="logTabForm">
+              <div className="logTabPlanName">{session.planName}</div>
+              <div>
+                <Label>Date</Label>
+                <Input
+                  value={session.date}
+                  onChange={(d) => onUpdate({ date: d })}
+                  type="date"
+                  ariaLabel="Session date"
+                  style={{ width: "160px" }}
+                />
+              </div>
+            </div>
+          )}
+
+          {session ? (
+            <>
+              <SessionList exercises={session.exercises} onChangeExercise={onUpdateExercise} />
+              <div className="logTabActions">
+                <PillButton
+                  id={FINISH_ID}
+                  variant="outline-white"
+                  onClick={() => setFinishing(true)}
+                  disabled={!canFinish}
+                  aria-label="Finish session"
                 >
-                  <div className="logTabRecentHeader">
-                    <div className="logTabRecentInfo">
-                      <span className="logTabRecentPlanName">{s.planName}</span>
-                      {s.notes && (
-                        <span className="logTabRecentNotes">{s.notes}</span>
-                      )}
-                    </div>
-                    <div className="logTabRecentData">
-                      {totalVol > 0 && (
-                        <span className="logTabRecentVolume">
-                          {totalVol.toFixed(0)} kg
-                        </span>
-                      )}
-                      <span className="logTabRecentDate">
-                        {formatDate(s.date)}
-                      </span>
-                    </div>
-                    <div className="logTabRecentActions">
-                      <Button onClick={() => startEdit(s)} variant="ghost" small>
-                        Edit
-                      </Button>
-                      <button
-                        onClick={() => deleteSession(s.id)}
-                        className="logTabDeleteButton"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  </div>
-                  <div className="logTabRecentExercises">
-                    {s.exercises.map((ex) => {
-                      const avg = computeMetric(ex.sets, getExerciseMeta(ex), "average");
-                      return (
-                        <div key={ex.id} className="logTabRecentExercise">
-                          {ex.name}:{" "}
-                          <span className="logTabRecentExerciseWeight">
-                            {avg ? avg.label : "—"}
-                          </span>
-                          <span className="logTabRecentExerciseSets">
-                            {" "}
-                            ×{ex.sets.length}s
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  Finish
+                </PillButton>
+                {!canFinish && (
+                  <>
+                    <span className="logTabHint">Log a set to finish.</span>
+                    <button type="button" className="textLink" onClick={cancelSession}>
+                      Cancel
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          ) : (
+            <LogHome
+              plans={plans}
+              sessions={sessions}
+              date={homeDate}
+              onDateChange={setHomeDate}
+              onStart={startPlan}
+              onEdit={startEdit}
+              onDelete={deleteSession}
+            />
+          )}
         </>
       )}
     </div>
