@@ -67,31 +67,36 @@ function escapeCSV(val: string): string {
   return val;
 }
 
-export function importFromCSV(csv: string): {
+export interface CSVImport {
   plans: TrainingPlan[];
   sessions: WorkoutSession[];
-} {
-  const lines = csv.split("\n");
-  if (lines.length === 0) return { plans: [], sessions: [] };
+  /** Rows left out because a column or a required field was missing. */
+  skippedRows: number;
+}
 
-  const header = lines[0].trim();
+export function importFromCSV(csv: string): CSVImport {
+  const records = parseCSV(csv);
+
+  const header = records[0].join(",").trim();
   const isCurrent = header === CSV_HEADER;
   const isLegacy = header === LEGACY_CSV_HEADER;
   if (!isCurrent && !isLegacy) {
-    throw new Error("Invalid CSV format: Header mismatch.");
+    throw new Error("The first line does not match a GymOS export, so nothing was read.");
   }
 
   const plansMap = new Map<string, TrainingPlan>();
   const sessionRows: string[][] = [];
+  let skippedRows = 0;
 
   // First pass: Build Plans and collect session rows
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (!line) continue;
+  for (let i = 1; i < records.length; i++) {
+    const parts = records[i];
+    if (isBlank(parts)) continue;
 
-    const parts = parseCSVLine(line);
-    const minCols = isCurrent ? 12 : 8;
-    if (parts.length < minCols) continue;
+    if (!isWellFormed(parts, isCurrent)) {
+      skippedRows++;
+      continue;
+    }
 
     const type = parts[0];
     const name = parts[2];
@@ -120,7 +125,7 @@ export function importFromCSV(csv: string): {
           trackingType,
         });
       }
-    } else if (type === "session") {
+    } else {
       sessionRows.push(parts);
     }
   }
@@ -193,30 +198,71 @@ export function importFromCSV(csv: string): {
   return {
     plans: Array.from(plansMap.values()),
     sessions: Array.from(sessionsMap.values()),
+    skippedRows,
   };
 }
 
-function parseCSVLine(line: string): string[] {
-  const result = [];
-  let current = "";
+const CATEGORIES: readonly string[] = ["strength", "calisthenics", "cardio"] satisfies ExerciseCategory[];
+const TRACKING_TYPES: readonly string[] = ["reps", "time"] satisfies TrackingType[];
+
+// A row needs every column, a known type, a plan name and an exercise name; a session row also needs its date.
+// Category and tracking are checked because timers and presets look them up and would fail on an unknown value.
+function isWellFormed(parts: string[], isCurrent: boolean): boolean {
+  if (parts.length < (isCurrent ? 12 : 8)) return false;
+  const [type, date, name, , exercise, , category, tracking] = parts;
+  if (type !== "plan" && type !== "session") return false;
+  if (!name || !exercise) return false;
+  if (isCurrent && (!CATEGORIES.includes(category) || !TRACKING_TYPES.includes(tracking))) return false;
+  return type === "plan" || Boolean(date);
+}
+
+// Splits the file into records. A line break inside a quoted field belongs to the field,
+// so notes written with several lines survive the round trip. CRLF and LF both end a record.
+function parseCSV(text: string): string[][] {
+  const records: string[][] = [];
+  let record: string[] = [];
+  let field = "";
   let inQuotes = false;
 
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i];
-    if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
+  // Whitespace around a row is dropped, as a hand-edited file may indent or pad it.
+  const endRecord = () => {
+    record.push(field);
+    record[0] = record[0].trimStart();
+    record[record.length - 1] = record[record.length - 1].trimEnd();
+    records.push(record);
+    record = [];
+    field = "";
+  };
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    // A quote opens a quoted value only at the start of a field; elsewhere it is a literal character.
+    if (char === '"' && (inQuotes || field === "")) {
+      if (inQuotes && text[i + 1] === '"') {
+        field += '"';
         i++;
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (char === "," && !inQuotes) {
-      result.push(current);
-      current = "";
-    } else {
-      current += char;
+    } else if (inQuotes) {
+      field += char;
+    } else if (char === ",") {
+      record.push(field);
+      field = "";
+    } else if (char === "\n") {
+      endRecord();
+    } else if (char !== "\r") {
+      field += char;
     }
   }
-  result.push(current);
-  return result;
+  // An open quote at the end means the rest of the file would collapse into one field.
+  if (inQuotes) {
+    throw new Error("A quoted value is never closed, so nothing was read.");
+  }
+  endRecord();
+  return records;
+}
+
+function isBlank(record: string[]): boolean {
+  return record.length === 1 && record[0].trim() === "";
 }
