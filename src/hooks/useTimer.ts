@@ -71,6 +71,13 @@ export function readRunningTimer(
   };
 }
 
+// Time a timer another component owns has run so far, paused or not; 0 when there is none.
+export function readElapsedMs(timerId: string, now: number): number {
+  const state = loadPersisted(timerId);
+  if (!state) return 0;
+  return state.accumulatedMs + (state.isRunning && state.startedAt !== null ? Math.max(0, now - state.startedAt) : 0);
+}
+
 // Forgets a timer another component owned, e.g. when its session has ended.
 export function clearTimer(timerId: string) {
   clearPersisted(timerId);
@@ -87,9 +94,9 @@ export function formatClock(ms: number): string {
   return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 }
 
-// A rest clock: the time left, then "+m:ss" once the rest is over.
+// A rest clock: the time left, then "+m:ss" from the moment the rest is over.
 export function formatRestClock(remainingMs: number, overtimeMs: number): string {
-  if (overtimeMs <= 0) return formatClock(remainingMs);
+  if (remainingMs > 0) return formatClock(remainingMs);
   return `+${formatClock(overtimeMs).replace(/^0(?=\d:)/, "")}`;
 }
 

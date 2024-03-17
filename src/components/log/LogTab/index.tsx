@@ -1,16 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Input, Label, PillButton } from "../../shared";
-import { today, formatDate } from "../../../utils/date";
+import { PillButton, PrimaryButton } from "../../shared";
+import { today, formatDate, formatDateMeta } from "../../../utils/date";
 import { ExerciseLog, TrainingPlan, WorkoutSession } from "../../../types";
 import {
   ActiveSession,
   fromPlan,
   fromSaved,
   hasLoggedSets,
-  isLoggedSet,
+  toWorkoutSession,
 } from "../../../utils/activeSession";
 import { generateId } from "../../../utils/id";
+import { exportToCSV } from "../../../utils/csv";
+import { downloadCSV } from "../../../utils/download";
 import { clearSessionRests } from "../../../utils/restTimers";
+import { sessionTotals } from "../../../utils/sessionList";
+import { allExercisesDone } from "../../../utils/setModel";
 import FinishScreen from "../FinishScreen";
 import LogHome from "../LogHome";
 import SessionList from "../SessionList";
@@ -22,26 +26,37 @@ interface LogTabProps {
   plans: TrainingPlan[];
   sessions: WorkoutSession[];
   setSessions: (sessions: WorkoutSession[]) => void;
+  /** Stores sessions and reports whether the browser kept them. */
+  commitSessions: (sessions: WorkoutSession[]) => boolean;
   session: ActiveSession | null;
   onBegin: (session: ActiveSession) => void;
   onUpdate: (patch: Partial<ActiveSession>) => void;
   onUpdateExercise: (exercise: ExerciseLog) => void;
   onEnd: () => void;
+  onNewPlan: () => void;
+  onImport: () => void;
 }
 
 export function LogTab({
   plans,
   sessions,
   setSessions,
+  commitSessions,
   session,
   onBegin,
   onUpdate,
   onUpdateExercise,
   onEnd,
+  onNewPlan,
+  onImport,
 }: LogTabProps) {
   const [homeDate, setHomeDate] = useState(today());
-  const [saved, setSaved] = useState("");
+  // The session saved or updated since Log home was last shown; its row is marked in Recent.
+  const [justSaved, setJustSaved] = useState<{ id: string; planName: string; updated: boolean } | null>(null);
+  const [deleted, setDeleted] = useState("");
   const [finishing, setFinishing] = useState(false);
+  // Refused Saves in a row on the Done screen; 0 once a save lands or Done closes.
+  const [saveFailures, setSaveFailures] = useState(0);
 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const inSession = Boolean(session);
@@ -61,12 +76,14 @@ export function LogTab({
   const editingId = session?.editingId;
 
   const startPlan = (plan: TrainingPlan) => {
-    setSaved("");
+    setJustSaved(null);
+    setDeleted("");
     onBegin(fromPlan(plan, homeDate));
   };
 
   const startEdit = (previous: WorkoutSession) => {
-    setSaved("");
+    setJustSaved(null);
+    setDeleted("");
     onBegin(fromSaved(previous));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -77,6 +94,7 @@ export function LogTab({
       if (!window.confirm(question)) return;
     }
     if (session) clearSessionRests(session.exercises);
+    setSaveFailures(0);
     setFinishing(false);
     onEnd();
   };
@@ -84,66 +102,75 @@ export function LogTab({
   const saveSession = () => {
     if (!session) return;
 
-    const validEx = session.exercises
-      .map((ex) => ({ ...ex, sets: ex.sets.filter(isLoggedSet) }))
-      .filter((ex) => ex.sets.length > 0);
+    const id = editingId ?? generateId();
+    const stored = toWorkoutSession(session, id);
+    if (!stored) return;
 
-    if (validEx.length === 0) return;
-
-    const payload = {
-      planId: session.planId,
-      planName: session.planName,
-      date: session.date,
-      notes: session.notes.trim(),
-      exercises: validEx,
-    };
-
-    if (editingId) {
-      setSessions(
-        sessions.map((s) => (s.id === editingId ? { ...s, ...payload } : s)),
-      );
-    } else {
-      setSessions([{ id: generateId(), ...payload }, ...sessions]);
+    const next = editingId
+      ? sessions.map((s) => (s.id === editingId ? { ...s, ...stored } : s))
+      : [stored, ...sessions];
+    // A refused write keeps the Done screen open with the notes, so nothing is lost.
+    if (!commitSessions(next)) {
+      setSaveFailures((n) => n + 1);
+      return;
     }
-    setSaved(editingId ? "✓ Session updated!" : "✓ Session saved!");
-    setTimeout(() => setSaved(""), 4000);
+    setSaveFailures(0);
+    setJustSaved({ id, planName: session.planName, updated: Boolean(editingId) });
     clearSessionRests(session.exercises);
     setFinishing(false);
     onEnd();
   };
 
-  const deleteSession = (id: string) => {
-    if (window.confirm("Delete this session?")) {
-      setSessions(sessions.filter((s) => s.id !== id));
-    }
+  const downloadSession = () => {
+    const unsaved = session && toWorkoutSession(session, editingId ?? "");
+    if (unsaved) downloadCSV(exportToCSV([], [unsaved]), `gymos_session_${unsaved.date}.csv`);
+  };
+
+  // Only a saved session being edited can be deleted; the confirm sheet has asked already.
+  const deleteSession = () => {
+    if (!session || !editingId) return;
+    setSessions(sessions.filter((s) => s.id !== editingId));
+    clearSessionRests(session.exercises);
+    setJustSaved(null);
+    setDeleted(`${session.planName} session deleted`);
+    setSaveFailures(0);
+    setFinishing(false);
+    onEnd();
   };
 
   const canFinish = session ? hasLoggedSets(session) : false;
+  const allDone = session ? allExercisesDone(session.exercises) : false;
+  const loggedSets = session ? sessionTotals(session.exercises).sets : 0;
 
   // The status region stays mounted while the Done screen shows, so a save
   // message that appears on Save is announced.
   return (
     <div>
-      {!(session && finishing) && (
-        <h1 className={session ? "logTabTitle" : "logTabTitle logTabTitle--home"} ref={titleRef} tabIndex={-1}>
-          {editingId ? "Edit Session" : session ? "Log Session" : "Log"}
+      {!session && (
+        <h1 className="logTabTitle visuallyHidden" ref={titleRef} tabIndex={-1}>
+          Log
         </h1>
       )}
 
-      <div role="status" className="logTabSaved">
-        {saved}
+      <div role="status" className="visuallyHidden">
+        {justSaved ? `${justSaved.planName} session ${justSaved.updated ? "updated" : "saved"}` : deleted}
       </div>
 
       {session && finishing ? (
         <FinishScreen
           session={session}
           onNotes={(notes) => onUpdate({ notes })}
+          onDate={(date) => onUpdate({ date })}
           onSave={saveSession}
+          saveFailures={saveFailures}
+          onDownload={downloadSession}
           onBack={() => {
             backFromFinish.current = true;
+            setSaveFailures(0);
             setFinishing(false);
           }}
           onCancel={cancelSession}
+          onDelete={deleteSession}
         />
       ) : (
         <>
@@ -158,45 +185,61 @@ export function LogTab({
             </div>
           )}
 
-          {session && (
-            <div className="logTabForm">
-              <div className="logTabPlanName">{session.planName}</div>
-              <div>
-                <Label>Date</Label>
-                <Input
-                  value={session.date}
-                  onChange={(d) => onUpdate({ date: d })}
-                  type="date"
-                  ariaLabel="Session date"
-                  style={{ width: "160px" }}
-                />
-              </div>
-            </div>
-          )}
-
           {session ? (
-            <>
-              <SessionList exercises={session.exercises} onChangeExercise={onUpdateExercise} />
-              <div className="logTabActions">
-                <PillButton
-                  id={FINISH_ID}
-                  variant="outline-white"
-                  onClick={() => setFinishing(true)}
-                  disabled={!canFinish}
-                  aria-label="Finish session"
-                >
-                  Finish
-                </PillButton>
-                {!canFinish && (
-                  <>
-                    <span className="logTabHint">Log a set to finish.</span>
-                    <button type="button" className="textLink" onClick={cancelSession}>
-                      Cancel
-                    </button>
-                  </>
-                )}
-              </div>
-            </>
+            <SessionList
+              planName={session.planName}
+              exercises={session.exercises}
+              onChangeExercise={onUpdateExercise}
+              sessions={sessions}
+              editingId={editingId}
+              header={
+                <header className="logTabHeader">
+                  <div className="logTabHeading">
+                    <span className="logTabMeta">
+                      {formatDateMeta(session.date)} · {loggedSets} {loggedSets === 1 ? "set" : "sets"}
+                    </span>
+                    <h1 className="logTabSessionTitle" ref={titleRef} tabIndex={-1}>
+                      {session.planName}
+                    </h1>
+                  </div>
+                  <PillButton
+                    id={FINISH_ID}
+                    variant={allDone ? "white" : "outline-white"}
+                    onClick={() => setFinishing(true)}
+                    disabled={!canFinish}
+                    aria-label="Finish session"
+                  >
+                    Finish
+                  </PillButton>
+                </header>
+              }
+              actions={
+                <>
+                  {!canFinish && (
+                    <div className="logTabActions">
+                      <span className="logTabHint">Log a set to finish.</span>
+                      <button type="button" className="textLink" onClick={cancelSession}>
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                  {/* The status stays mounted so "all done" is announced when it appears. */}
+                  <div className={`logTabDoneBar${allDone ? "" : " logTabDoneBar--empty"}`}>
+                    <span role="status" className="logTabDoneStatus">
+                      {allDone && (
+                        <>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M4 12l5 5L20 6" />
+                          </svg>
+                          All {session.exercises.length} exercises done
+                        </>
+                      )}
+                    </span>
+                    {allDone && <PrimaryButton onClick={() => setFinishing(true)}>Finish session</PrimaryButton>}
+                  </div>
+                </>
+              }
+            />
           ) : (
             <LogHome
               plans={plans}
@@ -205,7 +248,9 @@ export function LogTab({
               onDateChange={setHomeDate}
               onStart={startPlan}
               onEdit={startEdit}
-              onDelete={deleteSession}
+              justSaved={justSaved && { id: justSaved.id, label: justSaved.updated ? "Just updated" : "Just saved" }}
+              onNewPlan={onNewPlan}
+              onImport={onImport}
             />
           )}
         </>
