@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { finishButton, logSet } from './log-set'
 
 const plan = {
   id: 'p1',
@@ -19,13 +20,10 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: 'Start Push day' }).click()
 })
 
-const finishButton = (page: Page) => page.getByRole('button', { name: 'Finish session' })
-
 const logBench = async (page: Page) => {
   await page.getByRole('button', { name: /^Bench press/ }).click()
-  const inputs = page.locator('input[placeholder="0"]:visible')
-  await inputs.nth(0).fill('60')
-  await inputs.nth(1).fill('8')
+  await logSet(page, '60', '8')
+  await page.getByRole('button', { name: 'All exercises' }).click()
 }
 
 test('Finish is disabled until a set is logged, and an empty session can be cancelled', async ({ page }) => {
@@ -47,7 +45,8 @@ test('the Done screen totals the logged sets only', async ({ page }) => {
 
 test('kg moved is left out when nothing was lifted', async ({ page }) => {
   await page.getByRole('button', { name: /^Bench press/ }).click()
-  await page.locator('input[placeholder="0"]:visible').nth(1).fill('15')
+  await logSet(page, '', '15')
+  await page.getByRole('button', { name: 'All exercises' }).click()
   await finishButton(page).click()
   await expect(page.getByText('kg moved')).toHaveCount(0)
   await expect(page.locator('.finishStat')).toHaveText(['exercise1', 'set1'])
@@ -70,12 +69,14 @@ test('Save stores the trimmed notes and lands on Log home with the session in Re
   await page.getByRole('button', { name: 'Save session' }).click()
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Log', exact: true })).toBeVisible()
-  await expect(page.getByText('Session saved')).toBeVisible()
-  await expect(page.locator('.logHomeItem').first()).toContainText('Push day')
+  await expect(page.getByRole('status').filter({ hasText: 'Push day session saved' })).toHaveCount(1)
+  const first = page.getByRole('region', { name: 'Recent sessions' }).getByRole('listitem').first()
+  await expect(first).toContainText('Just savedPush day')
+  await expect(first).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await page.reload()
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('gym:sessions') ?? '[]'))
   expect(stored[0].notes).toBe('Felt strong')
-  await expect(page.locator('.logHomeNotes').first()).toHaveText('Felt strong')
+  await expect(page.locator('.logHomeItemSummary').first()).toHaveText('1 set · 480 kg · Felt strong')
 })
 
 test('the Done screen passes the axe scan', async ({ page }) => {

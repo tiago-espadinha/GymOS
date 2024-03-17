@@ -27,6 +27,9 @@ export default function GymTracker() {
   const [loaded, setLoaded] = useState(false);
   const activeSession = useActiveSession();
   const [selectedExName, setSelectedExName] = useState<string>("");
+  const [showData, setShowData] = useState(false);
+  // New plan is modal-like: the tab bar hides and Cancel is the exit.
+  const [creatingPlan, setCreatingPlan] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -44,18 +47,6 @@ export default function GymTracker() {
 
   useEffect(() => {
     if (loaded) {
-      saveToStorage("gym:plans", plans);
-    }
-  }, [plans, loaded]);
-
-  useEffect(() => {
-    if (loaded) {
-      saveToStorage("gym:sessions", sessions);
-    }
-  }, [sessions, loaded]);
-
-  useEffect(() => {
-    if (loaded) {
       saveToStorage("gym:tab", tab);
     }
   }, [tab, loaded]);
@@ -65,6 +56,33 @@ export default function GymTracker() {
       saveToStorage("gym:selectedExName", selectedExName);
     }
   }, [selectedExName, loaded]);
+
+  // Plans and sessions are written as they change, not after render, so a
+  // save can tell whether the browser kept it. storePlans/storeSessions keep
+  // the earlier behaviour: the screen updates even if the write is refused.
+  const storePlans = (next: TrainingPlan[]) => {
+    saveToStorage("gym:plans", next);
+    setPlans(next);
+  };
+
+  const storeSessions = (next: WorkoutSession[]) => {
+    saveToStorage("gym:sessions", next);
+    setSessions(next);
+  };
+
+  // A save the user waits on: nothing changes unless the write is kept, so a
+  // refused write leaves the screen open and storage as it was.
+  const commitPlans = (next: TrainingPlan[]) => {
+    if (!saveToStorage("gym:plans", next)) return false;
+    setPlans(next);
+    return true;
+  };
+
+  const commitSessions = (next: WorkoutSession[]) => {
+    if (!saveToStorage("gym:sessions", next)) return false;
+    setSessions(next);
+    return true;
+  };
 
   const handleStartPlan = (plan: TrainingPlan) => {
     activeSession.begin(fromPlan(plan, today()));
@@ -94,6 +112,18 @@ export default function GymTracker() {
   const { session } = activeSession;
   // An active session takes over the screen: it shows the log and no tab bar.
   const visibleTab: TabId = session ? "log" : tab;
+  // New plan hides the tab bar, so no tab change can happen while it is open.
+  const showTabs = !session && !creatingPlan;
+
+  const changeTab = (next: TabId) => {
+    setShowData(false);
+    setTab(next);
+  };
+
+  const openData = () => {
+    setTab("progress");
+    setShowData(true);
+  };
 
   const endSession = () => {
     activeSession.end();
@@ -102,41 +132,54 @@ export default function GymTracker() {
 
   return (
     <div className="gymOS">
-      <div className={`mainContent ${session ? "" : "withTabs"}`}>
+      <div className={`mainContent ${showTabs ? "withTabs" : ""}`}>
         {visibleTab === "plans" && (
           <PlansTab
             plans={plans}
-            setPlans={setPlans}
+            sessions={sessions}
+            setPlans={storePlans}
+            commitPlans={commitPlans}
             onStartPlan={handleStartPlan}
+            onImport={openData}
+            creating={creatingPlan}
+            onCreatingChange={setCreatingPlan}
           />
         )}
         {visibleTab === "log" && (
           <LogTab
             plans={plans}
             sessions={sessions}
-            setSessions={setSessions}
+            setSessions={storeSessions}
+            commitSessions={commitSessions}
             session={session}
             onBegin={activeSession.begin}
             onUpdate={activeSession.update}
             onUpdateExercise={activeSession.updateExercise}
             onEnd={endSession}
+            onNewPlan={() => {
+              setTab("plans");
+              setCreatingPlan(true);
+            }}
+            onImport={openData}
           />
         )}
         {visibleTab === "progress" && (
           <ProgressTab
             plans={plans}
             sessions={sessions}
-            setPlans={setPlans}
-            setSessions={setSessions}
+            setPlans={storePlans}
+            setSessions={storeSessions}
             selectedExName={selectedExName}
             setSelectedExName={setSelectedExName}
+            showData={showData}
+            setShowData={setShowData}
           />
         )}
       </div>
 
-      {!session && (
+      {showTabs && (
         <div className="shellTabs">
-          <TabBar tabs={TABS} active={tab} onChange={setTab} />
+          <TabBar tabs={TABS} active={tab} onChange={changeTab} />
         </div>
       )}
     </div>

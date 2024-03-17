@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ListRow } from './ListRow'
 import { SetTicks } from './SetTicks'
+import { SaveFailedAlert } from './SaveFailedAlert'
 import { TabBar } from './TabBar'
 import { cssOf } from './testCss'
 
@@ -48,14 +49,17 @@ describe('ListRow', () => {
     expect(other).not.toContain('aria-current')
   })
 
-  it('becomes a button that reports whether it is expanded when given an onClick', () => {
-    const html = renderToStaticMarkup(
-      createElement(ListRow, { title: 'A', onClick: () => {}, expanded: false }),
-    )
-    expect(html).toMatch(/^<button type="button"[^>]*aria-expanded="false"/)
+  it('becomes a button when given an onClick', () => {
+    const html = renderToStaticMarkup(createElement(ListRow, { title: 'A', onClick: () => {} }))
+    expect(html).toMatch(/^<button type="button"/)
     const plain = renderToStaticMarkup(createElement(ListRow, { title: 'A' }))
     expect(plain).toMatch(/^<div/)
-    expect(plain).not.toContain('aria-expanded')
+  })
+
+  it('shows a number column that stays out of the accessible name', () => {
+    const html = renderToStaticMarkup(createElement(ListRow, { number: 2, title: 'Row', onClick: () => {} }))
+    expect(html).toContain('<span class="list-row__number" aria-hidden="true">2</span>')
+    expect(renderToStaticMarkup(createElement(ListRow, { title: 'Row' }))).not.toContain('list-row__number')
   })
 
   it('is taller when it has a subtitle or is the current row', () => {
@@ -96,5 +100,20 @@ describe('TabBar', () => {
     expect(bar).toMatch(/\.tab-bar\s*{[^}]*border-top: var\(--border-hairline\)/)
     expect(bar).toMatch(/aria-current='page'\]\s*{[^}]*border-top: var\(--border-tab-active\)/)
     expect(bar).toContain(':focus-visible')
+  })
+})
+
+describe('SaveFailedAlert', () => {
+  const html = renderToStaticMarkup(createElement(SaveFailedAlert, null, 'Your sets are still on this screen.'))
+
+  it('is announced as an alert with a title and the explanation', () => {
+    expect(html).toContain('role="alert"')
+    expect(html).toContain('Not saved')
+    expect(html).toContain('Your sets are still on this screen.')
+  })
+
+  it('marks the danger with an icon and an outline, never colour alone', () => {
+    expect(html).toContain('<svg')
+    expect(cssOf('SaveFailedAlert')).toMatch(/\.save-failed\s*{[^}]*border: 2px solid var\(--color-danger\)/)
   })
 })
