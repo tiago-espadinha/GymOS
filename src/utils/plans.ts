@@ -22,6 +22,14 @@ export function planSummary(plan: TrainingPlan): string {
   return groups.length ? `${exerciseCount(plan)} · ${groups.join(", ")}` : exerciseCount(plan);
 }
 
+// The first exercise names of a plan and how many are left over ("+ 3 more").
+export function planPreview(plan: TrainingPlan, count = 4): { names: string[]; more: number } {
+  return {
+    names: plan.exercises.slice(0, count).map((ex) => ex.name),
+    more: Math.max(0, plan.exercises.length - count),
+  };
+}
+
 // Archiving and restoring keep the plan in place, so Undo returns it to the same position.
 export function archivePlan(plans: TrainingPlan[], id: string, date: string): TrainingPlan[] {
   return plans.map((p) => (p.id === id ? { ...p, isArchived: true, archivedAt: date } : p));
@@ -79,6 +87,19 @@ export function planTrainedSummary(
 export function defaultPlan(active: TrainingPlan[], sessions: WorkoutSession[]): TrainingPlan | undefined {
   const newest = newestFirst(sessions)[0];
   return (newest && active.find((p) => p.id === newest.planId)) || active[0];
+}
+
+// The kicker over a plan's detail on wide Plans: "Plan · last trained 4 May" or "Plan · not trained yet".
+export function planDetailKicker(plan: TrainingPlan, sessions: WorkoutSession[], todayStr: string): string {
+  const last = lastTrained(plan.id, sessions);
+  return `Plan · ${last ? `last trained ${formatDayMonth(last, todayStr)}` : "not trained yet"}`;
+}
+
+// The plan to show once `id` leaves the list: the one after it, else the one before, else none.
+export function neighbourOf(plans: TrainingPlan[], id: string): TrainingPlan | undefined {
+  const i = plans.findIndex((p) => p.id === id);
+  if (i < 0) return undefined;
+  return plans[i + 1] ?? plans[i - 1];
 }
 
 // The kicker over the Plans title: "17 plans", "16 plans · 3 archived", "No plans".
