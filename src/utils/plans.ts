@@ -1,5 +1,6 @@
 import { TrainingPlan, WorkoutSession } from "../types";
 import { formatDayMonth } from "./date";
+import { newestFirst } from "./sessions";
 
 // Distinct muscle groups of a plan, in the order they first appear.
 export function muscleGroupsOf(plan: TrainingPlan): string[] {
@@ -19,6 +20,14 @@ export function exerciseCount(plan: TrainingPlan): string {
 export function planSummary(plan: TrainingPlan): string {
   const groups = muscleGroupsOf(plan);
   return groups.length ? `${exerciseCount(plan)} · ${groups.join(", ")}` : exerciseCount(plan);
+}
+
+// The first exercise names of a plan and how many are left over ("+ 3 more").
+export function planPreview(plan: TrainingPlan, count = 4): { names: string[]; more: number } {
+  return {
+    names: plan.exercises.slice(0, count).map((ex) => ex.name),
+    more: Math.max(0, plan.exercises.length - count),
+  };
 }
 
 // Archiving and restoring keep the plan in place, so Undo returns it to the same position.
@@ -76,8 +85,21 @@ export function planTrainedSummary(
 
 // Log home starts on the plan of the newest session when it is still active, else the first active plan.
 export function defaultPlan(active: TrainingPlan[], sessions: WorkoutSession[]): TrainingPlan | undefined {
-  const newest = sessions[0];
+  const newest = newestFirst(sessions)[0];
   return (newest && active.find((p) => p.id === newest.planId)) || active[0];
+}
+
+// The kicker over a plan's detail on wide Plans: "Plan · last trained 4 May" or "Plan · not trained yet".
+export function planDetailKicker(plan: TrainingPlan, sessions: WorkoutSession[], todayStr: string): string {
+  const last = lastTrained(plan.id, sessions);
+  return `Plan · ${last ? `last trained ${formatDayMonth(last, todayStr)}` : "not trained yet"}`;
+}
+
+// The plan to show once `id` leaves the list: the one after it, else the one before, else none.
+export function neighbourOf(plans: TrainingPlan[], id: string): TrainingPlan | undefined {
+  const i = plans.findIndex((p) => p.id === id);
+  if (i < 0) return undefined;
+  return plans[i + 1] ?? plans[i - 1];
 }
 
 // The kicker over the Plans title: "17 plans", "16 plans · 3 archived", "No plans".

@@ -89,6 +89,26 @@
   --size-timer-block-fit: max(var(--size-timer-block), var(--size-timer-block-min));
   --size-tick-w: 8px;
   --size-tick-h: 28px;
+  --size-topbar: 72px;
+
+  /*
+   * Layout widths. Media queries cannot read custom properties, so a query
+   * repeats the breakpoint value; breakpoints.test.ts keeps them in step.
+   *   < 600: phone. 600–1023: the phone column, centred. >= 1024: wide.
+   */
+  --breakpoint-tablet: 600px;
+  --breakpoint-wide: 1024px;
+  --width-column: 600px;
+  --width-sheet: 560px;
+  --width-wide: 1200px;
+  --width-pane: 440px; /* the fixed left pane of a wide two-pane screen */
+  --size-chart-wide: 300px; /* Progress chart beside the exercise list */
+  --width-start-wide: 280px; /* Start beside ⋯ in a wide detail pane */
+  --gutter-wide: 40px;
+  --width-timer-split: 60vw; /* a wide session's timer, full height on the left */
+  --gutter-timer: 48px; /* side padding inside that timer */
+  --text-timer-wide: 400px; /* its numeral at most; it shrinks to fit the timer */
+  --text-wordmark: 30px;
 
   /* Radius */
   --radius-pill: 999px;
