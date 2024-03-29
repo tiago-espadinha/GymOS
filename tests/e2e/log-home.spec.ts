@@ -92,6 +92,53 @@ test('the plan picker lists active plans only, keyboard first, and the pick is w
   await expect(page.getByRole('heading', { name: 'Leg day', level: 1 })).toBeVisible()
 })
 
+test('the plan name is never taller than two hero lines, with its chevron at the right edge, centred on it', async ({ page }) => {
+  await openLog(page)
+  for (const name of ['Push day', 'Hypertrophyblockweekone', 'Upper body hypertrophy block', 'Lower body power', 'Full body strength and conditioning week one', 'Twelve week powerbuilding programme with deload and peaking phases for meet day']) {
+    await page.evaluate((n) => {
+      const p = JSON.parse(localStorage.getItem('gym:plans')!)
+      p[0].name = n
+      localStorage.setItem('gym:plans', JSON.stringify(p))
+    }, name)
+    await page.reload()
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Log' }).click()
+    await expect(planButton(page)).toHaveAccessibleName(`Training plan: ${name}`)
+    await expect(planButton(page).locator('svg')).toBeVisible()
+    const layout = await planButton(page).evaluate((button) => {
+      const headline = button.querySelector('.logHomeHeadline')!
+      const text = headline.getBoundingClientRect()
+      const icon = button.querySelector('svg')!.getBoundingClientRect()
+      const date = button.closest('section')!.querySelector('.logHomeBlockTop svg')!.getBoundingClientRect()
+      const block = button.closest('section')!
+      return {
+        beside: icon.left >= text.right,
+        rightEdge: Math.abs(icon.right - date.right) <= 1,
+        centred: Math.abs((icon.top + icon.bottom) / 2 - (text.top + text.bottom) / 2) <= 1,
+        fits: block.scrollWidth <= block.clientWidth,
+        heroHeight: (() => {
+          const el = headline as HTMLElement
+          const root = getComputedStyle(document.documentElement)
+          const hero = parseFloat(root.getPropertyValue('--text-hero'))
+          const twoHeroLines = 2 * hero * parseFloat(root.getPropertyValue('--leading-hero'))
+          const height = () => {
+            const lineHeight = parseFloat(getComputedStyle(el).lineHeight)
+            return Math.round(el.scrollHeight / lineHeight) * lineHeight
+          }
+          if (text.height > twoHeroLines + 1) return false
+          const size = parseFloat(getComputedStyle(el).fontSize)
+          if (size >= hero || 'clamp' in el.dataset) return true
+          // The largest size that fits: one pixel more would overflow the height.
+          el.style.fontSize = `${size + 1}px`
+          const bigger = height()
+          el.style.fontSize = `${size}px`
+          return bigger > twoHeroLines + 0.5
+        })(),
+      }
+    })
+    expect(layout, name).toEqual({ beside: true, rightEdge: true, centred: true, fits: true, heroHeight: true })
+  }
+})
+
 test('the date sheet picks Yesterday or another past day for Start', async ({ page }) => {
   await openLog(page)
   await dateButton(page).click()
