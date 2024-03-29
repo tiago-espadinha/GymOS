@@ -53,12 +53,6 @@ span.logHomeLead {
   font-size: var(--text-secondary);
 }
 
-/* Change sits beside the name, or under it when the name needs the width. */
-.logHomePlan .logHomeHeadline {
-  min-width: auto;
-  max-width: 100%;
-}
-
 .logHomeChoice {
   display: inline-flex;
   flex-shrink: 0;
@@ -75,10 +69,13 @@ span.logHomeLead {
   cursor: pointer;
 }
 
+/*
+ * The whole name is the plan picker. Its chevron keeps to the right edge, under the
+ * date's, centred on the name however many lines it takes.
+ */
 .logHomePlan {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   padding: 0;
@@ -88,6 +85,33 @@ span.logHomeLead {
   font-family: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* Balanced wrapping spreads the name evenly over its lines. */
+.logHomePlan .logHomeHeadline {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+/*
+ * Never taller than two hero lines: useFitLines picks the largest size that keeps the
+ * name within that height, down to the size at which three lines fill it. A name that
+ * needs more is cut there with an ellipsis. The picker and the accessible name keep
+ * the full name.
+ */
+.logHomePlan .logHomeHeadline[data-clamp] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.logHomePlanChevron {
+  flex-shrink: 0;
+  width: var(--space-7);
+  height: var(--space-7);
+  stroke-width: 3;
 }
 
 .logHomeChoice:focus-visible,
@@ -285,7 +309,7 @@ span.logHomeLead {
   }
 
   /* Change plan sits beside Start instead. */
-  .logHomePlan .logHomeChoice {
+  .logHomePlanChevron {
     display: none;
   }
 
