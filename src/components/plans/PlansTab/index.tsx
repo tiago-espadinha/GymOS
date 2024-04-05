@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { PillButton, PrimaryButton, Toast } from '../../shared';
+import { EmptyState, PillButton, Toast } from '../../shared';
 import CreatePlanForm from '../CreatePlanForm';
 import PlanCard from '../PlanCard';
 import ArchivedPlanRow from '../ArchivedPlanRow';
@@ -20,8 +20,8 @@ interface PlansTabProps {
   /** Stores plans and reports whether the browser kept them. */
   commitPlans: (plans: TrainingPlan[]) => boolean;
   onStartPlan: (plan: TrainingPlan) => void;
-  /** Opens Settings, where import lives. */
-  onImport: () => void;
+  /** Opens Settings to import a CSV; passed only while the device holds no data. */
+  onImport?: () => void;
   /** New plan is open; the shell hides the tab bar meanwhile. */
   creating: boolean;
   onCreatingChange: (creating: boolean) => void;
@@ -33,14 +33,17 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, onStartPlan, 
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [archived, setArchived] = useState<TrainingPlan | null>(null);
-  // Wide only: the plan shown in the detail pane. Not stored; the first plan by default.
+  // The plan in the wide detail pane or the phone overview. Not stored; the first plan by default.
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Phone only: the selected plan's overview fills the screen instead of the list.
+  const [overview, setOverview] = useState(false);
+  // The plan just saved, whose overview says so until another plan is shown.
+  const [savedId, setSavedId] = useState<string | null>(null);
   const wide = useMediaQuery(WIDE_QUERY);
   const root = useRef<HTMLDivElement>(null);
   // Where focus goes after the next render, when the control that had it is gone.
   const focusNext = useRef<string | null>(null);
   const archivedListId = useId();
-  const emptyTitleId = useId();
   const detailId = useId();
   const todayStr = today();
 
@@ -55,10 +58,16 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, onStartPlan, 
   const archivedPlans = plans.filter((p) => p.isArchived);
   const selected = activePlans.find((p) => p.id === selectedId) ?? activePlans[0];
 
-  // A refused write keeps the form open with what was entered.
+  // A refused write keeps the form open with what was entered; a kept one shows the plan's overview.
   const savePlan = (p: TrainingPlan) => {
     if (!commitPlans([...plans, p])) return false;
-    closeForm();
+    onCreatingChange(false);
+    setSelectedId(p.id);
+    setSavedId(p.id);
+    setOverview(!wide);
+    focusNext.current = '.planDetail__name';
+    // The form was likely scrolled down to Save; the confirmation sits at the top.
+    if (!wide) window.scrollTo({ top: 0 });
     return true;
   };
 
@@ -68,7 +77,27 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, onStartPlan, 
     focusNext.current = '.plansTabTitle';
   };
 
+  const select = (plan: TrainingPlan) => {
+    setSelectedId(plan.id);
+    if (plan.id !== savedId) setSavedId(null);
+  };
+
+  const openOverview = (plan: TrainingPlan) => {
+    select(plan);
+    setOverview(true);
+    focusNext.current = '.planDetail__name';
+    window.scrollTo({ top: 0 });
+  };
+
+  const closeOverview = (plan: TrainingPlan) => {
+    setOverview(false);
+    setSavedId(null);
+    focusNext.current = `[data-plan-open="${CSS.escape(plan.id)}"]`;
+  };
+
   const archive = (plan: TrainingPlan) => {
+    setOverview(false);
+    setSavedId(null);
     if (plan.id === selected?.id) setSelectedId(neighbourOf(activePlans, plan.id)?.id ?? null);
     setPlans(archivePlan(plans, plan.id, todayStr));
     setOverlay(null);
@@ -77,6 +106,7 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, onStartPlan, 
   };
 
   const restore = (plan: TrainingPlan) => {
+    setOverview(false);
     setPlans(restorePlan(plans, plan.id));
     setSelectedId(plan.id);
     setArchived((a) => (a?.id === plan.id ? null : a));
@@ -101,12 +131,13 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, onStartPlan, 
   // New plan replaces the whole screen, "Plans" heading included.
   if (creating) return <CreatePlanForm onSave={savePlan} onCancel={closeForm} />;
 
-  const header = (
+  // Empty: the block's kicker names the tab, so the title stays for screen readers only.
+  const header = showEmpty ? (
+    <h1 className="plansTabTitle visuallyHidden" tabIndex={-1}>Plans</h1>
+  ) : (
     <header className="plansTabHeader">
       <h1 className="plansTabTitle" tabIndex={-1}>{plansTitle(activePlans.length)}</h1>
-      {!showEmpty && (
-        <PillButton variant="white" onClick={() => onCreatingChange(true)}>+ Create New</PillButton>
-      )}
+      <PillButton variant="white" onClick={() => onCreatingChange(true)}>+ Create New</PillButton>
     </header>
   );
 
@@ -154,43 +185,47 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, onStartPlan, 
   // Wide: the plans on the left, the chosen one in full on the right. One root in
   // both layouts, so an open sheet or toast survives crossing the breakpoint.
   const panes = wide && selected;
+  const phoneOverview = !wide && overview && selected;
 
   return (
     <div className={`plansTab${archived ? ' plansTab--toast' : ''}${panes ? ' plansTab--wide' : ''}`} ref={root}>
-      {panes ? (
+      {phoneOverview ? (
+        <PlanDetail id={detailId} plan={selected} sessions={sessions} today={todayStr} saved={selected.id === savedId}
+          onBack={() => closeOverview(selected)} onStart={onStartPlan}
+          onMore={(plan) => setOverlay({ kind: 'actions', plan })} />
+      ) : panes ? (
         <>
           <div className="plansPane">
             {header}
             <ul className="plansTabList" role="list">
               {activePlans.map((p) => (
                 <PlanSelectRow key={p.id} plan={p} selected={p.id === selected.id} controls={detailId}
-                  onSelect={(plan) => setSelectedId(plan.id)} />
+                  onSelect={select} />
               ))}
             </ul>
             {archivedSection}
           </div>
-          <PlanDetail id={detailId} plan={selected} sessions={sessions} today={todayStr} onStart={onStartPlan}
-            onMore={(plan) => setOverlay({ kind: 'actions', plan })} />
+          <PlanDetail id={detailId} plan={selected} sessions={sessions} today={todayStr} saved={selected.id === savedId}
+            onStart={onStartPlan} onMore={(plan) => setOverlay({ kind: 'actions', plan })} />
         </>
       ) : (
         <>
           {header}
 
           {showEmpty ? (
-            <section className="plansEmpty" aria-labelledby={emptyTitleId}>
-              <h2 id={emptyTitleId} className="plansEmptyTitle">No training plans yet</h2>
-              <p className="plansEmptyText">
-                A plan is the list of exercises you repeat. Make one, then start it from here or from Log.
-              </p>
-              <PrimaryButton tone="lime" onClick={() => onCreatingChange(true)}>+ Create New</PrimaryButton>
-              <button type="button" className="textLink plansEmptyImport" onClick={onImport}>
-                Have a CSV backup? Import it
-              </button>
-            </section>
+            <EmptyState
+              kicker="Plans"
+              title="No plans yet"
+              text="A plan is the list of exercises you repeat. Make one, then start it from here or from Log."
+              action="+ Create New"
+              onAction={() => onCreatingChange(true)}
+              onImport={onImport}
+            />
           ) : (
             <ul className="plansTabList" role="list">
               {activePlans.map((p) => (
-                <PlanCard key={p.id} plan={p} onStart={onStartPlan} onMore={(plan) => setOverlay({ kind: 'actions', plan })} />
+                <PlanCard key={p.id} plan={p} onOpen={openOverview} onStart={onStartPlan}
+                  onMore={(plan) => setOverlay({ kind: 'actions', plan })} />
               ))}
             </ul>
           )}

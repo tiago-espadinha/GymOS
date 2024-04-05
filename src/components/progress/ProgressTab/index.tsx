@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ChevronIcon, ChipGroup, PrimaryButton, SegmentedControl } from "../../shared";
+import { ChevronIcon, ChipGroup, EmptyState, PrimaryButton, SegmentedControl } from "../../shared";
 import { TrainingPlan, WorkoutSession, Exercise } from "../../../types";
 import { formatClock } from "../../../hooks/useTimer";
 import { formatDateStat, formatDayMonth, today } from "../../../utils/date";
@@ -14,6 +14,7 @@ import {
   availableMetrics,
   higherIsBetterFor,
   formatMetricNumber,
+  metricInfo,
 } from "../../../utils/metrics";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
 import {
@@ -31,6 +32,7 @@ import {
 import { useMediaQuery, WIDE_QUERY } from "../../../hooks/useMediaQuery";
 import { SettingsScreen } from "../../settings";
 import { ExercisePicker, ExerciseSearch } from "../ExercisePicker";
+import { MetricInfo } from "./MetricInfo";
 import { ProgressChart } from "./ProgressChart";
 import "./ProgressTab.css";
 
@@ -44,8 +46,12 @@ interface ProgressTabProps {
   /** Settings (data, language, units), opened from here or from an empty-state import link. */
   showSettings: boolean;
   setShowSettings: (open: boolean) => void;
-  /** The empty state's way to log the exercise. */
+  /** The empty states' way to log a session. */
   onGoToLog: () => void;
+  /** The empty state's way to make a first plan. */
+  onNewPlan: () => void;
+  /** Opens Settings to import a CSV; passed only while the device holds no data. */
+  onImport?: () => void;
 }
 
 /** Exercises from active plans and from logged sessions, by name. */
@@ -117,7 +123,7 @@ function EmptyExercise({
         Nothing logged yet
       </Heading>
       <p className="progressNoSessionsText">{where} Log it in a session and your last, best and trend show up here.</p>
-      <PrimaryButton tone="lime" onClick={onGoToLog}>
+      <PrimaryButton tone="accent" onClick={onGoToLog}>
         Go to Log
       </PrimaryButton>
     </section>
@@ -156,6 +162,8 @@ export function ProgressTab({
   showSettings,
   setShowSettings,
   onGoToLog,
+  onNewPlan,
+  onImport,
 }: ProgressTabProps) {
   const [metricChoice, setMetric] = useState<MetricKind>(DEFAULT_METRIC);
   const [rangeChoice, setRange] = useState<TimeRange>("all");
@@ -206,20 +214,39 @@ export function ProgressTab({
     );
   }
 
+  const settingsEntry = (
+    <button type="button" className="progressSettings" ref={settingsButton} onClick={() => setShowSettings(true)}>
+      Settings
+    </button>
+  );
   const header = (
     <header className="progressHeader">
-      <h1 className="progressTitle">Progress</h1>
-      <button type="button" className="progressSettings" ref={settingsButton} onClick={() => setShowSettings(true)}>
-        Settings
-      </button>
+      <h1 className="progressTitle">Stats</h1>
+      {settingsEntry}
     </header>
   );
 
-  if (!selected || !meta) {
+  // Nothing to chart yet: the block's kicker names the tab, so the title is for screen readers only.
+  if (sessions.length === 0 || !selected || !meta) {
+    const hasPlans = plans.some((p) => !p.isArchived);
     return (
       <div className="progressTab">
-        {header}
-        <p className="progressEmpty">No exercises found. Create a training plan first.</p>
+        <header className="progressHeader progressHeader--empty">
+          <h1 className="progressTitle visuallyHidden">Stats</h1>
+          {settingsEntry}
+        </header>
+        <EmptyState
+          kicker="Stats"
+          title="No stats yet"
+          text={
+            hasPlans
+              ? "Log your first session and the last, best and trend for each exercise show up here."
+              : "Log a few sessions and the last, best and trend for each exercise show up here."
+          }
+          action={hasPlans ? "Go to Log" : "+ New plan"}
+          onAction={hasPlans ? onGoToLog : onNewPlan}
+          onImport={onImport}
+        />
       </div>
     );
   }
@@ -227,17 +254,14 @@ export function ProgressTab({
   const detail = (
     <>
       {figures && (
-        <div className="progressMetric">
+        <MetricInfo label={METRIC_LABELS[metric]} text={metricInfo(resolveBranch(meta), metric, meta.timeGoal)}>
           <SegmentedControl
             label="Metric"
             options={metricOptions.map((m) => ({ value: m, label: METRIC_LABELS[m] }))}
             value={metric}
             onChange={setMetric}
           />
-          {metric === "e1rm" && (
-            <p className="progressMetricNote">Estimated one-rep max from your best set each session (Epley).</p>
-          )}
-        </div>
+        </MetricInfo>
       )}
 
       {!figures ? (
@@ -269,21 +293,32 @@ export function ProgressTab({
               description={chartDescription(METRIC_LABELS[metric], selected.name, points, prCount)}
             />
             <figcaption className="progressCaption">
-              <span>{monthYear(points[0].date)}</span>
-              {prCount > 0 && (
-                <span className="progressLegend">
-                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
-                    <circle cx="7" cy="7" r="5" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="3" />
-                  </svg>
-                  PR
+              <span className="progressCaptionRow">
+                <span>{monthYear(points[0].date)}</span>
+                <span className="progressCount">
+                  {points.length === series.length
+                    ? `${series.length} session${series.length === 1 ? "" : "s"}`
+                    : `last ${points.length} of ${series.length} sessions`}
                 </span>
-              )}
-              <span>
-                {points.length === series.length
-                  ? `${series.length} session${series.length === 1 ? "" : "s"}`
-                  : `last ${points.length} of ${series.length} sessions`}
+                <span>{monthYear(points[points.length - 1].date)}</span>
               </span>
-              <span>{monthYear(points[points.length - 1].date)}</span>
+              {/* Its own line, so a partial range's longer count still fits a phone row. */}
+              <span className="progressKey">
+                <span className="progressLegendSession">
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                    <circle cx="7" cy="7" r="4" fill="var(--color-text)" />
+                  </svg>
+                  Session
+                </span>
+                {prCount > 0 && (
+                  <span className="progressLegend">
+                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                      <circle cx="7" cy="7" r="5" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="3" />
+                    </svg>
+                    PR
+                  </span>
+                )}
+              </span>
             </figcaption>
           </figure>
 
