@@ -88,6 +88,7 @@
   --size-action: 64px;
   --size-action-primary: 72px;
   --size-row-summary: 56px;
+  --size-table-action: 77px; /* the sets table's action column, wide enough for its Editing tag */
   --size-row: 72px;
   --size-row-lg: 84px;
   --size-stepper: 96px;
@@ -98,6 +99,8 @@
   --size-tick-w: 8px;
   --size-tick-h: 28px;
   --size-topbar: 72px;
+  --size-segment-bar: 6px; /* an exercise's bar in a session's segments */
+  --size-segment-bar-current: 10px;
 
   /*
    * Layout widths. Media queries cannot read custom properties, so a query
@@ -117,6 +120,8 @@
   --gutter-timer: 48px; /* side padding inside that timer */
   --text-timer-wide: 400px; /* its numeral at most; it shrinks to fit the timer */
   --text-wordmark: 30px;
+  --size-brand-bar: 40px; /* the mark beside the wordmark in the wide bar */
+  --size-brand-about: 48px; /* the mark in Settings About */
 
   /* Radius */
   --radius-pill: 999px;
