@@ -4,7 +4,7 @@ import { ExerciseLog, Set } from "../../../types";
 import { getExerciseMeta } from "../../../utils/metrics";
 import { isLoggedSet } from "../../../utils/activeSession";
 import { restTimerId } from "../../../utils/restTimers";
-import { NO_VALUES, currentSetNumber, formatSet, lastTimeLabel } from "../../../utils/sessionList";
+import { NO_VALUES, currentSetNumber, formatSet, lastTimeValue } from "../../../utils/sessionList";
 import { SetDraft, currentSetIndex, logDraft, seedDraft } from "../../../utils/setModel";
 import { clearTimer, formatClock, readElapsedMs, readRunningTimer } from "../../../hooks/useTimer";
 import RestBlock from "../RestBlock";
@@ -22,16 +22,14 @@ interface ExerciseLoggerProps {
   onChange: (exercise: ExerciseLog) => void;
   /** This exercise's logged sets from the most recent saved session that has it. */
   history: Set[];
-  /** e.g. "Back · exercise 2 of 7". */
-  place: string;
   titleId: string;
-  /** Wide-only navigation on top, hidden while a set is being edited. */
-  header: ReactNode;
-  /** Navigation at the bottom below the wide breakpoint, hidden while a set is being edited. */
+  /** Navigation on top, given the set count ("Set 2 of 4", "Edit set 1") and whether a rest is on. */
+  header: (setLabel: string, resting: boolean) => ReactNode;
+  /** Navigation at the bottom, hidden while a set is being edited. */
   footer: ReactNode;
 }
 
-export function ExerciseLogger({ exercise, onChange, history, place, titleId, header, footer }: ExerciseLoggerProps) {
+export function ExerciseLogger({ exercise, onChange, history, titleId, header, footer }: ExerciseLoggerProps) {
   const meta = getExerciseMeta(exercise);
   const units = useUnitPrefs();
   const timed = meta.trackingType === "time";
@@ -151,30 +149,21 @@ export function ExerciseLogger({ exercise, onChange, history, place, titleId, he
   // A timed set needs a time; a distance alone is not a set.
   const canSave = editing !== null && (timed ? Number(editing.draft.duration) > 0 : isLoggedSet(editing.draft));
 
-  const lastTime = !editing && !rest && lastTimeLabel(exercise, history, units);
+  const lastTime = history.length > 0 ? (i: number) => lastTimeValue(exercise, history, i, units) : null;
   const restIndex = rest ? exercise.sets.findIndex((s) => s.id === rest.setId) : -1;
   // A hold's block sits above its title, so a timed exercise places the heading itself.
   const headingInHold = timed && !rest && !editing;
 
   const heading = (
-    <>
-      <div className={`exerciseLoggerKicker${rest ? " exerciseLoggerKicker--next" : ""}`}>
-        {/* Above a hold the block already names the set. */}
-        {!headingInHold && <span className="exerciseLoggerSet">{kicker}</span>}
-        {!rest && <span>{place}</span>}
-      </div>
-      <div className="exerciseLoggerHeading">
-        <h1 id={titleId} className={`exerciseLoggerTitle${rest ? " exerciseLoggerTitle--resting" : ""}`} tabIndex={-1}>
-          {exercise.name}
-        </h1>
-        {lastTime && <span className="exerciseLoggerLastTime">{lastTime}</span>}
-      </div>
-    </>
+    <h1 id={titleId} className={`exerciseLoggerTitle${rest ? " exerciseLoggerTitle--resting" : ""}`} tabIndex={-1}>
+      {exercise.name}
+    </h1>
   );
 
   return (
-    <div className="exerciseLogger" ref={rootRef}>
-      {!editing && header}
+    <div className={`exerciseLogger${rest && !editing ? " exerciseLogger--resting" : ""}`} ref={rootRef}>
+      {/* Above a hold the block already names the set. */}
+      {header(headingInHold ? "" : kicker, Boolean(rest) && !editing)}
       {!timed && !rest && <IdleRest setNumber={number} category={meta.category} />}
       {rest && (
         <RestBlock
@@ -208,6 +197,7 @@ export function ExerciseLogger({ exercise, onChange, history, place, titleId, he
           heading={headingInHold && heading}
           editing={editingRow}
           format={format}
+          lastTime={lastTime}
           onRest={startRest}
           onEndRest={endRestNow}
           onEdit={startEdit}
@@ -222,6 +212,7 @@ export function ExerciseLogger({ exercise, onChange, history, place, titleId, he
               draftLabel={format(draftSet(draft))}
               editing={editingRow}
               format={format}
+              lastTime={lastTime}
               onEdit={startEdit}
               onRemove={removeSet}
             />

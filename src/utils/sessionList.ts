@@ -75,18 +75,24 @@ export function rowSubtitle(exercise: ExerciseLog, history: Set[], units: UnitPr
   return history.length > 0 ? `Last ${formatSet(history[0], exercise, units)}` : "Not logged recently";
 }
 
-// "Last time 35 kg × 12, 12, 10", naming the weight once when every set shares it.
-export function lastTimeLabel(exercise: ExerciseLog, history: Set[], units: UnitPreferences = DEFAULT_UNIT_PREFS): string {
-  if (history.length === 0) return "";
-  const meta = getExerciseMeta(exercise);
-  const weight = history[0].weight;
-  const shared =
-    meta.trackingType === "reps" && parseFloat(weight) > 0 && history.every((s) => s.weight === weight && parseInt(s.reps) > 0);
-  const values = shared
-    ? `${weightText(weight, units.weight)} ${weightLabel(units.weight)} × ${history.map((s) => s.reps).join(", ")}`
-    : history.map((s) => formatSet(s, exercise, units)).join(", ");
-  return `Last time ${values}`;
+// The sets table's Last cell: last time's set at the same position, in the chosen units;
+// a dash where last time had fewer sets.
+export function lastTimeValue(exercise: ExerciseLog, history: Set[], index: number, units: UnitPreferences = DEFAULT_UNIT_PREFS): string {
+  const then = history[index];
+  return (then && formatSet(then, exercise, units)) || NO_VALUES;
 }
 
-/** The id of an exercise screen's own Finish (wide widths), so focus can return to it. */
+// The next-up card's target, e.g. "3 × 10" from last time; progress once the exercise has a set.
+export function nextTarget(exercise: ExerciseLog, history: Set[]): string {
+  const { done, total } = exerciseProgress(exercise);
+  if (done > 0) return done < total ? `${done} of ${total} done` : "Done";
+  if (history.length === 0) return "";
+  const timed = getExerciseMeta(exercise).trackingType === "time";
+  const values = history.map((s) => (timed ? Number(s.duration) : parseInt(s.reps)));
+  const shared = values[0] > 0 && values.every((v) => v === values[0]);
+  if (!shared) return `${history.length} set${history.length === 1 ? "" : "s"}`;
+  return `${history.length} × ${timed ? formatClock(values[0] * 1000) : values[0]}`;
+}
+
+/** The id of the last exercise screen's Finish card, so focus can return to it. */
 export const exerciseFinishId = (exerciseId: string) => `exerciseFinish-${exerciseId}`;

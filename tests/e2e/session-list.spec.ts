@@ -121,7 +121,8 @@ test('the all-done list has no detectable WCAG A/AA violations', async ({ page }
 
 test('the exercise screen shows last time and seeds the steppers from it, then from the last logged set', async ({ page }) => {
   await row(page, 'Cable row').click()
-  await expect(page.getByText('Last time 35 kg × 12, 12, 10')).toBeVisible()
+  await expect(sets(page).first()).toContainText(/Last time 35 kg × 12\s*Today 35 kg × 12/)
+  await expect(page.getByText('Last time 35 kg × 12, 12, 10')).toHaveCount(0)
   await expect(weight(page)).toHaveValue('35')
   await expect(reps(page)).toHaveValue('12')
 
@@ -136,6 +137,32 @@ test('the exercise screen shows last time and seeds the steppers from it, then f
   await expect(sets(page).first()).toContainText('37.5 kg × 11')
   await expect(sets(page).nth(1)).toContainText('Now')
   await expect(weight(page)).toHaveValue('37.5')
+})
+
+test('the Last column pairs each set with last time, and a done set is edited from the table', async ({ page }) => {
+  await row(page, 'Cable row').click()
+  const table = page.getByRole('list', { name: 'Sets' })
+  await expect(table).toHaveText(/^Set\s*Last\s*Today/)
+  for (const r of ['12', '12', '10', '8']) {
+    await reps(page).fill(r)
+    await page.getByRole('button', { name: 'Set done' }).click()
+    await page.getByRole('button', { name: 'End rest' }).click()
+  }
+  // Last time had three sets: the fourth and the next one have nothing to pair with.
+  await expect(sets(page).nth(2)).toContainText('Last time 35 kg × 10')
+  await expect(sets(page).nth(3).locator('.setsTableLast')).toHaveText('Last time —')
+  await expect(sets(page).nth(4)).toContainText('Now')
+
+  await page.getByRole('button', { name: 'Edit set 2' }).click()
+  await page.getByRole('button', { name: 'Increase Weight' }).click()
+  const edited = sets(page).nth(1)
+  await expect(edited).toHaveAttribute('aria-current', 'step')
+  await expect(edited).toContainText(/Set 2\s*Last time 35 kg × 12\s*Today → 37.5 kg × 12\s*Editing/)
+  await expect(sets(page).filter({ hasText: 'Now' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save set 2' }).click()
+  await expect(sets(page).nth(1)).toContainText(/Last time 35 kg × 12\s*Today 37.5 kg × 12/)
+  await expect(page.getByRole('button', { name: 'Edit set 2' })).toBeFocused()
+  await axe(page)
 })
 
 test('typed values are accepted, and a comma reads as a decimal point', async ({ page }) => {
@@ -171,7 +198,7 @@ test('editing a done set changes it, Finish totals follow and it survives a relo
   await expect(weight(page)).toBeFocused()
   await weight(page).fill('62.5')
   await reps(page).fill('10')
-  await expect(sets(page).first()).toContainText('60 kg × 8 → 62.5 kg × 10')
+  await expect(sets(page).first()).toContainText(/Set 1\s*→ 62.5 kg × 10/)
   await expect(sets(page).first()).toContainText('Editing')
   await page.getByRole('button', { name: 'Save set 1' }).click()
   await expect(page.getByRole('button', { name: 'Edit set 1' })).toBeFocused()
@@ -222,22 +249,61 @@ test('rows are numbered and at least 44px; a row opens its exercise as a full sc
   await expect(title).toHaveText('Cable row')
   await expect(title).toBeFocused()
   const screen = page.getByRole('region', { name: 'Cable row' })
-  await expect(screen.getByText('Set 1 of 1')).toBeVisible()
-  await expect(screen.getByText('Push day · exercise 2 of 3')).toBeVisible()
+  // Top right: the plan name over the set count.
+  await expect(screen.locator('.exerciseScreenPlace')).toHaveText(/^Push day\s*Set 1 of 1$/)
   await expect(weight(page)).toBeVisible()
   // The list is gone while the exercise is open.
-  await expect(row(page, 'Bench press')).toHaveCount(0)
+  await expect(page.locator('.sessionListRows')).toHaveCount(0)
+})
+
+test('one segment per exercise jumps to it; the next card names the next exercise and its target', async ({ page }) => {
+  await row(page, 'Bench press').click()
+  const segments = page.getByRole('navigation', { name: 'Exercises' }).getByRole('button')
+  await expect(segments).toHaveCount(3)
+  await expect(segments.nth(0)).toHaveAccessibleName('Bench press, exercise 1 of 3')
+  await expect(segments.nth(0)).toHaveAttribute('aria-current', 'step')
+  for (const s of await segments.all()) expect((await s.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  expect((await page.getByRole('button', { name: 'All exercises' }).boundingBox())!.height).toBeGreaterThanOrEqual(44)
+
+  // Last time's Cable row was 12, 12 and 10 reps, so the target is the set count.
+  const next = page.getByRole('button', { name: /^Next Cable row/ })
+  await expect(next).toHaveText(/Cable row\s*3 sets/)
+  expect((await next.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await expect(page.getByRole('button', { name: /Finish session/ })).toHaveCount(0)
+
+  await segments.nth(2).click()
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toHaveText('Lateral raise')
+  await expect(title).toBeFocused()
+  await expect(segments.nth(2)).toHaveAttribute('aria-current', 'step')
+  // The last exercise ends on Finish, disabled until a set is logged.
+  await expect(page.getByRole('button', { name: /^Next / })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Last exercise Finish session' })).toBeDisabled()
+
+  // A done exercise's segment reads as done.
+  await logSet(page, '10', '12')
+  await expect(page.getByRole('button', { name: 'Last exercise Finish session' })).toBeEnabled()
+  await segments.nth(0).click()
+  await expect(title).toHaveText('Bench press')
+  await expect(segments.nth(2)).toHaveAccessibleName('Lateral raise, exercise 3 of 3, done')
+  await axe(page)
+
+  // The segments' hit areas reach down, not up: the bottom edge of All exercises is still All exercises.
+  const back = page.getByRole('button', { name: 'All exercises' })
+  const { height } = (await back.boundingBox())!
+  await back.click({ position: { x: 8, y: height - 2 } })
+  await expect(page.locator('.sessionListRows')).toBeVisible()
 })
 
 test('All exercises returns to the list with focus on that row; Next opens the next exercise', async ({ page }) => {
   await row(page, 'Bench press').click()
-  await page.getByRole('button', { name: 'Next exercise: Cable row' }).click()
+  await page.getByRole('button', { name: /^Next Cable row/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cable row')
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
 
-  await page.getByRole('button', { name: 'Next exercise: Lateral raise' }).click()
+  await page.getByRole('button', { name: /^Next Lateral raise/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lateral raise')
-  await expect(page.getByRole('button', { name: /^Next exercise/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Next / })).toHaveCount(0)
 
   await allExercises(page)
   await expect(row(page, 'Lateral raise')).toBeFocused()
@@ -266,7 +332,7 @@ test('a rest keeps running on the list; the strip shows it and opens that exerci
 test('the strip shows on another exercise while a rest runs', async ({ page }) => {
   await row(page, 'Bench press').click()
   await logSet(page, '60', '8')
-  await page.getByRole('button', { name: 'Next exercise: Cable row' }).click()
+  await page.getByRole('button', { name: /^Next Cable row/ }).click()
   await expect(strip(page)).toContainText('Bench press')
 })
 
