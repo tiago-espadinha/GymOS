@@ -87,9 +87,9 @@ export function SessionList({ planName, exercises, onChangeExercise, sessions, e
             exercise={ex}
             exercises={exercises}
             planName={planName}
+            saved={Boolean(editingId)}
             history={history.get(ex.name) ?? []}
             next={next}
-            nextHistory={next ? (history.get(next.name) ?? []) : []}
             hidden={ex.id !== openId}
             titleId={titleId(ex.id)}
             onChange={onChangeExercise}
