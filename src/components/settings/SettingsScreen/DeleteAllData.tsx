@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ConfirmSheet } from "../../shared";
+import { ConfirmSheet, SecondaryButton } from "../../shared";
 
 interface DeleteAllDataProps {
   /** "1 plan and 2 sessions": what goes. */
@@ -13,9 +13,9 @@ export function DeleteAllData({ onDevice, onExport, onDelete }: DeleteAllDataPro
   const [confirming, setConfirming] = useState(false);
   return (
     <>
-      <button type="button" className="textLink dataDelete" onClick={() => setConfirming(true)}>
+      <SecondaryButton tone="danger" onClick={() => setConfirming(true)}>
         Delete all data
-      </button>
+      </SecondaryButton>
       {confirming && (
         <ConfirmSheet
           kicker="Delete for good"

@@ -102,8 +102,7 @@ span.logHomeLead {
 }
 
 .logHomeChoice:focus-visible,
-.logHomePlan:focus-visible,
-.logHomeChangePlan:focus-visible {
+.logHomePlan:focus-visible {
   outline: var(--border-focus);
   outline-offset: 2px;
 }
@@ -211,26 +210,6 @@ span.logHomeLead {
   padding: var(--space-4) 0 0;
 }
 
-.logHomeShowMore {
-  width: 100%;
-  min-height: var(--size-action);
-  border: var(--border-control);
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-button);
-  letter-spacing: var(--tracking-button);
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.logHomeShowMore:focus-visible {
-  outline: var(--border-focus);
-  outline-offset: 2px;
-}
-
 .logHomeRecent > .logHomeEnd {
   margin: 0;
   padding: var(--space-3) 0;
@@ -269,7 +248,7 @@ span.logHomeLead {
   align-items: center;
   gap: var(--space-1);
   min-height: var(--size-row-lg);
-  padding: 0 0 0 var(--space-4);
+  padding: 0 var(--space-4);
   border-top: var(--border-hairline);
   color: var(--color-text);
 }
@@ -282,10 +261,6 @@ span.logHomeLead {
 
 .logHomeItem--saved .logHomeItemMeta {
   color: var(--color-on-inverse);
-}
-
-.logHomeItem--saved .logHomeEdit:focus-visible {
-  outline-color: var(--color-on-inverse);
 }
 
 .logHomeItemKicker {
@@ -336,34 +311,11 @@ span.logHomeLead {
   text-overflow: ellipsis;
 }
 
-.logHomeEdit {
-  min-height: var(--size-control);
-  padding: 0 var(--space-3);
-  border: 0;
-  background: none;
-  color: inherit;
-  font-family: inherit;
-  font-size: var(--text-secondary);
-  font-weight: 600;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.logHomeEdit:focus-visible {
-  outline: var(--border-focus);
-  outline-offset: -2px;
-}
-
-/* Below wide, the wide-only parts stay out of the layout and the wrappers add no box. */
+/* Below wide, the wide-only parts stay out of the layout. */
 .logHomeExercises,
 .logHomeMore,
-.logHomeChangePlan,
 .logHomeItemCell {
   display: none;
-}
-
-.logHomeActions {
-  display: contents;
 }
 
 /*
@@ -395,11 +347,6 @@ span.logHomeLead {
     margin-top: var(--space-2);
   }
 
-  /* Change plan sits beside Start instead. */
-  .logHomePlanChevron {
-    display: none;
-  }
-
   .logHomeExercises {
     display: flex;
     flex-direction: column;
@@ -416,31 +363,6 @@ span.logHomeLead {
     margin: 0 0 var(--space-4);
     font-size: var(--text-body);
     font-weight: 600;
-  }
-
-  .logHomeActions {
-    display: flex;
-    gap: var(--space-2);
-  }
-
-  .logHomeActions .primary-button {
-    flex-grow: 1;
-    width: auto;
-  }
-
-  .logHomeChangePlan {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--size-action-primary);
-    padding: 0 var(--space-6);
-    border: 2px solid currentColor;
-    border-radius: var(--radius-pill);
-    background: none;
-    color: inherit;
-    font-family: var(--font-body);
-    font-size: var(--text-secondary);
-    font-weight: 700;
-    cursor: pointer;
   }
 
   .logHomeRecentHead {
@@ -467,9 +389,8 @@ span.logHomeLead {
   }
 
   /* Under the table, sized to its label rather than the pane. */
-  .logHomeShowMore {
+  .logHomeMoreWrap > .secondary-button {
     width: auto;
-    min-height: var(--size-field-lg);
     padding: 0 var(--space-7);
   }
 
@@ -492,7 +413,7 @@ span.logHomeLead {
    */
   .logHomeItem {
     /* Board widths at 1280; narrower windows shrink the cells, notes first. */
-    grid-template-columns: minmax(0, 160px) minmax(0, 120px) minmax(0, 90px) minmax(0, 110px) minmax(0, 1fr) 60px;
+    grid-template-columns: minmax(0, 160px) minmax(0, 120px) minmax(0, 90px) minmax(0, 110px) minmax(0, 1fr) auto;
     align-content: center;
     gap: 0 var(--space-3);
     min-height: var(--size-row);
@@ -525,7 +446,7 @@ span.logHomeLead {
   /* Every cell sits on the second row; the first holds only the kicker. */
   .logHomeItemHead > .logHomeItemMeta,
   .logHomeItemCell,
-  .logHomeEdit {
+  .logHomeItem > .pill-button {
     grid-row: 2;
   }
 
@@ -556,10 +477,7 @@ span.logHomeLead {
     color: var(--color-on-inverse);
   }
 
-  .logHomeEdit {
+  .logHomeItem > .pill-button {
     justify-self: end;
-    min-width: var(--size-control);
-    padding: 0;
-    text-align: right;
   }
 }
