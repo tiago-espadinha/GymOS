@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const UNITLESS_HEADER = 'type,date,name,desc_notes,exercise,muscle,category,tracking,weight,reps,duration,distance'
 const HEADER = `${UNITLESS_HEADER},weight_unit,distance_unit`
@@ -78,7 +78,7 @@ test('the Data card shows the counts, Export and Import as a pair, and no import
     ['Export', 'Import'].map(async (name) => (await card(page).getByRole('button', { name }).boundingBox())!),
   )
   expect(exp.width).toBe(imp.width)
-  expect(exp.height).toBe(52)
+  expect(exp.height).toBe(64)
   await expect(card(page)).toContainText("Export saves a CSV. Import lets you add to or replace what's here.")
   await expect(page.getByRole('button', { name: /Add to my data|Replace my data/ })).toHaveCount(0)
 })
@@ -285,3 +285,76 @@ test('the delete-all sheet has no detectable WCAG A/AA violations', async ({ pag
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([])
 })
+
+// The text of each rendered line, read back character by character.
+const renderedLines = (el: Locator) =>
+  el.evaluate((node) => {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    const lines: { top: number; text: string }[] = []
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      const content = text.textContent ?? ''
+      for (let i = 0; i < content.length; i++) {
+        range.setStart(text, i)
+        range.setEnd(text, i + 1)
+        const box = range.getClientRects()[0]
+        if (!box?.width) continue
+        const last = lines.at(-1)
+        if (last && Math.abs(last.top - box.top) < box.height / 2) last.text += content[i]
+        else lines.push({ top: box.top, text: content[i] })
+      }
+    }
+    return lines.map((line) => line.text.trim())
+  })
+
+const pageWidth = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth)
+
+for (const [plans, sessions] of [[2, 4], [17, 168], [12, 1234]]) {
+  test(`at 320 the counts ${plans} and ${sessions} wrap between a count and the next`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.evaluate(
+      ([p, s, planCount, sessionCount]) => {
+        localStorage.setItem('gym:plans', JSON.stringify(Array.from({ length: planCount }, (_, i) => ({ ...p, id: `p${i}` }))))
+        localStorage.setItem('gym:sessions', JSON.stringify(Array.from({ length: sessionCount }, (_, i) => ({ ...s, id: `s${i}` }))))
+      },
+      [plan, session('2026-01-01'), plans, sessions] as const,
+    )
+    await page.reload()
+    await page.getByRole('button', { name: 'Settings' }).click()
+    // The fallback face is narrower, so measure the real one.
+    await page.evaluate(() => document.fonts.ready)
+
+    const counts = card(page).locator('.dataCard__counts')
+    await expect(counts).toHaveText(`${plans} plans · ${sessions} sessions`)
+    const lines = await renderedLines(counts)
+    const whole = [`${plans} plans · ${sessions} sessions`, `${plans} plans ·`, `${sessions} sessions`]
+    for (const line of lines) expect(whole).toContain(line)
+    expect(await pageWidth(page)).toBe(320)
+  })
+}
+
+for (const [step, text] of [['file ready', importCsv], ['error', 'nothing,here']] as const) {
+  test(`at 320 a long file name never leaves its ending short on the ${step} step`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    // A run of lengths, so some of them put the break right at the end.
+    const names = Array.from({ length: 20 }, (_, i) => `m${'a'.repeat(18 + i)}.csv`)
+    let wrapped = 0
+    for (const name of [...names, 'abcdefghijklmnopqrstuvwxyzabc.csv', 'a.csv']) {
+      await chooseFile(page, name, text)
+      const file = sheet(page).locator('.importFile')
+      await expect(file).toHaveText(name)
+      // The sheet is the first use of this weight; the fallback face is narrower.
+      await page.evaluate(() => document.fonts.ready)
+      const lines = await renderedLines(file)
+      if (lines.length > 1) {
+        wrapped++
+        expect(lines.at(-1)!.length, lines.join(' / ')).toBeGreaterThanOrEqual(6)
+      }
+      expect(await file.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await page.keyboard.press('Escape')
+      await expect(sheet(page)).toHaveCount(0)
+    }
+    expect(wrapped).toBeGreaterThan(0)
+    expect(await pageWidth(page)).toBe(320)
+  })
+}
