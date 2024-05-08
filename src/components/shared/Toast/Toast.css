@@ -17,6 +17,14 @@
   background: var(--color-inverse);
   color: var(--color-on-inverse);
   font-family: var(--font-body);
+  animation: toastIn var(--motion-toast-in) var(--ease-arrive);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 
 .toast--inline {

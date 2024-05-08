@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Icon, SegmentedControl, Select } from "../../shared";
+import { foldAway } from "../../shared/Fold/fold";
 import { MUSCLE_GROUPS } from "../../../constants/muscleGroups";
 import { EXERCISE_CATEGORIES, CATEGORY_LABELS } from "../../../constants/exerciseTypes";
 import { getExerciseMeta } from "../../../utils/metrics";
@@ -63,7 +64,12 @@ export function ExerciseFields({ exercise, number, invalid, onChange, onRemove }
 
       <ExerciseTracking meta={meta} set={set} />
 
-      <button type="button" className="exerciseRemove" aria-label={`Remove exercise ${number}`} onClick={onRemove}>
+      <button type="button" className="exerciseRemove" aria-label={`Remove exercise ${number}`}
+        onClick={(e) => {
+          foldAway(e.currentTarget.closest("li"));
+          onRemove();
+        }}
+      >
         Remove exercise
       </button>
     </div>

@@ -24,7 +24,21 @@ describe('SetTicks', () => {
     const ticks = cssOf('SetTicks')
     expect(ticks).toContain('width: var(--size-tick-w)')
     expect(ticks).toContain('height: var(--size-tick-h)')
-    expect(ticks).toMatch(/--done\s*{[^}]*background: currentColor/)
+    expect(ticks).toMatch(/--done::before\s*{[^}]*background: currentColor/)
+  })
+
+  it('fills a tick that turns done from the left over the tick token, by transform alone', () => {
+    const ticks = cssOf('SetTicks')
+    expect(ticks).toMatch(/--fill::before\s*{[^}]*transform-origin: left[^}]*var\(--motion-tick\)/)
+    expect(ticks).toMatch(/@keyframes tickFill\s*{\s*from\s*{\s*transform: scaleX\(0\)/)
+  })
+
+  it('animates only the ticks that turned done since the count last shown', () => {
+    const fill = (done: number, seen?: number) =>
+      renderToStaticMarkup(createElement(SetTicks, { total: 4, done, seen })).match(/set-ticks__tick--fill/g)?.length ?? 0
+    expect(fill(3)).toBe(0)
+    expect(fill(3, 1)).toBe(2)
+    expect(fill(3, 3)).toBe(0)
   })
 })
 

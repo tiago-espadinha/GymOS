@@ -5,6 +5,8 @@
 }
 
 .set-ticks__tick {
+  position: relative;
+  overflow: hidden;
   box-sizing: border-box;
   width: var(--size-tick-w);
   height: var(--size-tick-h);
@@ -13,6 +15,24 @@
 }
 
 .set-ticks__tick--done {
-  background: currentColor;
   border-color: currentColor;
+}
+
+/* The bar is a layer, so a tick can fill from the left by transform alone. */
+.set-ticks__tick--done::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+
+.set-ticks__tick--fill::before {
+  transform-origin: left;
+  animation: tickFill var(--motion-tick) var(--ease-arrive) backwards;
+}
+
+@keyframes tickFill {
+  from {
+    transform: scaleX(0);
+  }
 }

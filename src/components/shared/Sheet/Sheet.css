@@ -20,6 +20,14 @@
   background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-body);
+  animation: sheetUp var(--motion-sheet-in) var(--ease-arrive);
+}
+
+/* It comes up from below its own edge; a full-screen sheet from below the screen. */
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
 }
 
 /* The page under an open sheet can't scroll: a sheet with nothing to scroll would

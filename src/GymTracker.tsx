@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { PlansTab } from "./components/plans";
 import { LogTab } from "./components/log";
 import { ProgressTab } from "./components/progress";
 import { SettingsScreen } from "./components/settings";
 import { BrandMark, TabBar } from "./components/shared";
+import { fadeIn } from "./components/shared/TabBar/fade";
 import { useActiveSession } from "./hooks/useActiveSession";
 import { fromPlan } from "./utils/activeSession";
 import { today } from "./utils/date";
@@ -48,6 +49,22 @@ export default function GymTracker() {
       setLoaded(true);
     })();
   }, []);
+
+  // The screen fades in when the tab on show changes: not on first load, not on a repeat tap, and
+  // a newer switch cancels the fade still running.
+  const mainRef = useRef<HTMLDivElement>(null);
+  const shownRef = useRef<TabId | null>(null);
+  const fadeRef = useRef<Animation | null>(null);
+  // An active session takes over the screen: it shows the log and no tab bar.
+  const visibleTab: TabId = activeSession.session ? "log" : tab;
+  useLayoutEffect(() => {
+    if (!loaded) return;
+    const before = shownRef.current;
+    shownRef.current = visibleTab;
+    if (before === null || before === visibleTab) return;
+    fadeRef.current?.cancel();
+    fadeRef.current = fadeIn(mainRef.current);
+  }, [visibleTab, loaded]);
 
   useEffect(() => {
     if (loaded) {
@@ -135,8 +152,6 @@ export default function GymTracker() {
   }
 
   const { session } = activeSession;
-  // An active session takes over the screen: it shows the log and no tab bar.
-  const visibleTab: TabId = session ? "log" : tab;
   // The plan form hides the tab bar, so no tab change can happen while it is open.
   const showTabs = !session && !planFormOpen;
 
@@ -175,7 +190,7 @@ export default function GymTracker() {
           <TabBar tabs={TABS} active={tab} onChange={changeTab} />
         </header>
       )}
-      <div className={`mainContent ${showTabs ? "withTabs" : ""}`}>
+      <div ref={mainRef} className={`mainContent ${showTabs ? "withTabs" : ""}`}>
         {visibleTab === "plans" && (
           <PlansTab
             plans={plans}

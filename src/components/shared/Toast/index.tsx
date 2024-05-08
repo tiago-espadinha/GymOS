@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { leaveToast } from './leave';
 import './Toast.css';
 
 interface ToastProps {
@@ -17,6 +18,13 @@ const UNDO_MS = 6000;
 /** The white pill above the tab bar, with one action (Undo). Key it per item so the time restarts. */
 export function Toast({ message, actionLabel, onAction, onDismiss, inline = false }: ToastProps) {
   const [paused, setPaused] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const toast = ref.current;
+    return () => {
+      if (toast) leaveToast(toast);
+    };
+  }, []);
   const dismiss = useRef(onDismiss);
   useEffect(() => {
     dismiss.current = onDismiss;
@@ -30,6 +38,7 @@ export function Toast({ message, actionLabel, onAction, onDismiss, inline = fals
 
   return (
     <div
+      ref={ref}
       className={`toast${inline ? ' toast--inline' : ''}`}
       role="status"
       onFocus={() => setPaused(true)}

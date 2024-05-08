@@ -5,6 +5,7 @@
 }
 
 .tab-bar__tab {
+  position: relative;
   flex: 1;
   min-height: var(--size-tabbar);
   border: 0;
@@ -29,6 +30,38 @@
   outline-offset: -4px;
 }
 
+/*
+ * A tap slides the marker in from the tab that was current (index.tsx sets --slide-x,
+ * --slide-scale and data-slide). The tab's own border steps aside while its ::before carries
+ * the marker; the label changes colour at once.
+ */
+.tab-bar__tab[aria-current='page'][data-slide] {
+  animation: tabBare var(--motion-tab) linear;
+}
+
+.tab-bar__tab[aria-current='page'][data-slide]::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 4px;
+  background: var(--color-accent);
+  transform-origin: left center;
+  animation: tabSlide var(--motion-tab) var(--ease-arrive);
+}
+
+@keyframes tabBare {
+  from,
+  to {
+    border-color: transparent;
+  }
+}
+
+@keyframes tabSlide {
+  from {
+    transform: translateX(var(--slide-x)) scaleX(var(--slide-scale));
+  }
+}
+
 /* Wide (--breakpoint-wide): the tabs sit in the top bar, marked from below. */
 @media (min-width: 1024px) {
   .tab-bar {
@@ -47,5 +80,9 @@
   .tab-bar__tab[aria-current='page'] {
     border-top: 0;
     border-bottom: var(--border-tab-active);
+  }
+
+  .tab-bar__tab[aria-current='page'][data-slide]::before {
+    inset: auto 0 -4px;
   }
 }

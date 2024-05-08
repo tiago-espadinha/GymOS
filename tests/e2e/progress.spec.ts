@@ -355,6 +355,7 @@ test('the info callout closes on its close button, a tap outside and a new exerc
 })
 
 test('the info callout grows in 150ms, and appears at once with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' }) // the suite default is reduce
   const panel = page.locator('.progressInfoPanel')
   await page.getByRole('button', { name: 'About Average' }).click()
   await expect(panel).toHaveCSS('animation-duration', '0.15s')
