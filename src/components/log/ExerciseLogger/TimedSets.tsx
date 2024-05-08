@@ -40,7 +40,7 @@ export function TimedSets(props: TimedSetsProps) {
   const hold: Set = exercise.sets[index] ?? { id: virtualSetId(exercise), weight: "", reps: "" };
 
   // The hold's timer is already reset, so a virtual id can give way to the set's own.
-  const holdDone = (seconds: number, distance: string) => {
+  const holdDone = (seconds: number, distance: string, rest: boolean) => {
     const id = hold.id === virtualSetId(exercise) ? generateId() : hold.id;
     const logged: Set = { ...hold, id, duration: String(seconds), completed: true };
     if (parseFloat(distance) > 0) logged.distance = storedDistance(distance, units.distance, distanceUnit);
@@ -48,7 +48,7 @@ export function TimedSets(props: TimedSetsProps) {
       ...exercise,
       sets: index < exercise.sets.length ? exercise.sets.map((s, i) => (i === index ? logged : s)) : [...exercise.sets, logged],
     });
-    if (chainRest) props.onRest(id);
+    if (chainRest && rest) props.onRest(id);
   };
 
   const lastHeldSec = Number(exercise.sets.findLast((s) => Number(s.duration) > 0)?.duration) || 0;

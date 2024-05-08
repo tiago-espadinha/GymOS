@@ -17,7 +17,7 @@ export default defineConfig({
     // The timer specs again at desktop width, where the session splits around the timer.
     {
       name: 'wide-chromium',
-      testMatch: /(rest-timer|timed-set|rest-cleanup|timer-wave)\.spec\.ts/,
+      testMatch: /(rest-timer|timed-set|rest-cleanup|timer-wave|timer-cue|one-timer)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },
     // The date picker, the timer's wave mask, sheet scroll locking and the typed set fields again in WebKit

@@ -180,6 +180,31 @@
   margin-top: calc(-1 * var(--space-3));
 }
 
+/* The sound row sits among the switches, ruled like them, and opens its sheet. */
+.settingsSection .settingsSound {
+  margin-top: calc(-1 * var(--space-3));
+  padding: 0;
+  border: 0;
+  border-top: var(--border-hairline);
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.settingsSection .settingsSound:focus-visible {
+  outline: var(--border-focus);
+}
+
+.settingsSound + .switch {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.settingsSheetAlert {
+  padding: var(--space-4) var(--gutter) 0;
+}
+
 /* A rest length: an inset box around the typed time, outlined while typing. */
 .settingsRow .settingsTime {
   width: var(--size-time-box);

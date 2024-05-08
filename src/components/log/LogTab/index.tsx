@@ -10,6 +10,7 @@ import {
   toWorkoutSession,
 } from "../../../utils/activeSession";
 import { generateId } from "../../../utils/id";
+import { stopTimers } from "../../../hooks/useTimer";
 import { exportToCSV } from "../../../utils/csv";
 import { downloadCSV } from "../../../utils/download";
 import { clearSessionRests } from "../../../utils/restTimers";
@@ -96,6 +97,12 @@ export function LogTab({
     setDeleted("");
     onBegin(fromSaved(previous));
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  // Finish ends every timer while its screen is still there to record it, saved or not.
+  const openDone = () => {
+    stopTimers();
+    setFinishing(true);
   };
 
   const discardSession = () => {
@@ -198,7 +205,7 @@ export function LogTab({
               onChangeExercise={onUpdateExercise}
               sessions={sessions}
               editingId={editingId}
-              finish={{ disabled: !canFinish, allDone, onClick: () => setFinishing(true) }}
+              finish={{ disabled: !canFinish, allDone, onClick: openDone }}
               openId={openId}
               onOpen={setOpenId}
               header={
@@ -222,7 +229,7 @@ export function LogTab({
                     <PillButton
                       id={FINISH_ID}
                       variant={allDone ? "white" : "outline-white"}
-                      onClick={() => setFinishing(true)}
+                      onClick={openDone}
                       disabled={!canFinish}
                       aria-label="Finish session"
                     >

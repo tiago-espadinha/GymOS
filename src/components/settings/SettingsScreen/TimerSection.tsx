@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SaveFailedAlert, Switch, TimeField } from "../../shared";
 import { Section, SettingRow } from "./Section";
+import { TimerSoundRow } from "./TimerSoundRow";
 import { saveTimerPrefs, useTimerPrefs, type TimerPreferences } from "../../../utils/timerPrefs";
 import { ExerciseCategory } from "../../../types";
 
@@ -14,10 +15,16 @@ const CATEGORIES: { key: ExerciseCategory; name: string }[] = [
 export function TimerSection() {
   const timers = useTimerPrefs();
   const [saveFailures, setSaveFailures] = useState(0);
+  const [picking, setPicking] = useState(false);
   const choose = (next: Partial<TimerPreferences>) => {
     if (saveTimerPrefs({ ...timers, ...next })) setSaveFailures(0);
     else setSaveFailures((n) => n + 1);
   };
+  const alert = saveFailures > 0 && (
+    <SaveFailedAlert key={saveFailures}>
+      The browser refused to store your timer choice, so it was left as it was. Free some space and try again.
+    </SaveFailedAlert>
+  );
   // iPhone browsers have no vibration, so the switch would do nothing there.
   const canVibrate = "vibrate" in navigator;
 
@@ -44,10 +51,28 @@ export function TimerSection() {
       />
       <Switch
         label="Sound"
-        description="Beep when a timer reaches its target"
+        description="Play a sound when a timer reaches its target"
         checked={timers.soundEnabled}
         onChange={(soundEnabled) => choose({ soundEnabled })}
       />
+      {timers.soundEnabled && (
+        <>
+          <Switch
+            label="Repeat sound"
+            description="For up to 30 seconds, until you tap"
+            checked={timers.repeatSound}
+            onChange={(repeatSound) => choose({ repeatSound })}
+          />
+          <TimerSoundRow
+            sound={timers.sound}
+            repeat={timers.repeatSound}
+            onPick={(sound) => choose({ sound })}
+            open={picking}
+            onOpenChange={setPicking}
+            alert={alert}
+          />
+        </>
+      )}
       {canVibrate && (
         <Switch
           label="Vibration"
@@ -56,11 +81,7 @@ export function TimerSection() {
           onChange={(vibrationEnabled) => choose({ vibrationEnabled })}
         />
       )}
-      {saveFailures > 0 && (
-        <SaveFailedAlert key={saveFailures}>
-          The browser refused to store your timer choice, so it was left as it was. Free some space and try again.
-        </SaveFailedAlert>
-      )}
+      {!picking && alert}
     </Section>
   );
 }
