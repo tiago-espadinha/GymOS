@@ -1,5 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { leaveSheet } from './leave';
 import './Sheet.css';
 
 interface SheetProps {
@@ -45,7 +46,8 @@ function keepTabInside(sheet: HTMLElement, e: KeyboardEvent<HTMLElement>) {
  * A modal bottom sheet. There is no scrim (the direction forbids translucency);
  * the rest of the page is made inert while it is open, a tap outside only closes
  * it, Tab stays inside it, and focus returns to the control that opened it when
- * that control is still on the page. The control marked data-autofocus, else the
+ * that control is still on the page. It slides up on opening and,
+ * as a copy, down on closing (leaveSheet). The control marked data-autofocus, else the
  * first control, gets focus on open, so put the safe choice first. The page
  * behind doesn't scroll while a sheet is open, even when a swipe runs past the
  * end of the sheet's own content.
@@ -56,6 +58,14 @@ export function Sheet({ labelledBy, describedBy, role = 'dialog', onClose, full,
   useEffect(() => {
     close.current = onClose;
   });
+
+  // Before React takes the sheet off the page, a copy stays to slide down (see leaveSheet).
+  useLayoutEffect(() => {
+    const sheet = ref.current;
+    return () => {
+      if (sheet) leaveSheet(sheet);
+    };
+  }, []);
 
   useEffect(() => {
     const sheet = ref.current;

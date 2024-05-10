@@ -186,9 +186,10 @@ export function ProgressTab({
   const todayStr = today();
   const ranges = TIME_RANGES.map((r) => ({ ...r, disabled: filterRange(series, r.value, todayStr).length === 0 }));
   const range = ranges.find((r) => r.value === rangeChoice)?.disabled ? "all" : rangeChoice;
-  const points = filterRange(series, range, todayStr);
+  const points = useMemo(() => filterRange(series, range, todayStr), [series, range, todayStr]);
   const figures = lastAndBest(series, higherIsBetter);
   const latestPR = newPR(series, higherIsBetter);
+  const formatTick = useMemo(() => (meta ? tickFormatter(meta) : null), [meta]);
   const prCount = points.filter((p) => p.pr).length;
   // The sheet is phone-only: a window that turns wide closes it, so it does not reopen when it narrows again.
   if (wide && picking) setPicking(false);
@@ -259,7 +260,8 @@ export function ProgressTab({
           <figure className="progressFigure">
             <ProgressChart
               points={points}
-              formatTick={tickFormatter(meta)}
+              drawKey={`${selected.name}|${range}`}
+              formatTick={formatTick ?? String}
               description={chartDescription(METRIC_LABELS[metric], selected.name, points, prCount)}
             />
             <figcaption className="progressCaption">

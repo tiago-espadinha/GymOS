@@ -104,6 +104,8 @@
   --size-timer-block-min: 340px; /* keeps the block tall enough on short screens */
   --size-timer-block-fit: max(var(--size-timer-block), var(--size-timer-block-min));
   --size-timer-block-height: var(--size-timer-block-fit); /* TimerBlock.css takes the buttons below it off this */
+  --size-switch-thumb: 26px; /* the Switch's square */
+  --size-switch-travel: 40px; /* its slide: the track 76 less border 2x2, padding 2x3 and the square */
   --size-tick-w: 8px;
   --size-tick-h: 28px;
   --size-topbar: 72px;
@@ -153,6 +155,23 @@
   --motion-reveal: 150ms; /* a callout growing from its anchor */
   --motion-fill: 1s;
   --ease-fill: linear;
+  /* Interface motion (D15): arrive easing out, leave easing in; zero under reduced motion */
+  --motion-switch: 150ms;
+  --motion-segment: 150ms;
+  --motion-sheet-in: 240ms;
+  --motion-sheet-out: 180ms;
+  --motion-tab: 150ms;
+  --motion-screen: 120ms;
+  --motion-draw: 600ms;
+  --motion-morph: 300ms;
+  --motion-tick: 150ms;
+  --motion-toast-in: 150ms;
+  --motion-toast-out: 120ms;
+  --motion-fold: 180ms;
+  --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-leave: cubic-bezier(0.55, 0, 0.9, 0.45);
+  --slide-x: 0px; /* a tapped segment's start offset; SegmentedControl sets it on the segment */
+  --slide-scale: 1; /* and its start width, as a ratio of its own */
   --motion-wave: 7.2s; /* one tile of the timer fill's edge passing by (phone about 67px/s, wide 133) */
   --motion-wave-swell: 3.7s; /* the wave's rise and fall; not a fraction of --motion-wave */
   --size-wave-length: 480px; /* one tile: three uneven crests */
@@ -189,5 +208,17 @@
     --motion-press: 0ms;
     --motion-reveal: 0ms;
     --motion-fill: 0ms;
+    --motion-switch: 0ms;
+    --motion-segment: 0ms;
+    --motion-sheet-in: 0ms;
+    --motion-sheet-out: 0ms;
+    --motion-tab: 0ms;
+    --motion-screen: 0ms;
+    --motion-draw: 0ms;
+    --motion-morph: 0ms;
+    --motion-tick: 0ms;
+    --motion-toast-in: 0ms;
+    --motion-toast-out: 0ms;
+    --motion-fold: 0ms;
   }
 }

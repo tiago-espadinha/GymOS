@@ -1,11 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import type { ComponentProps } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, getNiceTickValues } from "recharts";
 import { formatDate } from "../../../utils/date";
 import type { ProgressPoint } from "../../../utils/progress";
 import { lineStart, type Box } from "./chartLayout";
+import { lineAnimation, type LineMotion } from "./chartMotion";
+
+// Recharts types the easing as a keyword but its parser also takes cubic-bezier(...).
+type AnimationTiming = NonNullable<ComponentProps<typeof Line>["animationEasing"]>;
 
 interface ProgressChartProps {
   points: ProgressPoint[];
+  /** Names what the line shows (exercise and range): when it changes the line draws anew; any other change of points morphs. */
+  drawKey: string;
   description: string;
   formatTick: (value: number) => string;
 }
@@ -149,12 +156,29 @@ function PointTooltip({ active, payload }: TooltipProps) {
   );
 }
 
-export function ProgressChart({ points, description, formatTick }: ProgressChartProps) {
+export function ProgressChart({ points, drawKey, description, formatTick }: ProgressChartProps) {
   const [size, setSize] = useState<Size | null>(null);
+  // A new drawKey starts a draw; any other change of the points (a metric) morphs.
+  const [motion, setMotion] = useState<{ drawKey: string; points: ProgressPoint[]; kind: LineMotion }>({
+    drawKey,
+    points,
+    kind: "draw",
+  });
+  if (motion.points !== points) {
+    setMotion({ drawKey, points, kind: motion.drawKey === drawKey ? "morph" : "draw" });
+  }
   const box = useRef<HTMLDivElement>(null);
-  const ticks = yTicks(points);
+  const ticks = useMemo(() => yTicks(points), [points]);
   const bleed = size?.bleed ?? 0;
-  const pad = size ? linePadding(points, ticks, formatTick, size) : { left: LABEL_X, right: 0 };
+  const margin = useMemo(() => chartMargin(bleed), [bleed]);
+  const pad = useMemo(
+    () => (size ? linePadding(points, ticks, formatTick, size) : { left: LABEL_X, right: 0 }),
+    [points, ticks, formatTick, size],
+  );
+  // Fresh elements would make Recharts see new props on every render and restart the animation.
+  const yTick = useMemo(() => <YLabel floor={ticks[0]} formatTick={formatTick} />, [ticks, formatTick]);
+  const dot = useMemo(() => <PointDot lastIndex={points.length - 1} />, [points.length]);
+  const animation = lineAnimation(motion.kind);
 
   // Labels are measured at render; a web font that loads later changes their width.
   useEffect(() => {
@@ -175,7 +199,7 @@ export function ProgressChart({ points, description, formatTick }: ProgressChart
   return (
     <div className="progressChart" role="img" aria-label={description} ref={box}>
       <ResponsiveContainer width="100%" height="100%" onResize={measure}>
-        <LineChart data={points} margin={chartMargin(bleed)}>
+        <LineChart data={points} margin={margin}>
           <CartesianGrid stroke="var(--color-line)" vertical={false} />
           <XAxis dataKey="date" hide padding={pad} />
           <YAxis
@@ -185,7 +209,7 @@ export function ProgressChart({ points, description, formatTick }: ProgressChart
             ticks={ticks}
             interval={0}
             domain={[ticks[0], ticks[ticks.length - 1]]}
-            tick={<YLabel floor={ticks[0]} formatTick={formatTick} />}
+            tick={yTick}
           />
           <Tooltip
             content={<PointTooltip />}
@@ -193,14 +217,17 @@ export function ProgressChart({ points, description, formatTick }: ProgressChart
             isAnimationActive={false}
           />
           <Line
+            key={drawKey}
             type="linear"
             dataKey="value"
             stroke="var(--color-text)"
             strokeWidth={3}
             strokeLinejoin="round"
             strokeLinecap="round"
-            isAnimationActive={false}
-            dot={<PointDot lastIndex={points.length - 1} />}
+            isAnimationActive={animation.active}
+            animationDuration={animation.duration}
+            animationEasing={animation.easing as AnimationTiming}
+            dot={dot}
             activeDot={{ r: 6, fill: "var(--color-text)", stroke: "var(--color-bg)", strokeWidth: 2 }}
           />
         </LineChart>

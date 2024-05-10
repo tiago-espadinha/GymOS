@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { logSet } from './log-set'
 import { restStarted } from './rest-started'
+import { fakeAudio, tones } from './fake-audio'
 
 const plan = { id: 'p1', name: 'Push day', desc: '', exercises: [{ id: 'e1', name: 'Bench press', muscleGroup: 'Chest' }] }
 
@@ -76,23 +77,18 @@ test('Settings shows the default rests, and a typed one is saved on leaving and 
   await expect(rest(page)).toContainText('01:30')
 })
 
-// Counts the cues a rest gives at its target.
-const countCues = (page: Page) =>
+// Counts the buzzes a rest gives at its target; fakeAudio records what it sounds.
+const countBuzzes = (page: Page) =>
   page.addInitScript(() => {
-    const cues = { beeps: 0, buzzes: 0 }
+    const cues = { buzzes: 0 }
     Object.assign(window, { cues })
-    window.AudioContext = class {
-      constructor() {
-        cues.beeps += 1
-        throw new Error('no audio in tests')
-      }
-    } as unknown as typeof AudioContext
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: () => ++cues.buzzes > 0 })
   })
 
 for (const on of [true, false]) {
   test(`Sound and Vibration ${on ? 'on: the target beeps and buzzes' : 'off: the target is silent, also after a reload'}`, async ({ page }) => {
-    await countCues(page)
+    await fakeAudio(page)
+    await countBuzzes(page)
     await page.goto('/')
     if (!on) {
       await openSettings(page)
@@ -109,8 +105,10 @@ for (const on of [true, false]) {
     await restStarted(page)
     await page.clock.fastForward(60_000)
     await expect(rest(page)).toContainText('+0:00')
-    const cues = await page.evaluate(() => (window as unknown as { cues: { beeps: number; buzzes: number } }).cues)
-    expect(cues).toEqual(on ? { beeps: 1, buzzes: 1 } : { beeps: 0, buzzes: 0 })
+    expect(await tones(page)).toEqual(on ? [880] : [])
+    expect(await page.evaluate(() => (window as unknown as { cues: { buzzes: number } }).cues.buzzes)).toBe(on ? 1 : 0)
+    // Off, no tap even opens the audio.
+    expect(await page.evaluate(() => (window as unknown as { audio: { contexts: number } }).audio.contexts)).toBe(on ? 1 : 0)
   })
 }
 

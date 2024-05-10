@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useMemo, useRef } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { ListRow, SetTicks } from "../../shared";
 import { ExerciseLog, WorkoutSession } from "../../../types";
 import { currentExerciseId, exerciseProgress, rowSubtitle } from "../../../utils/sessionList";
@@ -41,6 +41,13 @@ export function SessionList({ planName, exercises, onChangeExercise, sessions, e
   );
   const currentId = currentExerciseId(exercises);
 
+  // The ticks as the list left them, so sets logged on an exercise's screen fill in when the list returns.
+  const [seenDone, setSeenDone] = useState<Record<string, number>>({});
+  const open = (id: string | null) => {
+    if (openId === null && id !== null) setSeenDone(Object.fromEntries(exercises.map((ex) => [ex.id, exerciseProgress(ex).done])));
+    onOpen(id);
+  };
+
   // Opening an exercise moves focus to its name; going back returns it to that row.
   const lastOpenId = useRef<string | null>(null);
   useEffect(() => {
@@ -55,7 +62,7 @@ export function SessionList({ planName, exercises, onChangeExercise, sessions, e
 
   return (
     <div className="sessionList">
-      <RestStrip exercises={exercises} openExerciseId={openId} onOpen={onOpen} />
+      <RestStrip exercises={exercises} openExerciseId={openId} onOpen={open} />
       {openId === null && (
         <>
           {header}
@@ -69,8 +76,8 @@ export function SessionList({ planName, exercises, onChangeExercise, sessions, e
                     title={ex.name}
                     subtitle={rowSubtitle(ex, history.get(ex.name) ?? [], units)}
                     current={ex.id === currentId}
-                    onClick={() => onOpen(ex.id)}
-                    trailing={<SetTicks total={total} done={done} />}
+                    onClick={() => open(ex.id)}
+                    trailing={<SetTicks total={total} done={done} seen={seenDone[ex.id]} />}
                   />
                 </li>
               );
@@ -94,7 +101,7 @@ export function SessionList({ planName, exercises, onChangeExercise, sessions, e
             titleId={titleId(ex.id)}
             onChange={onChangeExercise}
             onAllExercises={() => onOpen(null)}
-            onOpen={onOpen}
+            onOpen={open}
             finish={finish}
           />
         );

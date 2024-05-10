@@ -40,7 +40,8 @@
 /*
  * A squared block, not a pill: the segment radius, a square thumb and the state
  * printed inside the track. Off: outlined, grey thumb left, "OFF" muted. On: accent, the thumb
- * moves right and "ON" reads black on the accent.
+ * slides right and "ON" reads black on the accent. The slide and the colour blend run over
+ * --motion-switch; the state text swaps sides at once.
  */
 .switch__track {
   flex: none;
@@ -52,14 +53,20 @@
   padding: 3px;
   border: var(--border-chip);
   border-radius: var(--radius-segment);
+  transition:
+    background-color var(--motion-switch) var(--ease-arrive),
+    border-color var(--motion-switch) var(--ease-arrive);
 }
 
 .switch__thumb {
   flex: none;
-  width: 26px;
-  height: 26px;
+  width: var(--size-switch-thumb);
+  height: var(--size-switch-thumb);
   border-radius: calc(var(--radius-segment) / 2);
   background: var(--color-line-empty);
+  transition:
+    transform var(--motion-switch) var(--ease-arrive),
+    background-color var(--motion-switch) var(--ease-arrive);
 }
 
 .switch__state {
@@ -73,15 +80,17 @@
 }
 
 .switch[aria-checked='true'] .switch__track {
-  flex-direction: row-reverse;
   border-color: var(--color-accent);
   background: var(--color-accent);
 }
 
 .switch[aria-checked='true'] .switch__thumb {
+  transform: translateX(var(--size-switch-travel));
   background: var(--color-on-accent);
 }
 
 .switch[aria-checked='true'] .switch__state {
+  /* the thumb now sits where the state text was, so the text moves to the free side */
+  transform: translateX(calc(-1 * var(--size-switch-thumb)));
   color: var(--color-on-accent);
 }

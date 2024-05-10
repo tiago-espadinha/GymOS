@@ -12,6 +12,16 @@ beforeEach(() => {
   })
 })
 
+describe('sound and repeat', () => {
+  it('defaults to one Beep, and falls back to it for a sound that is not on the list', () => {
+    expect(loadTimerPrefs()).toMatchObject({ sound: 'beep', repeatSound: false })
+    store.set(KEY, JSON.stringify({ sound: 'toString', repeatSound: 'yes' }))
+    expect(loadTimerPrefs()).toMatchObject({ sound: 'beep', repeatSound: false })
+    store.set(KEY, JSON.stringify({ sound: 'bell', repeatSound: true }))
+    expect(loadTimerPrefs()).toMatchObject({ sound: 'bell', repeatSound: true })
+  })
+})
+
 describe('rest lengths and rest after holds', () => {
   it('defaults to 1:00, 0:30 and 0:15 with a rest after holds', () => {
     expect(loadTimerPrefs()).toMatchObject({ restSec: { strength: 60, calisthenics: 30, cardio: 15 }, restAfterHolds: true })

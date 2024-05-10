@@ -59,8 +59,14 @@ describe('Switch', () => {
     const css = cssOf('Switch')
     expect(css).toMatch(/\.switch__track\s*{[^}]*border-radius: var\(--radius-segment\)/)
     expect(css).not.toContain('--radius-pill')
-    expect(css).toMatch(/\.switch\[aria-checked='true'\] \.switch__track\s*{[^}]*flex-direction: row-reverse/)
+    expect(css).toMatch(/\.switch\[aria-checked='true'\] \.switch__thumb\s*{[^}]*transform: translateX\(var\(--size-switch-travel\)\)/)
     expect(css).toMatch(/\.switch\[aria-checked='true'\] \.switch__state\s*{[^}]*color: var\(--color-on-accent\)/)
+  })
+
+  it('slides the thumb and blends the colours over the switch motion token', () => {
+    const css = cssOf('Switch')
+    expect(css).toMatch(/\.switch__thumb\s*{[^}]*transition:\s*transform var\(--motion-switch\)[^}]*background-color var\(--motion-switch\)/)
+    expect(css).toMatch(/\.switch__track\s*{[^}]*transition:\s*background-color var\(--motion-switch\)[^}]*border-color var\(--motion-switch\)/)
   })
 
   it('turns lime when on and has a 44px+ row', () => {

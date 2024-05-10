@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PrimaryButton } from "../../shared";
-import { formatClock, useTimer } from "../../../hooks/useTimer";
+import { formatClock, useStopSignal, useTimer } from "../../../hooks/useTimer";
 import { holdTimerId } from "../../../utils/restTimers";
 import { ExerciseCategory } from "../../../types";
 import { HoldTimer } from "./HoldTimer";
@@ -26,7 +26,8 @@ interface TimedSetBlockProps {
   /** Shown between the block and the controls, as on the boards. */
   heading?: ReactNode;
   // The hold is over: the seconds actually held and the distance typed, if any.
-  onHoldDone: (seconds: number, distance: string) => void;
+  // `rest` is off when another timer or Finish ended it, so no rest is chained.
+  onHoldDone: (seconds: number, distance: string, rest: boolean) => void;
   /** Ends the rest so this hold can start now. */
   onEndRest: () => void;
 }
@@ -40,12 +41,15 @@ export function TimedSetBlock(props: TimedSetBlockProps) {
 
   const heldSec = Math.round(timer.elapsedMs / 1000);
   const doneRef = useRef(false);
-  const finish = () => {
+  const finish = (rest = true) => {
     if (doneRef.current) return;
     doneRef.current = true;
     timer.reset();
-    props.onHoldDone(heldSec, distance);
+    props.onHoldDone(heldSec, distance, rest);
   };
+
+  // Ended from outside: logged like Stop and log, but under a second there is no set.
+  useStopSignal(holdTimerId(setId), () => (heldSec < 1 ? timer.reset() : finish(false)));
 
   // Reaching the target ends the hold when a rest is chained after it.
   useEffect(() => {
@@ -78,7 +82,7 @@ export function TimedSetBlock(props: TimedSetBlockProps) {
       {phase === "ready" ? (
         <PrimaryButton onClick={startNow}>{`Start ${name.toLowerCase()}${resting ? " now" : ""}`}</PrimaryButton>
       ) : (
-        <PrimaryButton tone="accent" onClick={finish} disabled={heldSec < 1}>
+        <PrimaryButton tone="accent" onClick={() => finish()} disabled={heldSec < 1}>
           {phase === "running" ? "Stop and log" : `Stop and log ${formatClock(timer.elapsedMs)}`}
         </PrimaryButton>
       )}

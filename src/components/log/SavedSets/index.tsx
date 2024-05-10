@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef } from "react";
 import { Icon, SecondaryButton } from "../../shared";
+import { foldAway } from "../../shared/Fold/fold";
 import { ExerciseLog, Set } from "../../../types";
 import { generateId } from "../../../utils/id";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
@@ -75,7 +76,8 @@ export function SavedSets({ exercise, onChange, titleId, header, footer }: Saved
                   type="button"
                   className="savedSetsRemove"
                   aria-label={`Remove set ${i + 1}`}
-                  onClick={() => {
+                  onClick={(e) => {
+                    foldAway(e.currentTarget.closest("li"));
                     removedAt.current = i;
                     onChange({ ...exercise, sets: sets.filter((s) => s.id !== set.id) });
                   }}

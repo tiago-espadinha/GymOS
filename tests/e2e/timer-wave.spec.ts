@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { logSet } from './log-set'
 import { restStarted } from './rest-started'
 
+// The suite runs with reduced motion; the wave is what this file tests.
+test.use({ reducedMotion: 'no-preference' })
+
 // While a rest or hold runs, the fill's top edge is a travelling wave (a mask on
 // the fill) that also rises and falls; empty, full, paused and reduced-motion
 // fills stay flat.

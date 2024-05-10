@@ -2,10 +2,14 @@ import { useSyncExternalStore } from "react";
 import { DEFAULT_REST_SEC } from "../constants/timerPresets";
 import { ExerciseCategory } from "../types";
 import { saveToStorage } from "./storage";
+import { TIMER_SOUNDS, type TimerSound } from "./timerSound";
 
 /** The timer choices made in Settings. */
 export interface TimerPreferences {
   soundEnabled: boolean;
+  sound: TimerSound;
+  /** The sound is repeated while a timer is over. */
+  repeatSound: boolean;
   vibrationEnabled: boolean;
   /** The rest started after a set, per exercise category. */
   restSec: Record<ExerciseCategory, number>;
@@ -17,6 +21,8 @@ const STORAGE_KEY = "gym:timerPrefs";
 
 export const DEFAULT_TIMER_PREFS: TimerPreferences = {
   soundEnabled: true,
+  sound: "beep",
+  repeatSound: false,
   vibrationEnabled: true,
   restSec: DEFAULT_REST_SEC,
   restAfterHolds: true,
@@ -32,6 +38,8 @@ export function loadTimerPrefs(): TimerPreferences {
     const parsed = raw ? JSON.parse(raw) : null;
     return {
       soundEnabled: parsed?.soundEnabled ?? true,
+      sound: Object.hasOwn(TIMER_SOUNDS, parsed?.sound) ? parsed.sound : "beep",
+      repeatSound: parsed?.repeatSound === true,
       vibrationEnabled: parsed?.vibrationEnabled ?? true,
       restSec: {
         strength: seconds(parsed?.restSec?.strength, DEFAULT_REST_SEC.strength),

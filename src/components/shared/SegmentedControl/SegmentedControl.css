@@ -4,9 +4,11 @@
   padding: var(--space-1);
   background: var(--color-surface-inset);
   border-radius: var(--radius-nested);
+  isolation: isolate; /* the sliding block sits under the labels but over the track */
 }
 
 .segmented__segment {
+  position: relative;
   min-height: var(--size-control);
   min-width: var(--size-control);
   padding: 0 var(--space-4);
@@ -33,4 +35,41 @@
 .segmented__segment:focus-visible {
   outline: var(--border-focus);
   outline-offset: 2px;
+}
+
+/*
+ * A tap slides the selected block in from the segment that was selected (index.tsx sets
+ * --slide-x and --slide-scale and data-slide). The segment's own fill steps aside while its
+ * ::before carries the block; labels change colour at once.
+ */
+.segmented__segment[aria-pressed='true'][data-slide] {
+  animation: segmentedBare var(--motion-segment) linear;
+}
+
+.segmented__segment[aria-pressed='true'][data-slide]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-inverse);
+  transform-origin: left center;
+  animation: segmentedSlide var(--motion-segment) var(--ease-arrive);
+}
+
+.segmented--accent .segmented__segment[aria-pressed='true'][data-slide]::before {
+  background: var(--color-accent);
+}
+
+@keyframes segmentedBare {
+  from,
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes segmentedSlide {
+  from {
+    transform: translateX(var(--slide-x)) scaleX(var(--slide-scale));
+  }
 }

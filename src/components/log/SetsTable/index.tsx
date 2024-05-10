@@ -1,4 +1,5 @@
 import { Icon } from "../../shared";
+import { foldAway } from "../../shared/Fold/fold";
 import { Set } from "../../../types";
 import { isLoggedSet } from "../../../utils/activeSession";
 import { NO_VALUES } from "../../../utils/sessionList";
@@ -96,7 +97,11 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
               {NO_VALUES}
             </span>
             {set && !editing && (
-              <button type="button" className="setsTableRemove" aria-label={`Remove set ${n}`} onClick={() => onRemove(i)}>
+              <button type="button" className="setsTableRemove" aria-label={`Remove set ${n}`} onClick={(e) => {
+                  foldAway(e.currentTarget.closest("li"));
+                  onRemove(i);
+                }}
+              >
                 <Icon name="close" />
               </button>
             )}

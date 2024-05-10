@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { formatRestClock, useTimer } from "../../../hooks/useTimer";
+import { formatRestClock, useStopSignal, useTimer } from "../../../hooks/useTimer";
 import { useTimerPrefs } from "../../../utils/timerPrefs";
 import { restTimerId } from "../../../utils/restTimers";
 import { ExerciseCategory } from "../../../types";
@@ -40,6 +40,7 @@ export function RestBlock({ setId, setNumber, meta, category, autoStart, onEnd }
     reset();
     onEnd(restSeconds);
   };
+  useStopSignal(restTimerId(setId), end);
 
   return (
     <TimerBlock
