@@ -5,6 +5,10 @@ export function cssMs(value: string): number {
   return m[2] === 's' ? Number(m[1]) * 1000 : Number(m[1]);
 }
 
+// Sheet contents are styled from these (selected options and days, today, blocked month steps,
+// a refused date), so the copy keeps them. The other aria-* go: most point at ids or name controls.
+const LOOK_STATES = ['aria-pressed', 'aria-selected', 'aria-checked', 'aria-current', 'aria-disabled', 'aria-invalid'];
+
 /**
  * Lets a sheet that React has just removed finish its way down. The sheet's parents mount it
  * only while it is open, so it cannot stay in the tree: a copy stays on the page instead,
@@ -34,7 +38,9 @@ export function leaveSheet(sheet: HTMLElement) {
     el.removeAttribute('role');
     el.removeAttribute('tabindex');
     el.removeAttribute('data-autofocus');
-    for (const name of el.getAttributeNames()) if (name.startsWith('aria-')) el.removeAttribute(name);
+    for (const name of el.getAttributeNames()) {
+      if (name.startsWith('aria-') && !LOOK_STATES.includes(name)) el.removeAttribute(name);
+    }
   }
   ghost.setAttribute('aria-hidden', 'true');
   ghost.inert = true;

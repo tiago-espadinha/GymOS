@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { logSet } from './log-set'
 
 // A set's tick fills from the left in 150 ms, a toast rises and fades in over 150 ms and out over
@@ -34,6 +34,15 @@ const openForm = async (page: Page) => {
   await page.getByRole('button', { name: 'Add exercise' }).click()
   await page.getByLabel('Exercise 2 name').fill('Curl')
 }
+
+// What the selected, switched-on and error states look like, control by control.
+const looks = (row: Locator) =>
+  row.evaluate((el) =>
+    Array.from(el.querySelectorAll('.segmented__segment, .switch__track, .switch__thumb, .switch__state, .exerciseNameInput'), (n) => {
+      const css = getComputedStyle(n)
+      return [n.textContent, css.backgroundColor, css.color, css.borderTopColor, css.borderBottomColor, css.transform].join(' | ')
+    }),
+  )
 
 test.describe('with motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' })
@@ -73,13 +82,72 @@ test.describe('with motion allowed', () => {
     expect(matrix.opacity).toBeLessThan(1)
     expect(matrix.y).toBeGreaterThan(0)
     expect(matrix.y).toBeLessThanOrEqual(16)
+    // Once up, it stands at least --space-3 (12 px) above Save plan.
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+    await expect(page.locator('.createPlanFormList > li[aria-hidden="true"]')).toHaveCount(0)
+    const [pill, save] = [(await toast.boundingBox())!, (await page.getByRole('button', { name: 'Save plan' }).boundingBox())!]
+    expect(save.y - (pill.y + pill.height)).toBeGreaterThanOrEqual(11.9)
 
     await toast.getByRole('button', { name: 'Undo' }).click()
     await expect(toast).toHaveCount(0)
     const ghost = page.locator('body > .toast[aria-hidden="true"]')
     await expect(ghost).toHaveCount(1)
     await expect(ghost.getByRole('button')).toHaveCount(0)
-    expect(await ghost.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(1)
+    // It fades where the toast stood, though the restored row has moved the Save bar by then.
+    expect(Math.abs((await ghost.boundingBox())!.y - pill.y)).toBeLessThan(1)
+    // Read half way through the 4 s fade: until its first frame the copy is still fully opaque.
+    const faded = await ghost.evaluate((el) => {
+      el.getAnimations().forEach((a) => { a.pause(); a.currentTime = 2000 })
+      return Number(getComputedStyle(el).opacity)
+    })
+    expect(faded).toBeLessThan(1)
+  })
+
+  // The row leaving moves New plan's Save bar, which holds the toast, in the same commit.
+  for (const [width, height] of [[375, 812], [768, 1024], [1280, 800]]) {
+    test(`a replaced toast fades from where it stood at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await openForm(page)
+      await slow(page)
+      await page.getByRole('button', { name: 'Remove exercise 2' }).click()
+      await page.getByRole('button', { name: /^Row/ }).click()
+      await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+      // The first scroll position where a tap reaches Remove. Not a locator click, which may scroll
+      // again after the toast's place is read.
+      const tap = await page.getByRole('button', { name: 'Remove exercise 1' }).evaluate((button) => {
+        for (let top = 0; top <= document.documentElement.scrollHeight; top += 8) {
+          window.scrollTo(0, top)
+          const box = button.getBoundingClientRect()
+          const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+          if (document.elementFromPoint(x, y) === button) return { x, y }
+        }
+        throw new Error('Remove is never tappable')
+      })
+      const live = (await page.getByRole('status').boundingBox())!
+      await page.mouse.click(tap.x, tap.y)
+      const ghost = page.locator('body > .toast[aria-hidden="true"]')
+      await expect(ghost).toHaveCount(1)
+      await expect(page.getByRole('status')).toHaveText(/Exercise 1 removed/)
+      expect(Math.abs((await ghost.boundingBox())!.y - live.y)).toBeLessThan(1)
+    })
+  }
+
+  test('a toast that times out fades from where it is, not from where an earlier click found it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await openForm(page)
+    await page.getByRole('button', { name: 'Remove exercise 2' }).click()
+    await slow(page)
+    const toast = page.getByRole('status')
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+    const atClick = (await toast.boundingBox())!.y
+    // Expanding the row keeps the toast and moves the bar.
+    await page.getByRole('button', { name: /^Row/ }).click()
+    await page.mouse.move(0, 0)
+    const live = (await toast.boundingBox())!.y
+    expect(Math.abs(live - atClick)).toBeGreaterThan(1)
+    const ghost = page.locator('body > .toast[aria-hidden="true"]')
+    await expect(ghost).toHaveCount(1, { timeout: 10_000 })
+    expect(Math.abs((await ghost.boundingBox())!.y - live)).toBeLessThan(1)
   })
 
   test('Undo during the fold puts focus on the restored row, not the copy', async ({ page }) => {
@@ -110,6 +178,24 @@ test.describe('with motion allowed', () => {
     await ghost.evaluate((el) => el.getAnimations().forEach((a) => a.finish()))
     await expect(ghost).toHaveCount(0)
     expect((await shrug.boundingBox())!.y).toBeLessThan(before)
+  })
+
+  test('the folding copy looks as the row did: segments, switch and error border', async ({ page }) => {
+    await openForm(page)
+    await page.getByLabel('Name', { exact: true }).fill('Pull day')
+    await page.getByRole('group', { name: 'Category' }).getByRole('button', { name: 'Cardio' }).click()
+    await expect(page.getByRole('switch', { name: /Track distance/ })).toBeChecked()
+    await page.getByLabel('Exercise 2 name').fill('')
+    await page.getByRole('button', { name: 'Save plan' }).click()
+    await expect(page.getByLabel('Exercise 2 name')).toHaveAttribute('aria-invalid', 'true')
+    await page.getByLabel('Exercise 2 name').blur()
+    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+    const before = await looks(page.locator('.createPlanFormList > li').nth(1))
+    await slow(page)
+    await page.getByRole('button', { name: 'Remove exercise 2' }).click()
+    const ghost = page.locator('.createPlanFormList > li[aria-hidden="true"]')
+    await expect(ghost).toHaveCount(1)
+    expect(await looks(ghost)).toEqual(before)
   })
 })
 

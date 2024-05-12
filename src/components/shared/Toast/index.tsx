@@ -19,10 +19,21 @@ const UNDO_MS = 6000;
 export function Toast({ message, actionLabel, onAction, onDismiss, inline = false }: ToastProps) {
   const [paused, setPaused] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // Where it stood when the current click began: what that click changes can move it (New plan's
+  // Save bar) in the same commit that removes it, on Undo or on a replacing removal.
+  const placeAtClick = useRef<DOMRect>(undefined);
   useLayoutEffect(() => {
     const toast = ref.current;
+    // Capture on the document runs before any handler. Forgotten right after the click, so a later
+    // time-out reads the place afresh.
+    const record = () => {
+      placeAtClick.current = toast?.getBoundingClientRect();
+      window.setTimeout(() => (placeAtClick.current = undefined));
+    };
+    document.addEventListener('click', record, true);
     return () => {
-      if (toast) leaveToast(toast);
+      document.removeEventListener('click', record, true);
+      if (toast) leaveToast(toast, placeAtClick.current);
     };
   }, []);
   const dismiss = useRef(onDismiss);
@@ -47,7 +58,11 @@ export function Toast({ message, actionLabel, onAction, onDismiss, inline = fals
       onPointerLeave={() => setPaused(false)}
     >
       <span className="toast__message">{message}</span>
-      <button type="button" className="toast__action" onClick={onAction}>
+      <button
+        type="button"
+        className="toast__action"
+        onClick={onAction}
+      >
         {actionLabel}
       </button>
     </div>

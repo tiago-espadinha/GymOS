@@ -29,10 +29,11 @@ import {
   progressSeries,
   splitLabel,
 } from "../../../utils/progress";
-import { useMediaQuery, WIDE_QUERY } from "../../../hooks/useMediaQuery";
+import { useMediaQuery, PHONE_QUERY, WIDE_QUERY } from "../../../hooks/useMediaQuery";
 import { ExercisePicker, ExerciseSearch } from "../ExercisePicker";
 import { MetricInfo } from "./MetricInfo";
 import { ProgressChart } from "./ProgressChart";
+import { useLevelUnits } from "./useLevelUnits";
 import "./ProgressTab.css";
 
 interface ProgressTabProps {
@@ -62,8 +63,30 @@ function exercisesOf(plans: TrainingPlan[], sessions: WorkoutSession[]): Exercis
 const monthYear = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
 
-function Stat({ kicker, point, todayStr, best }: { kicker: string; point: ProgressPoint; todayStr: string; best?: boolean }) {
+/**
+ * A stat figure's estimated width in em, which its font size is shrunk by. Display digits are about
+ * 0.51em. On a phone, where figures fill their columns, 0.55 stops them short of the edge so the two
+ * stay apart, and each . or : counts as half a digit.
+ */
+function figureEms(figure: string, phone: boolean): number {
+  if (!phone) return figure.length * 0.5;
+  const narrow = figure.split(/[.:]/).length - 1;
+  return (figure.length - narrow / 2) * 0.55;
+}
+
+interface StatProps {
+  kicker: string;
+  point: ProgressPoint;
+  /** Every point whose figure shows beside this one: the longest sets the size for all. */
+  shown: ProgressPoint[];
+  todayStr: string;
+  best?: boolean;
+}
+
+function Stat({ kicker, point, shown, todayStr, best }: StatProps) {
   const { figure, unit } = splitLabel(point.label);
+  const phone = useMediaQuery(PHONE_QUERY);
+  const ems = Math.max(...shown.map((p) => figureEms(splitLabel(p.label).figure, phone)));
   return (
     <div className={`progressStat${best ? " progressStat--best" : ""}`}>
       <span className="progressStatKicker">
@@ -73,7 +96,7 @@ function Stat({ kicker, point, todayStr, best }: { kicker: string; point: Progre
         {/* 112px, shrunk so long figures such as a five-digit total fit their column. */}
         <span
           className="progressStatFigure"
-          style={{ fontSize: `min(var(--text-stat), calc(100cqi / ${figure.length * 0.5}))` }}
+          style={{ fontSize: `min(var(--text-stat), calc(100cqi / ${ems}))` }}
         >
           {figure}
         </span>
@@ -167,6 +190,7 @@ export function ProgressTab({
   const [rangeChoice, setRange] = useState<TimeRange>("all");
   const [picking, setPicking] = useState(false);
   const detailId = useId();
+  const statsRef = useLevelUnits();
   const wide = useMediaQuery(WIDE_QUERY);
 
   const exercises = useMemo(() => exercisesOf(plans, sessions), [plans, sessions]);
@@ -244,8 +268,8 @@ export function ProgressTab({
         />
       ) : (
         <>
-          <div className="progressStats">
-            <Stat kicker="Last" point={figures.last} todayStr={todayStr} />
+          <div className="progressStats" ref={statsRef}>
+            <Stat kicker="Last" point={figures.last} shown={latestPR ? [figures.last] : [figures.last, figures.best]} todayStr={todayStr} />
             {latestPR ? (
               <NewPRStat
                 gain={`${higherIsBetter ? "Up" : "Down"} ${formatMetricNumber(Math.abs(latestPR.last.value - latestPR.previous.value), meta, metric)}`}
@@ -253,7 +277,7 @@ export function ProgressTab({
                 todayStr={todayStr}
               />
             ) : (
-              <Stat kicker="Best" point={figures.best} todayStr={todayStr} best />
+              <Stat kicker="Best" point={figures.best} shown={[figures.last, figures.best]} todayStr={todayStr} best />
             )}
           </div>
 

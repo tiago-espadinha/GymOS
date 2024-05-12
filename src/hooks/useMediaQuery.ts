@@ -6,6 +6,9 @@ import { useCallback, useSyncExternalStore } from "react";
  */
 export const WIDE_QUERY = "(min-width: 1024px)";
 
+/** The phone layout's media query (--breakpoint-tablet), kept in step the same way. */
+export const PHONE_QUERY = "(max-width: 600px)";
+
 /** Whether the media query matches now, updating when it starts or stops matching. */
 export function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(

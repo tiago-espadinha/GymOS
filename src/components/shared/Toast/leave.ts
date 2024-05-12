@@ -7,14 +7,15 @@ import { cssMs } from '../Sheet/leave';
  * Under reduced motion the token is 0 and there is no copy.
  *
  * Call it while the toast is still attached (a layout effect's cleanup), to read its place.
+ * Pass `place` when the commit that removes it may also have moved it.
  */
-export function leaveToast(toast: HTMLElement) {
+export function leaveToast(toast: HTMLElement, place?: DOMRect) {
   if (typeof toast.animate !== 'function') return;
   const root = getComputedStyle(document.documentElement);
   const duration = cssMs(root.getPropertyValue('--motion-toast-out'));
   if (!(duration > 0)) return;
 
-  const { left, top, width, height } = toast.getBoundingClientRect();
+  const { left, top, width, height } = place ?? toast.getBoundingClientRect();
   const ghost = toast.cloneNode(true) as HTMLElement;
   for (const el of [ghost, ...Array.from(ghost.querySelectorAll<HTMLElement>('*'))]) {
     el.removeAttribute('role');

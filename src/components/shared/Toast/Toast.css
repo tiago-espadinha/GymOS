@@ -23,7 +23,7 @@
 @keyframes toastIn {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--motion-toast-rise));
   }
 }
 

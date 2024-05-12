@@ -155,7 +155,7 @@
   --motion-reveal: 150ms; /* a callout growing from its anchor */
   --motion-fill: 1s;
   --ease-fill: linear;
-  /* Interface motion (D15): arrive easing out, leave easing in; zero under reduced motion */
+  /* Interface motion (D15): arrive easing out, leave easing in; durations are zero under reduced motion */
   --motion-switch: 150ms;
   --motion-segment: 150ms;
   --motion-sheet-in: 240ms;
@@ -167,6 +167,7 @@
   --motion-tick: 150ms;
   --motion-toast-in: 150ms;
   --motion-toast-out: 120ms;
+  --motion-toast-rise: 16px; /* how far below its place a toast starts */
   --motion-fold: 180ms;
   --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-leave: cubic-bezier(0.55, 0, 0.9, 0.45);
