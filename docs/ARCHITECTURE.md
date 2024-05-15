@@ -29,6 +29,10 @@ Logic that has no UI lives outside the components: `src/utils` (storage, CSV, im
 
 Timer sounds are synthesized with WebAudio (`src/utils/timerSound.ts`), with no audio files. The app keeps one audio context, opened by a tap while Sound is on, because browsers refuse audio no tap asked for. `useTimer` starts the sound when a target is reached and ends its repeats when the timer is reset, paused, cleared or no longer over; any touch or key press cuts it. A target that passed before the page loaded gets no sound.
 
+## Motion
+
+Durations are tokens in `src/styles/tokens.css` (`--motion-*`), all set to 0 under `prefers-reduced-motion`, so each movement below is skipped rather than shortened. Most are CSS transitions or keyframes. Three need script: a sheet that React has removed finishes sliding down as an inert, hidden copy (`leaveSheet` in `src/components/shared/Sheet/leave.ts`), because the sheet's parents unmount it when it closes; the screen fade on a tab change is a Web Animations fade of `.mainContent` run from `GymTracker` (`src/components/shared/TabBar/fade.ts`), not on first load or a repeat tap; and the Stats line uses Recharts' own animation, which draws when the exercise or range changes and morphs when only the metric does (`chartMotion.ts`). The tab marker and the segmented controls slide from the old option to the new one. A set's tick, the toast and a removed row (`src/components/shared/Fold/fold.ts`) have their own short transitions. `src/styles/motion.test.ts` and the `motion-*.spec.ts` e2e specs check the tokens and the movements.
+
 ## Data and state
 
 - Store: `localStorage` in the user's browser, accessed through `src/utils/storage.ts`.
@@ -73,4 +77,4 @@ There are no environment variables (`.env.example` declares none) and no runtime
 - Accessibility: axe (WCAG 2.1 A and AA) runs inside those specs on each screen and its main states, and `accessibility.spec.ts` adds the four tabs, the plan sheets and the new-plan form. `npm run test:e2e` runs all of it; `npx playwright test accessibility` runs only that file.
 - Lint and types: `npm run lint` and `npx tsc -b`.
 - Continuous integration: none configured.
-- Not automated: browsers other than Chromium (except those WebKit specs), iOS Safari itself, real devices, sound and vibration cues, and install to a home screen.
+- Not automated: browsers other than Chromium (except those WebKit specs), iOS Safari itself, real devices, sound and vibration cues, how the motion looks and feels, and install to a home screen.

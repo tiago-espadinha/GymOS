@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // A sheet slides up in 240 ms easing out and down in 180 ms easing in. The suite default is reduced
 // motion, so the motion cases opt in; the durations are slowed so a frame can be read.
@@ -19,7 +19,41 @@ const openLog = async (page: Page) => {
 const dateButton = (page: Page) => page.getByRole('button', { name: /^Session date: / })
 const dateSheet = (page: Page) => page.getByRole('dialog', { name: 'Session date' })
 const ghosts = (page: Page) => page.locator('body > .sheet[aria-hidden="true"]')
+/** The Stats exercise picker, with one logged exercise to pick. */
+const openExercisePicker = async (page: Page) => {
+  await page.addInitScript(() => {
+    const sets = [{ id: 's', weight: '50', reps: '10', completed: true }]
+    const exercises = [{ id: 'x', name: 'Bench press', muscleGroup: 'Chest', sets }]
+    localStorage.setItem('gym:sessions', JSON.stringify([{ id: 's1', planId: 'p1', planName: 'Push day', date: '2026-03-02', notes: '', exercises }]))
+  })
+  await page.goto('/')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Stats' }).click()
+  await page.getByRole('button', { name: /^Exercise: / }).click()
+  return page.getByRole('dialog', { name: 'Pick an exercise' })
+}
 const slow = (page: Page) => page.addStyleTag({ content: ':root { --motion-sheet-in: 4s; --motion-sheet-out: 4s }' })
+/** How each element of a sheet is painted, in document order. */
+const looks = (sheet: Locator) =>
+  sheet.evaluate((root) =>
+    [root, ...root.querySelectorAll('*')].map((el) => {
+      const s = getComputedStyle(el)
+      return `${el.tagName} ${el.getAttribute('class')}: ${s.color} on ${s.backgroundColor}, border ${s.borderTopColor}, ${s.fontWeight}`
+    }),
+  )
+/** Closes an open sheet and checks that the copy sliding away is painted as the sheet was. */
+const expectSameLooksClosing = async (page: Page, sheet: Locator) => {
+  // Focus on the sheet itself and the pointer in a corner, so no control has a focus or hover look the copy can't.
+  await page.mouse.move(0, 0)
+  await sheet.evaluate((el: HTMLElement) => el.focus())
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+  const open = await looks(sheet)
+  await slow(page)
+  await page.keyboard.press('Escape')
+  await expect(ghosts(page)).toHaveCount(1)
+  expect(await looks(ghosts(page))).toEqual(open)
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(results.violations.map((v) => v.id)).toEqual([])
+}
 /** The vertical offset in px of the element's current (possibly mid-animation) transform. */
 const offsetOf = (page: Page, selector: string) =>
   page.evaluate((sel) => new DOMMatrix(getComputedStyle(document.querySelector(sel)!).transform).f, selector)
@@ -29,13 +63,23 @@ test.describe('with motion allowed', () => {
 
   test('a sheet comes up from below over 240 ms, easing out', async ({ page }) => {
     await openLog(page)
-    await dateButton(page).click()
-    const sheet = dateSheet(page)
-    const anim = await sheet.evaluate((el) => {
-      const a = el.getAnimations()[0] as CSSAnimation
-      return { name: a.animationName, duration: a.effect!.getTiming().duration, easing: getComputedStyle(el).animationTimingFunction }
+    // Read when the sheet appears: at 240 ms it can be up before a later locator finds it.
+    await page.evaluate(() => {
+      ;(window as unknown as { seen: Promise<object> }).seen = new Promise((resolve) => {
+        const watch = new MutationObserver(() => {
+          const el = document.querySelector('.sheet')
+          if (!el) return
+          watch.disconnect()
+          const a = el.getAnimations()[0] as CSSAnimation
+          resolve({ name: a.animationName, duration: a.effect!.getTiming().duration, easing: getComputedStyle(el).animationTimingFunction })
+        })
+        watch.observe(document.body, { childList: true, subtree: true })
+      })
     })
+    await dateButton(page).click()
+    const anim = await page.evaluate(() => (window as unknown as { seen: Promise<object> }).seen)
     expect(anim).toEqual({ name: 'sheetUp', duration: 240, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
+    const sheet = dateSheet(page)
     await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length)).toBe(0)
   })
 
@@ -119,6 +163,75 @@ test.describe('with motion allowed', () => {
     await expect(ghosts(page)).toHaveCount(1)
     expect(await ghosts(page).evaluate((el) => el.scrollTop)).toBe(scrolled)
   })
+
+  test('the closing date sheet keeps its pressed, selected, today, disabled and invalid looks', async ({ page }) => {
+    // Mid-month, so the calendar has days to come, and yesterday is not today's ring.
+    await page.clock.setFixedTime(new Date('2026-03-18T12:00:00'))
+    await openLog(page)
+    await dateButton(page).click()
+    await dateSheet(page).getByRole('button', { name: /^Yesterday/ }).click()
+    await dateButton(page).click()
+    const sheet = dateSheet(page)
+    await sheet.getByLabel('Another day').fill('31/02/2026')
+    for (const state of ['aria-pressed="true"', 'aria-selected="true"', 'aria-current="date"', 'aria-disabled="true"', 'aria-invalid="true"']) {
+      await expect(sheet.locator(`[${state}]`).first()).toBeVisible()
+    }
+    await expectSameLooksClosing(page, sheet)
+  })
+
+  test('the closing plan picker keeps its selected plan', async ({ page }) => {
+    await openLog(page)
+    await page.getByRole('button', { name: /^Training plan: / }).click()
+    const sheet = page.getByRole('dialog', { name: 'Pick a plan' })
+    await expect(sheet.getByRole('option', { selected: true })).toBeVisible()
+    await expectSameLooksClosing(page, sheet)
+  })
+
+  test('the closing exercise picker keeps its selected exercise', async ({ page }) => {
+    const sheet = await openExercisePicker(page)
+    await expect(sheet.getByRole('option', { selected: true })).toBeVisible()
+    await expectSameLooksClosing(page, sheet)
+  })
+
+  for (const focused of [true, false]) {
+    test(`the closing exercise picker keeps its search border, field ${focused ? 'focused' : 'not focused'}`, async ({ page }) => {
+      const sheet = await openExercisePicker(page)
+      const search = sheet.getByRole('searchbox', { name: 'Search exercises' })
+      await expect(search).toBeFocused()
+      if (!focused) {
+        await search.press('ArrowDown')
+        await expect(search).not.toBeFocused()
+      }
+      await page.mouse.move(0, 0)
+      await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+      const border = (root: Locator) => root.locator('.exercisePicker__field').evaluate((el) => getComputedStyle(el).borderTopColor)
+      const open = await border(sheet)
+      await slow(page)
+      await page.keyboard.press('Escape')
+      const ghost = ghosts(page)
+      await expect(ghost).toHaveCount(1)
+      expect(await border(ghost)).toBe(open)
+      await expect(ghost).toHaveAttribute('inert', '')
+      await expect(ghost).toHaveAttribute('aria-hidden', 'true')
+      expect(await ghost.evaluate((el) => el.contains(document.activeElement))).toBe(false)
+    })
+  }
+
+  for (const target of ['Close', 'an exercise']) {
+    test(`tapping ${target} leaves the closing exercise picker its search border`, async ({ page }) => {
+      const sheet = await openExercisePicker(page)
+      await expect(sheet.getByRole('searchbox', { name: 'Search exercises' })).toBeFocused()
+      await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+      const border = (root: Locator) => root.locator('.exercisePicker__field').evaluate((el) => getComputedStyle(el).borderTopColor)
+      const open = await border(sheet)
+      await slow(page)
+      await (target === 'Close' ? sheet.getByRole('button', { name: 'Close' }) : sheet.getByRole('option').first()).tap()
+      const ghost = ghosts(page)
+      await expect(ghost).toHaveCount(1)
+      expect(await border(ghost)).toBe(open)
+      expect(await ghost.evaluate((el) => el.contains(document.activeElement))).toBe(false)
+    })
+  }
 
   test('a sheet opened again during the copy comes up on its own', async ({ page }) => {
     await openLog(page)

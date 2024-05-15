@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Icon, moveListboxFocus, Sheet } from "../../shared";
 import { Exercise, WorkoutSession } from "../../../types";
 import { exerciseHistory } from "../../../utils/progress";
@@ -14,6 +14,8 @@ interface ExerciseSearchProps {
   listLabel: string;
   /** In the sheet the field takes focus on open; in the wide pane it waits for a tap and the list opens at the chosen exercise. */
   autoFocus?: boolean;
+  /** A press on an exercise leaves focus where it is, so a sheet closing on the pick keeps the field's border. */
+  keepFocusOnPress?: boolean;
   /** Beside the field, such as the sheet's Close. */
   action?: ReactNode;
   /** The wide pane's field says what it is before it is tapped. */
@@ -25,11 +27,14 @@ function historyText({ count, lastDate }: ReturnType<typeof exerciseHistory>, to
   return `${count} session${count === 1 ? "" : "s"} · last ${formatDayMonth(lastDate, todayStr)}`;
 }
 
+/** Cancelling mousedown stops a press from taking focus; the click still follows. */
+const keepFocus = (e: MouseEvent) => e.preventDefault();
+
 /**
  * A search over the exercises. Typing filters by name; Down moves from the
  * field into the list, where arrows move and Enter or Space picks.
  */
-export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabel, autoFocus, action, placeholder }: ExerciseSearchProps) {
+export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabel, autoFocus, keepFocusOnPress, action, placeholder }: ExerciseSearchProps) {
   const names = exercises.map((ex) => ex.name);
   const history = useMemo(
     () => new Map(exercises.map((ex) => [ex.name, exerciseHistory(sessions, ex)])),
@@ -106,6 +111,7 @@ export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabe
                 aria-selected={isSelected}
                 tabIndex={name === tabStop ? 0 : -1}
                 className="exercisePicker__option"
+                onMouseDown={keepFocusOnPress ? keepFocus : undefined}
                 onClick={() => onPick(name)}
               >
                 <span className="exercisePicker__text">
@@ -122,7 +128,7 @@ export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabe
   );
 }
 
-interface ExercisePickerProps extends Omit<ExerciseSearchProps, "listLabel" | "autoFocus" | "action" | "placeholder"> {
+interface ExercisePickerProps extends Omit<ExerciseSearchProps, "listLabel" | "autoFocus" | "keepFocusOnPress" | "action" | "placeholder"> {
   onClose: () => void;
 }
 
@@ -138,8 +144,9 @@ export function ExercisePicker({ onClose, ...search }: ExercisePickerProps) {
         {...search}
         listLabel="Pick an exercise"
         autoFocus
+        keepFocusOnPress
         action={
-          <button type="button" className="sheet__cancel exercisePicker__close" onClick={onClose}>
+          <button type="button" className="sheet__cancel exercisePicker__close" onMouseDown={keepFocus} onClick={onClose}>
             Close
           </button>
         }

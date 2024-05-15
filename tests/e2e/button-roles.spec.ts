@@ -401,6 +401,40 @@ for (const width of [320, 375, 1024, 1280]) {
   })
 }
 
+const TOASTS: [string, string, (page: Page) => Promise<void>][] = [
+  ['Plans', 'Push archived', async (page) => {
+    await page.getByRole('button', { name: 'More actions for Push' }).first().click()
+    await page.getByRole('button', { name: /^Archive plan/ }).click()
+  }],
+  ['New plan', 'Exercise 2 removed', async (page) => {
+    await page.getByRole('button', { name: 'Create New' }).click()
+    await page.getByRole('button', { name: 'Add exercise' }).click()
+    await page.getByRole('button', { name: 'Remove exercise 2' }).click()
+  }],
+]
+
+for (const [screen, message, show] of TOASTS) {
+  for (const width of [320, 375, 768, 1280]) {
+    test(`compact: Undo on the ${screen} toast at ${width}px, whole message beside it`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 })
+      await show(page)
+      const toast = page.getByRole('status').filter({ hasText: message })
+      const undo = toast.getByRole('button', { name: 'Undo' })
+      // The pointer on the toast holds its timer, so it cannot leave while being measured.
+      await toast.hover({ position: { x: 24, y: 8 } })
+      expect(await style(undo)).toMatchObject({ ...compact, fill: BLACK, colour: WHITE })
+      const outer = (await toast.boundingBox())!
+      const box = (await undo.boundingBox())!
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.x + box.width).toBeLessThanOrEqual(outer.x + outer.width)
+      expect(box.y).toBeGreaterThanOrEqual(outer.y)
+      expect(box.y + box.height).toBeLessThanOrEqual(outer.y + outer.height)
+      expect(await toast.getByText(message).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await axe(page)
+    })
+  }
+}
+
 test('secondary: Delete all data is a danger button under the backup card', async ({ page }) => {
   await page.getByRole('button', { name: 'Settings' }).click()
   expect(await style(page.getByRole('button', { name: 'Delete all data' }))).toMatchObject({

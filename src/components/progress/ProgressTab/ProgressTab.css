@@ -244,7 +244,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
+}
+
+/* One unit did not fit beside its figure, so both sit below (useLevelUnits). */
+.progressStats[data-units='below'] .progressStatValue {
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .progressStatFigure {
@@ -267,7 +273,20 @@
 .progressStatUnit {
   font-size: var(--text-body);
   font-weight: 600;
+  line-height: var(--leading-body);
   color: var(--color-text-muted);
+}
+
+/*
+ * Each metric sizes its figures and places its unit differently, so in a narrow column the value
+ * keeps its tallest height (a full-size figure over its unit) and the chart holds still. A column
+ * at its full 340px (wide screens) fits the units beside their figures.
+ */
+@container (max-width: 339px) {
+  .progressStatValue {
+    align-content: flex-start;
+    min-height: calc(var(--text-stat) * var(--leading-stat) + var(--space-1) + var(--text-body) * var(--leading-body));
+  }
 }
 
 .progressFigure {
@@ -279,6 +298,11 @@
 
 .progressChart {
   height: 170px; /* the board's chart height */
+}
+
+/* While the line draws the dots wait; useDotReveal shows each one as the line reaches it. */
+.progressChart[data-drawing] [data-kind] {
+  visibility: hidden;
 }
 
 /* The y labels' text; the chart places them. */

@@ -240,6 +240,34 @@ test('Save stays on screen while a long form scrolls', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Save plan' })).toBeInViewport()
 })
 
+for (const [width, height] of [[375, 812], [768, 1024], [1280, 800]]) {
+  test(`Save stays put through Remove and Undo, short form to scrolling, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openForm(page)
+    const save = page.getByRole('button', { name: 'Save plan' })
+    const lengths = new Set<boolean>()
+    // Pinned: only the bar's --space-4 under Save, whether or not the page scrolls.
+    const expectPinned = async () => {
+      const box = (await save.boundingBox())!
+      expect(box.y + box.height).toBeCloseTo(height - 16, 0)
+      lengths.add(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight))
+    }
+    for (let n = 1; n <= 8; n++) {
+      if (n > 1) await addExercise(page)
+      await expectPinned()
+      await page.getByRole('button', { name: `Remove exercise ${n}` }).click()
+      await expect(page.getByRole('status')).toBeVisible()
+      await expectPinned()
+      await page.getByRole('button', { name: 'Undo' }).click()
+      await expect(page.getByLabel(`Exercise ${n} name`)).toBeVisible()
+      await expectPinned()
+    }
+    expect(lengths.size).toBe(2)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await expectPinned()
+  })
+}
+
 for (const width of [375, 768, 1280]) {
   test(`the form does not overflow at ${width}px, and every control is at least 44px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })

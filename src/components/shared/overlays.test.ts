@@ -16,6 +16,10 @@ describe('Toast', () => {
     expect(html).toContain('<button type="button" class="toast__action">Undo</button>')
   })
 
+  it('rises in from --motion-toast-rise, not a literal distance', () => {
+    expect(cssOf('Toast')).toMatch(/@keyframes toastIn\s*{[^@]*translateY\(var\(--motion-toast-rise\)\)/)
+  })
+
   it('is the white pill above the tab bar, with a 44px action', () => {
     const css = cssOf('Toast')
     expect(css).toContain('bottom: calc(var(--size-tabbar) + var(--space-4))')

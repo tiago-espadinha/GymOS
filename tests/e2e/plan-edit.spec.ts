@@ -217,6 +217,9 @@ test.describe('wide', () => {
     await openEdit(page, 'Legs')
     const box = await form(page).boundingBox()
     expect(Math.round(box!.width)).toBeLessThanOrEqual(600)
+    // Save changes takes the same pinned place as New plan's Save, on this short form too.
+    const save = (await form(page).getByRole('button', { name: 'Save changes' }).boundingBox())!
+    expect(save.y + save.height).toBeCloseTo(800 - 16, 0)
     await form(page).getByLabel('Name', { exact: true }).fill('Legs A')
     await form(page).getByRole('button', { name: 'Save changes' }).click()
 

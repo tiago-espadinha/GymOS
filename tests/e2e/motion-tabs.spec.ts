@@ -11,6 +11,23 @@ const pseudo = (page: Page, name: string, props: string[]) =>
     return names.map((n) => css.getPropertyValue(n))
   }, props)
 
+// The slide's last frame, 1 ms before its end, is the resting marker pixel for pixel. The strip is
+// the 8 px around the marker's edge, across the whole screen so an overhang shows too.
+const expectLandsFlush = async (page: Page, name: string, edge: 'top' | 'bottom') => {
+  const box = (await tab(page, name).boundingBox())!
+  const y = edge === 'top' ? box.y - 2 : box.y + box.height - 6
+  const clip = { x: 0, y, width: page.viewportSize()!.width, height: 8 }
+  await page.evaluate(() => document.getAnimations().forEach((a) => {
+    a.pause()
+    a.currentTime = Number(a.effect!.getComputedTiming().duration) - 1
+  }))
+  await expect(tab(page, name)).toHaveAttribute('data-slide', '')
+  const last = await page.screenshot({ clip })
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+  await expect(tab(page, name)).not.toHaveAttribute('data-slide', '')
+  expect(last.equals(await page.screenshot({ clip }))).toBe(true)
+}
+
 test.describe('with motion allowed', () => {
   test.use({ reducedMotion: 'no-preference' })
 
@@ -41,8 +58,7 @@ test.describe('with motion allowed', () => {
     expect(fade.opacity).toBe('0')
     expect(fade.props).toContain('opacity')
     expect(fade.props).not.toContain('transform')
-    await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
-    await expect(tab(page, 'Settings')).not.toHaveAttribute('data-slide', '')
+    await expectLandsFlush(page, 'Settings', 'top')
     await expect(page.locator('.mainContent')).toHaveCSS('opacity', '1')
   })
 
@@ -83,6 +99,9 @@ test.describe('wide top bar', () => {
   test('the marker slides along the bottom edge, scaled to the new tab', async ({ page }) => {
     await page.goto('/')
     await slow(page)
+    // These tabs are as wide as their labels, so they move when the web font replaces the fallback.
+    await expect(tab(page, 'Settings')).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
     const [from, to] = [(await tab(page, 'Plans').boundingBox())!, (await tab(page, 'Settings').boundingBox())!]
     await tab(page, 'Settings').click()
     await page.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0 }))
@@ -90,6 +109,7 @@ test.describe('wide top bar', () => {
     expect(Math.abs(start.e - (from.x - to.x))).toBeLessThan(1)
     expect(start.a).toBeCloseTo(from.width / to.width, 1)
     expect(await pseudo(page, 'Settings', ['height', 'bottom'])).toEqual(['4px', '-4px'])
+    await expectLandsFlush(page, 'Settings', 'bottom')
   })
 })
 

@@ -31,6 +31,25 @@ test('browse mode shows the tab bar with Plans, Log, Stats and Settings', async 
   await expect(tabBar(page).getByRole('button', { name: 'Stats' })).toHaveAttribute('aria-current', 'page')
 })
 
+for (const width of [320, 375]) {
+  test(`tab labels stand apart and on screen at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 667 })
+    await page.goto('/')
+    await expect(tabBar(page).getByRole('button')).toHaveCount(4)
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    const labels = await tabBar(page).getByRole('button').evaluateAll((tabs) => tabs.map((node) => {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      const { left, right } = range.getBoundingClientRect()
+      return { left, right }
+    }))
+    expect(labels[0].left).toBeGreaterThanOrEqual(0)
+    expect(labels[3].right).toBeLessThanOrEqual(width)
+    // At least --space-3 (12 px) between neighbours.
+    for (let i = 1; i < labels.length; i++) expect(labels[i].left - labels[i - 1].right).toBeGreaterThanOrEqual(12)
+  })
+}
+
 test('starting a plan hides the tabs; saving brings them back on Log', async ({ page }) => {
   await page.goto('/')
   await startPlan(page)

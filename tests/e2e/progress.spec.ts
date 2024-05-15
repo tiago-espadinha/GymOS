@@ -369,3 +369,161 @@ test('Stats with data has no detectable WCAG A/AA violations', async ({ page }) 
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(results.violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([])
 })
+
+// How far each stat figure's text runs past its column; the grid gap separates the columns.
+const pastColumn = (page: Page) =>
+  page.locator('.progressStat').evaluateAll((stats) =>
+    stats.map((stat) => {
+      const range = document.createRange()
+      range.selectNodeContents(stat.querySelector('.progressStatFigure')!)
+      return range.getBoundingClientRect().right - stat.getBoundingClientRect().right
+    }),
+  )
+
+const hold = (ago: number, duration: string) => ({
+  ...session(ago, 'Plank', '', ''),
+  exercises: [{ ...plan.exercises[1], sets: [{ id: 's', weight: '', reps: '', duration, completed: true }] }],
+})
+
+// The latest session is the lower one, so Best stays beside Last instead of the new PR note.
+for (const width of [320, 375]) {
+  test(`long stat figures stay inside their columns at ${width}px`, async ({ page }) => {
+    await page.addInitScript(
+      (s) => localStorage.setItem('gym:sessions', JSON.stringify(s)),
+      [
+        session(30, 'Lat pulldown', '570', '10'),
+        session(5, 'Lat pulldown', '400', '10'),
+        session(30, 'Row', '1710', '10'),
+        session(5, 'Row', '1200', '10'),
+        hold(30, '4000'),
+        hold(5, '3600'),
+      ],
+    )
+    await page.setViewportSize({ width, height: 800 })
+    await page.reload()
+    await page.evaluate(() => document.fonts.ready)
+    const check = async (name: string, last: string, best: string) => {
+      await metric(page, name).click()
+      await expect(page.locator('.progressStatFigure')).toHaveText([last, best])
+      expect(Math.max(...(await pastColumn(page))), `${name} ${last}`).toBeLessThanOrEqual(0)
+    }
+    await check('Average', '400.0', '570.0')
+    await check('Peak', '400', '570')
+    await check('Total', '4000', '5700')
+    await pick(page, 'Row')
+    await check('Total', '12000', '17100')
+    await pick(page, 'Plank')
+    await check('Total', '1:00:00', '1:06:40')
+  })
+}
+
+// Each stat's figure size, unit place and the space between them.
+const pair = (page: Page) =>
+  page.locator('.progressStat').evaluateAll((stats) =>
+    stats.map((stat) => {
+      const figure = stat.querySelector('.progressStatFigure')!
+      const box = figure.getBoundingClientRect()
+      const unit = stat.querySelector('.progressStatUnit')!.getBoundingClientRect()
+      return {
+        size: getComputedStyle(figure).fontSize,
+        unitTop: unit.top,
+        below: unit.top >= box.bottom,
+        gap: unit.top - box.bottom,
+      }
+    }),
+  )
+
+const levelPair = async (page: Page, label: string) => {
+  await expect(async () => {
+    const [last, best] = await pair(page)
+    expect(last.size, label).toBe(best.size)
+    expect(Math.abs(last.unitTop - best.unitTop), label).toBeLessThanOrEqual(1)
+    expect(last.below, label).toBe(best.below)
+    if (last.below) expect(last.gap, label).toBeGreaterThanOrEqual(4)
+    expect(Math.max(...(await pastColumn(page))), label).toBeLessThanOrEqual(0)
+  }).toPass()
+}
+
+// The latest session is the lower, shorter one, so Last and Best show side by side.
+for (const width of [320, 375, 768, 1280]) {
+  test(`an unequal pair of stat figures reads as one at ${width}px`, async ({ page }) => {
+    await page.addInitScript(
+      (s) => localStorage.setItem('gym:sessions', JSON.stringify(s)),
+      [
+        session(30, 'Lat pulldown', '100', '10'),
+        session(5, 'Lat pulldown', '99.5', '10'),
+        session(30, 'Row', '100', '10'),
+        session(5, 'Row', '9', '10'),
+      ],
+    )
+    await page.setViewportSize({ width, height: 800 })
+    await page.reload()
+    await page.evaluate(async () => void (await document.fonts.ready))
+    await expect(page.locator('.progressStatFigure')).toHaveText(['99.5', '100.0'])
+    await levelPair(page, '99.5 and 100.0')
+    // The wide layout has no picker button; its list is already open.
+    if (width >= 1024) await page.getByRole('option', { name: /^Row/ }).click()
+    else await pick(page, 'Row')
+    await expect(page.locator('.progressStatFigure')).toHaveText(['9.0', '100.0'])
+    await levelPair(page, '9.0 and 100.0')
+  })
+}
+
+test('stat units level again after the window is resized', async ({ page }) => {
+  await page.addInitScript(
+    (s) => localStorage.setItem('gym:sessions', JSON.stringify(s)),
+    [session(30, 'Lat pulldown', '100', '10'), session(5, 'Lat pulldown', '9', '10')],
+  )
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.reload()
+  await page.evaluate(async () => void (await document.fonts.ready))
+  const below = () => pair(page).then((p) => p.map((s) => s.below))
+  await expect.poll(below).toEqual([false, false])
+  await page.setViewportSize({ width: 375, height: 800 })
+  await expect.poll(below).toEqual([true, true])
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect.poll(below).toEqual([false, false])
+})
+
+// Weight and reps of three sessions, oldest first.
+const steadyCases: Record<string, [string, string][]> = {
+  'short figures': [['60', '12'], ['70', '12'], ['80', '12']],
+  'long figures': [['900', '12'], ['950', '12'], ['999.5', '12']],
+  'a PR on some metrics only': [['60', '12'], ['80', '5'], ['70', '12']],
+  'Best on every metric': [['999.5', '30'], ['60', '5'], ['62.5', '5']],
+}
+
+// Switching metric must not move the chart, whatever the stat block holds above it.
+for (const width of [320, 375, 768, 1024, 1280]) {
+  test(`the chart holds still when the metric changes at ${width}px`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-20T10:00:00'))
+    await page.setViewportSize({ width, height: 900 })
+    for (const [name, sets] of Object.entries(steadyCases)) {
+      await page.addInitScript(
+        (s) => localStorage.setItem('gym:sessions', JSON.stringify(s)),
+        sets.map(([weight, reps], i) => ({
+          ...session(0, 'Lat pulldown', weight, reps),
+          id: `s${i}`,
+          date: ['2026-10-03', '2026-11-04', '2026-11-05'][i],
+        })),
+      )
+      await page.reload()
+      await page.evaluate(async () => void (await document.fonts.ready))
+      const tops: number[] = []
+      for (const label of ['Average', 'Peak', 'Total', 'e1RM']) {
+        await metric(page, label).click()
+        await expect(metric(page, label)).toHaveAttribute('aria-pressed', 'true')
+        // The units are levelled a frame after the figures change.
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+        const box = await page.evaluate(() => ({
+          chart: document.querySelector('.progressChart')!.getBoundingClientRect().top + scrollY,
+          // The lowest thing in the stat block, which must stay clear of the chart.
+          stats: Math.max(...[...document.querySelectorAll('.progressStats *')].map((el) => el.getBoundingClientRect().bottom + scrollY)),
+        }))
+        expect(box.stats, `${name}, ${label}`).toBeLessThanOrEqual(box.chart)
+        tops.push(box.chart)
+      }
+      expect(Math.max(...tops) - Math.min(...tops), `${name}: ${tops.join(', ')}`).toBeLessThanOrEqual(1)
+    }
+  })
+}

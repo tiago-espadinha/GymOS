@@ -1,10 +1,11 @@
 import type { ComponentProps } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, getNiceTickValues } from "recharts";
 import { formatDate } from "../../../utils/date";
 import type { ProgressPoint } from "../../../utils/progress";
 import { lineStart, type Box } from "./chartLayout";
 import { lineAnimation, type LineMotion } from "./chartMotion";
+import { useDotReveal } from "./useDotReveal";
 
 // Recharts types the easing as a keyword but its parser also takes cubic-bezier(...).
 type AnimationTiming = NonNullable<ComponentProps<typeof Line>["animationEasing"]>;
@@ -159,13 +160,17 @@ function PointTooltip({ active, payload }: TooltipProps) {
 export function ProgressChart({ points, drawKey, description, formatTick }: ProgressChartProps) {
   const [size, setSize] = useState<Size | null>(null);
   // A new drawKey starts a draw; any other change of the points (a metric) morphs.
-  const [motion, setMotion] = useState<{ drawKey: string; points: ProgressPoint[]; kind: LineMotion }>({
+  // revealed: the latest draw has shown all its dots. A morph keeps it, so one that interrupts a draw
+  // still waits for the line.
+  const [motion, setMotion] = useState<{ drawKey: string; points: ProgressPoint[]; kind: LineMotion; revealed: boolean }>({
     drawKey,
     points,
     kind: "draw",
+    revealed: false,
   });
   if (motion.points !== points) {
-    setMotion({ drawKey, points, kind: motion.drawKey === drawKey ? "morph" : "draw" });
+    const kind = motion.drawKey === drawKey ? "morph" : "draw";
+    setMotion({ drawKey, points, kind, revealed: kind === "morph" && motion.revealed });
   }
   const box = useRef<HTMLDivElement>(null);
   const ticks = useMemo(() => yTicks(points), [points]);
@@ -179,6 +184,11 @@ export function ProgressChart({ points, drawKey, description, formatTick }: Prog
   const yTick = useMemo(() => <YLabel floor={ticks[0]} formatTick={formatTick} />, [ticks, formatTick]);
   const dot = useMemo(() => <PointDot lastIndex={points.length - 1} />, [points.length]);
   const animation = lineAnimation(motion.kind);
+  // A single session has no line to wait for.
+  const drawMs = lineAnimation("draw").duration;
+  const drawing = !motion.revealed && drawMs > 0 && points.length > 1;
+  const endDraw = useCallback(() => setMotion((m) => ({ ...m, revealed: true })), []);
+  useDotReveal(box, drawing, drawKey, drawMs, endDraw);
 
   // Labels are measured at render; a web font that loads later changes their width.
   useEffect(() => {
@@ -197,7 +207,7 @@ export function ProgressChart({ points, drawKey, description, formatTick }: Prog
   }
 
   return (
-    <div className="progressChart" role="img" aria-label={description} ref={box}>
+    <div className="progressChart" role="img" aria-label={description} ref={box} data-drawing={drawing || undefined}>
       <ResponsiveContainer width="100%" height="100%" onResize={measure}>
         <LineChart data={points} margin={margin}>
           <CartesianGrid stroke="var(--color-line)" vertical={false} />

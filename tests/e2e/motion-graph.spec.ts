@@ -57,6 +57,47 @@ const expectDraw = (frames: Frame[], tokenMs: number) => {
   expect(whole.at - grown[0].at).toBeLessThan(tokenMs * 1.5)
 }
 
+// On every frame of `ms`: how many visible dots lie right of the line's drawn end. `checked` counts
+// the frames with a partly drawn line, `hid` whether a dot was waiting in any of them.
+const watchDots = (page: Page, ms: number) =>
+  page.evaluate(
+    (duration) =>
+      new Promise<{ ahead: number; checked: number; hid: boolean }>((resolve) => {
+        const result = { ahead: 0, checked: 0, hid: false }
+        const start = performance.now()
+        const tick = () => {
+          const path = document.querySelector<SVGPathElement>('.progressChart .recharts-line-curve')
+          const [drawn, length] = (path?.getAttribute('stroke-dasharray') ?? '').split(/[\s,]+/).map(parseFloat)
+          if (path && length && drawn < length) {
+            const matrix = path.getScreenCTM()!
+            const end = path.getPointAtLength(path.getTotalLength() * (drawn / length)).x * matrix.a + matrix.e
+            result.checked++
+            document.querySelectorAll('.progressChart [data-kind] circle, .progressChart circle[data-kind]').forEach((dot) => {
+              const box = dot.getBoundingClientRect()
+              if (getComputedStyle(dot).visibility !== 'visible') result.hid = true
+              else if ((box.left + box.right) / 2 > end + 1) result.ahead++
+            })
+          }
+          if (performance.now() - start < duration) requestAnimationFrame(tick)
+          else resolve(result)
+        }
+        tick()
+      }),
+    ms,
+  )
+
+const expectBehindLine = ({ ahead, checked, hid }: Awaited<ReturnType<typeof watchDots>>) => {
+  expect(checked).toBeGreaterThan(10)
+  expect(hid).toBe(true)
+  expect(ahead).toBe(0)
+}
+
+async function expectAllDots(page: Page, count: number) {
+  const dots = page.locator('.progressChart [data-kind]')
+  await expect(dots).toHaveCount(count)
+  for (const dot of await dots.all()) await expect(dot).toBeVisible()
+}
+
 async function openStats(page: Page, css: string, beforeClick?: () => Promise<void>) {
   await page.addInitScript(
     ([p, s]) => {
@@ -102,6 +143,36 @@ test.describe('with motion allowed', () => {
     expect(Math.min(...frames.map((f) => f.share))).toBeGreaterThan(0.5)
   })
 
+  test('no dot shows ahead of the line while it draws, and all show once it is drawn', async ({ page }) => {
+    let probe: ReturnType<typeof watchDots>
+    await openStats(page, '--motion-draw: 1.5s', async () => {
+      probe = watchDots(page, 2300)
+    })
+    expectBehindLine(await probe!)
+    await expectAllDots(page, 6)
+  })
+
+  test('going back to a range mid-draw waits for the line again', async ({ page }) => {
+    await openStats(page, '--motion-draw: 1.5s')
+    await expectAllDots(page, 6)
+    const range = page.getByRole('group', { name: 'Time range' })
+    await range.getByRole('button', { name: '3M', exact: true }).click()
+    await page.waitForTimeout(300)
+    await range.getByRole('button', { name: 'All', exact: true }).click()
+    expectBehindLine(await watchDots(page, 2300))
+    await expectAllDots(page, 6)
+  })
+
+  test('a metric change mid-draw keeps the dots behind the line', async ({ page }) => {
+    await openStats(page, '--motion-draw: 3s; --motion-morph: 1s')
+    await expect(page.locator('.progressChart [data-kind]')).toHaveCount(6)
+    await page.waitForTimeout(600)
+    const probe = watchDots(page, 1800)
+    await page.getByRole('group', { name: 'Metric' }).getByRole('button', { name: 'Total', exact: true }).click()
+    expectBehindLine(await probe)
+    await expectAllDots(page, 6)
+  })
+
   test('dots and the accessible description stay', async ({ page }) => {
     await openStats(page, '--motion-draw: 1.5s')
     await expect(page.locator('.progressChart[role="img"]')).toHaveAttribute('aria-label', /Lat pulldown/)
@@ -113,6 +184,7 @@ test('under reduced motion the line is drawn at once', async ({ page }) => {
   await openStats(page, '')
   await expect(curve(page)).toBeVisible()
   expect(await dash(page)).toBe('')
+  await expect(page.locator('.progressChart [data-kind]').first()).toBeVisible() // dots at once
   await page.getByRole('group', { name: 'Metric' }).getByRole('button', { name: 'Total', exact: true }).click()
   await expect.poll(() => labels(page).then((l) => l.length)).toBeGreaterThan(0)
   expect(await dash(page)).toBe('')

@@ -1,5 +1,9 @@
 import { cssMs } from '../Sheet/leave';
 
+// Styles select on these (SegmentedControl, Switch, the exercise name's error border), so the
+// copy keeps them. The other aria-* go: most point at ids or name controls.
+const LOOK_STATES = ['aria-pressed', 'aria-checked', 'aria-invalid'];
+
 /**
  * Lets a row that is being removed fold away over --motion-fold, easing in, while the rows
  * below move up. React drops the row at once, so a copy takes its place in the list and
@@ -28,7 +32,9 @@ export function foldAway(row: HTMLElement | null) {
     for (const name of el.getAttributeNames()) if (name.startsWith('data-')) el.removeAttribute(name);
     el.removeAttribute('role');
     el.removeAttribute('tabindex');
-    for (const name of el.getAttributeNames()) if (name.startsWith('aria-')) el.removeAttribute(name);
+    for (const name of el.getAttributeNames()) {
+      if (name.startsWith('aria-') && !LOOK_STATES.includes(name)) el.removeAttribute(name);
+    }
   }
   ghost.setAttribute('aria-hidden', 'true');
   ghost.dataset.foldGhost = '';
@@ -37,8 +43,13 @@ export function foldAway(row: HTMLElement | null) {
   ghost.style.overflow = 'hidden';
   ghost.style.pointerEvents = 'none';
 
+  // The list keeps its height until the copy is in. A shorter page, read in between, would move the
+  // scroll position at once.
+  list.style.minHeight = `${list.getBoundingClientRect().height}px`;
+
   // Before the next paint, after the commit: a row still on the page (a refused removal) or a list that went too leaves no copy.
   requestAnimationFrame(() => {
+    list.style.minHeight = '';
     if (row.isConnected || !list.isConnected) return;
     list.insertBefore(ghost, list.children[index] ?? null);
     const fold = ghost.animate(
