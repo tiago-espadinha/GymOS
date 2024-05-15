@@ -19,8 +19,8 @@ const UNDO_MS = 6000;
 export function Toast({ message, actionLabel, onAction, onDismiss, inline = false }: ToastProps) {
   const [paused, setPaused] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  // Where it stood when the current click began: what that click changes can move it (New plan's
-  // Save bar) in the same commit that removes it, on Undo or on a replacing removal.
+  // Where it stood when the current click began: what that click changes may move it in the commit
+  // that removes it, as when a restored row brings in a scrollbar that takes width.
   const placeAtClick = useRef<DOMRect>(undefined);
   useLayoutEffect(() => {
     const toast = ref.current;

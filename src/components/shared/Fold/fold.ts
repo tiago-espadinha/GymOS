@@ -43,8 +43,13 @@ export function foldAway(row: HTMLElement | null) {
   ghost.style.overflow = 'hidden';
   ghost.style.pointerEvents = 'none';
 
+  // The list keeps its height until the copy is in. A shorter page, read in between, would move the
+  // scroll position at once.
+  list.style.minHeight = `${list.getBoundingClientRect().height}px`;
+
   // Before the next paint, after the commit: a row still on the page (a refused removal) or a list that went too leaves no copy.
   requestAnimationFrame(() => {
+    list.style.minHeight = '';
     if (row.isConnected || !list.isConnected) return;
     list.insertBefore(ghost, list.children[index] ?? null);
     const fold = ghost.animate(

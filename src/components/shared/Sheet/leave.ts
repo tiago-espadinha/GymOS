@@ -33,6 +33,7 @@ export function leaveSheet(sheet: HTMLElement) {
   const source = [sheet, ...Array.from(sheet.querySelectorAll<HTMLElement>('*'))];
   const copies = [ghost, ...Array.from(ghost.querySelectorAll<HTMLElement>('*'))];
   const scrolled = source.map((el) => el.scrollTop);
+  const focusWithin = source.map((el) => el.matches(':focus-within'));
   for (const el of copies) {
     el.removeAttribute('id');
     el.removeAttribute('role');
@@ -42,6 +43,8 @@ export function leaveSheet(sheet: HTMLElement) {
       if (name.startsWith('aria-') && !LOOK_STATES.includes(name)) el.removeAttribute(name);
     }
   }
+  // The copy can't hold focus, so what had it is marked for the styles that show it.
+  copies.forEach((el, i) => el.toggleAttribute('data-focus-within', focusWithin[i]));
   ghost.setAttribute('aria-hidden', 'true');
   ghost.inert = true;
   ghost.style.animation = 'none';

@@ -41,6 +41,11 @@
   }
 }
 
+/* A sticky Save cannot go below the form's end, so no padding may follow the plan form. */
+.mainContent:has(.createPlanForm) {
+  padding-bottom: 0;
+}
+
 /*
  * Wide (--breakpoint-wide): a top bar across the window, its content in the
  * 1200 frame; screens without a wide layout keep the phone column.

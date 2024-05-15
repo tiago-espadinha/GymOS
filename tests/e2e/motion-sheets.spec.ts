@@ -19,6 +19,18 @@ const openLog = async (page: Page) => {
 const dateButton = (page: Page) => page.getByRole('button', { name: /^Session date: / })
 const dateSheet = (page: Page) => page.getByRole('dialog', { name: 'Session date' })
 const ghosts = (page: Page) => page.locator('body > .sheet[aria-hidden="true"]')
+/** The Stats exercise picker, with one logged exercise to pick. */
+const openExercisePicker = async (page: Page) => {
+  await page.addInitScript(() => {
+    const sets = [{ id: 's', weight: '50', reps: '10', completed: true }]
+    const exercises = [{ id: 'x', name: 'Bench press', muscleGroup: 'Chest', sets }]
+    localStorage.setItem('gym:sessions', JSON.stringify([{ id: 's1', planId: 'p1', planName: 'Push day', date: '2026-03-02', notes: '', exercises }]))
+  })
+  await page.goto('/')
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Stats' }).click()
+  await page.getByRole('button', { name: /^Exercise: / }).click()
+  return page.getByRole('dialog', { name: 'Pick an exercise' })
+}
 const slow = (page: Page) => page.addStyleTag({ content: ':root { --motion-sheet-in: 4s; --motion-sheet-out: 4s }' })
 /** How each element of a sheet is painted, in document order. */
 const looks = (sheet: Locator) =>
@@ -176,18 +188,50 @@ test.describe('with motion allowed', () => {
   })
 
   test('the closing exercise picker keeps its selected exercise', async ({ page }) => {
-    await page.addInitScript(() => {
-      const sets = [{ id: 's', weight: '50', reps: '10', completed: true }]
-      const exercises = [{ id: 'x', name: 'Bench press', muscleGroup: 'Chest', sets }]
-      localStorage.setItem('gym:sessions', JSON.stringify([{ id: 's1', planId: 'p1', planName: 'Push day', date: '2026-03-02', notes: '', exercises }]))
-    })
-    await page.goto('/')
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Stats' }).click()
-    await page.getByRole('button', { name: /^Exercise: / }).click()
-    const sheet = page.getByRole('dialog', { name: 'Pick an exercise' })
+    const sheet = await openExercisePicker(page)
     await expect(sheet.getByRole('option', { selected: true })).toBeVisible()
     await expectSameLooksClosing(page, sheet)
   })
+
+  for (const focused of [true, false]) {
+    test(`the closing exercise picker keeps its search border, field ${focused ? 'focused' : 'not focused'}`, async ({ page }) => {
+      const sheet = await openExercisePicker(page)
+      const search = sheet.getByRole('searchbox', { name: 'Search exercises' })
+      await expect(search).toBeFocused()
+      if (!focused) {
+        await search.press('ArrowDown')
+        await expect(search).not.toBeFocused()
+      }
+      await page.mouse.move(0, 0)
+      await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+      const border = (root: Locator) => root.locator('.exercisePicker__field').evaluate((el) => getComputedStyle(el).borderTopColor)
+      const open = await border(sheet)
+      await slow(page)
+      await page.keyboard.press('Escape')
+      const ghost = ghosts(page)
+      await expect(ghost).toHaveCount(1)
+      expect(await border(ghost)).toBe(open)
+      await expect(ghost).toHaveAttribute('inert', '')
+      await expect(ghost).toHaveAttribute('aria-hidden', 'true')
+      expect(await ghost.evaluate((el) => el.contains(document.activeElement))).toBe(false)
+    })
+  }
+
+  for (const target of ['Close', 'an exercise']) {
+    test(`tapping ${target} leaves the closing exercise picker its search border`, async ({ page }) => {
+      const sheet = await openExercisePicker(page)
+      await expect(sheet.getByRole('searchbox', { name: 'Search exercises' })).toBeFocused()
+      await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()))
+      const border = (root: Locator) => root.locator('.exercisePicker__field').evaluate((el) => getComputedStyle(el).borderTopColor)
+      const open = await border(sheet)
+      await slow(page)
+      await (target === 'Close' ? sheet.getByRole('button', { name: 'Close' }) : sheet.getByRole('option').first()).tap()
+      const ghost = ghosts(page)
+      await expect(ghost).toHaveCount(1)
+      expect(await border(ghost)).toBe(open)
+      expect(await ghost.evaluate((el) => el.contains(document.activeElement))).toBe(false)
+    })
+  }
 
   test('a sheet opened again during the copy comes up on its own', async ({ page }) => {
     await openLog(page)

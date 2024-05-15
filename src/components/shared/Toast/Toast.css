@@ -50,9 +50,11 @@
   border-radius: var(--radius-pill);
   background: var(--color-on-inverse);
   color: var(--color-inverse);
-  font-family: inherit;
-  font-size: var(--text-secondary);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: var(--text-button-compact);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
   cursor: pointer;
 }
 

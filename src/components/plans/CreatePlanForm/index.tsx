@@ -32,17 +32,22 @@ export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePl
   const [saveFailures, setSaveFailures] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
   // A fresh object per request, so a repeated Save with the same errors still moves focus.
-  const [focusRequest, setFocusRequest] = useState<{ selector: string } | null>(null);
-  const focus = (selector: string) => setFocusRequest({ selector });
+  const [focusRequest, setFocusRequest] = useState<{ selector: string; stayPut?: boolean } | null>(null);
+  const focus = (selector: string, stayPut?: boolean) => setFocusRequest({ selector, stayPut });
   const list = useExerciseList(focus, plan?.exercises);
   const { exercises, openId, removed } = list;
 
-  // Centre the control so the sticky Save bar never covers it.
+  // Centre the control so the sticky Save bar never covers it. After a removal the page stays put if
+  // the control is in view, and one above the screen is brought just inside it.
   useEffect(() => {
     const el = focusRequest && formRef.current?.querySelector<HTMLElement>(focusRequest.selector);
     if (!el) return;
     el.focus({ preventScroll: true });
-    el.scrollIntoView({ block: "center" });
+    const bar = formRef.current?.querySelector(".createPlanFormBar");
+    const { top, bottom } = el.getBoundingClientRect();
+    const clear = !!bar && bottom <= bar.getBoundingClientRect().top;
+    if (focusRequest.stayPut && clear && top >= 0) return;
+    el.scrollIntoView({ block: focusRequest.stayPut && clear ? "nearest" : "center" });
   }, [focusRequest]);
 
   const errors = submitted ? validatePlan(name, exercises) : null;

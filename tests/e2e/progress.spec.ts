@@ -484,3 +484,46 @@ test('stat units level again after the window is resized', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect.poll(below).toEqual([false, false])
 })
+
+// Weight and reps of three sessions, oldest first.
+const steadyCases: Record<string, [string, string][]> = {
+  'short figures': [['60', '12'], ['70', '12'], ['80', '12']],
+  'long figures': [['900', '12'], ['950', '12'], ['999.5', '12']],
+  'a PR on some metrics only': [['60', '12'], ['80', '5'], ['70', '12']],
+  'Best on every metric': [['999.5', '30'], ['60', '5'], ['62.5', '5']],
+}
+
+// Switching metric must not move the chart, whatever the stat block holds above it.
+for (const width of [320, 375, 768, 1024, 1280]) {
+  test(`the chart holds still when the metric changes at ${width}px`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-20T10:00:00'))
+    await page.setViewportSize({ width, height: 900 })
+    for (const [name, sets] of Object.entries(steadyCases)) {
+      await page.addInitScript(
+        (s) => localStorage.setItem('gym:sessions', JSON.stringify(s)),
+        sets.map(([weight, reps], i) => ({
+          ...session(0, 'Lat pulldown', weight, reps),
+          id: `s${i}`,
+          date: ['2026-10-03', '2026-11-04', '2026-11-05'][i],
+        })),
+      )
+      await page.reload()
+      await page.evaluate(async () => void (await document.fonts.ready))
+      const tops: number[] = []
+      for (const label of ['Average', 'Peak', 'Total', 'e1RM']) {
+        await metric(page, label).click()
+        await expect(metric(page, label)).toHaveAttribute('aria-pressed', 'true')
+        // The units are levelled a frame after the figures change.
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+        const box = await page.evaluate(() => ({
+          chart: document.querySelector('.progressChart')!.getBoundingClientRect().top + scrollY,
+          // The lowest thing in the stat block, which must stay clear of the chart.
+          stats: Math.max(...[...document.querySelectorAll('.progressStats *')].map((el) => el.getBoundingClientRect().bottom + scrollY)),
+        }))
+        expect(box.stats, `${name}, ${label}`).toBeLessThanOrEqual(box.chart)
+        tops.push(box.chart)
+      }
+      expect(Math.max(...tops) - Math.min(...tops), `${name}: ${tops.join(', ')}`).toBeLessThanOrEqual(1)
+    }
+  })
+}

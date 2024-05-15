@@ -18,10 +18,11 @@ function makeExercise(): Exercise {
 
 /**
  * The form's exercises, with one expanded at a time and the last removal kept for Undo.
- * `focus` takes a selector for the control that should have focus after the next render.
+ * `focus` takes a selector for the control that should have focus after the next render, and
+ * whether the page should stay put when that control is already in view.
  * A new plan starts with one open blank exercise; an edited one with its own, all collapsed.
  */
-export function useExerciseList(focus: (selector: string) => void, initial?: Exercise[]) {
+export function useExerciseList(focus: (selector: string, stayPut?: boolean) => void, initial?: Exercise[]) {
   const [exercises, setExercises] = useState<Exercise[]>(() => initial ?? [makeExercise()]);
   const [openId, setOpenId] = useState<string | null>(() => (initial ? null : exercises[0].id));
   const [removed, setRemoved] = useState<Removed | null>(null);
@@ -46,7 +47,7 @@ export function useExerciseList(focus: (selector: string) => void, initial?: Exe
     setExercises(rest);
     setRemoved({ exercise: exercises[index], index });
     setOpenId(null);
-    focus(rest.length ? headerOf(rest[Math.max(0, index - 1)].id) : ADD_BUTTON);
+    focus(rest.length ? headerOf(rest[Math.max(0, index - 1)].id) : ADD_BUTTON, true);
   };
 
   const undo = () => {
