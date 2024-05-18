@@ -156,7 +156,7 @@ test.describe('narrowest wide, 1024', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024)
   })
 
-  test('the plan name shows a dark focus ring on the lime block', async ({ page }) => {
+  test('the plan name shows a dark focus ring on the accent block', async ({ page }) => {
     await seed(page, [back], sessions)
     await page.goto('/')
     const name = newSession(page).getByRole('button', { name: /^Training plan: / })

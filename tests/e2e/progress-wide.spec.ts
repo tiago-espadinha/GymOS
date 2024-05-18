@@ -69,7 +69,7 @@ test.describe('at 1280', () => {
     await open(page)
     await expect(option(page, 'Lat pulldown')).toHaveAttribute('aria-selected', 'true')
     await expect(option(page, 'Lat pulldown').locator('svg')).toHaveCount(1)
-    await expect(option(page, 'Lat pulldown')).toHaveCSS('background-color', 'rgb(198, 255, 61)')
+    await expect(option(page, 'Lat pulldown')).toHaveCSS('background-color', 'rgb(255, 178, 26)')
     await expect(option(page, 'Lat pulldown')).toContainText('4 sessions · last')
     await expect(page.locator('.progressStatKicker').nth(1)).toHaveText('New PR')
     await expect(page.locator('.progressChartPR')).toHaveText('PR')

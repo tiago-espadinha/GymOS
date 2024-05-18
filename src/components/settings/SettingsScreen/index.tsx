@@ -22,6 +22,7 @@ export function SettingsScreen(props: ComponentProps<typeof DataSection>) {
           <p className="settingsAbout__name">GymOS</p>
           <p className="settingsHint">Data stays on this device</p>
         </div>
+        <p className="settingsHint settingsAbout__version">v{__APP_VERSION__}</p>
       </footer>
     </div>
   );

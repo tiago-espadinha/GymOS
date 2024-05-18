@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import tokens from '../styles/tokens.css?raw'
-import { ACCENTS, loadAccent, saveAccent } from './accentPrefs'
+import { ACCENTS, DEFAULT_ACCENT, loadAccent, saveAccent } from './accentPrefs'
 
 const KEY = 'gym:accent'
 let store: Map<string, string>
@@ -16,8 +16,19 @@ beforeEach(() => {
   vi.stubGlobal('document', { documentElement: root })
 })
 
+describe('ACCENTS', () => {
+  it('offers the default first', () => {
+    expect(ACCENTS.map((a) => a.id)).toEqual(['amber', 'lime', 'cyan', 'violet', 'red'])
+  })
+})
+
 describe('loadAccent', () => {
-  it('uses lime when nothing is stored', () => {
+  it('uses amber when nothing is stored', () => {
+    expect(loadAccent()).toBe('amber')
+  })
+
+  it('keeps a stored lime, the earlier default', () => {
+    store.set(KEY, JSON.stringify('lime'))
     expect(loadAccent()).toBe('lime')
   })
 
@@ -26,17 +37,17 @@ describe('loadAccent', () => {
     expect(loadAccent()).toBe('violet')
   })
 
-  it('falls back to lime for an unknown, corrupt or unreadable value', () => {
+  it('falls back to amber for an unknown, corrupt or unreadable value', () => {
     store.set(KEY, JSON.stringify('pink'))
-    expect(loadAccent()).toBe('lime')
+    expect(loadAccent()).toBe('amber')
     store.set(KEY, '{oops')
-    expect(loadAccent()).toBe('lime')
+    expect(loadAccent()).toBe('amber')
     vi.stubGlobal('localStorage', {
       getItem: () => {
         throw new Error('blocked')
       },
     })
-    expect(loadAccent()).toBe('lime')
+    expect(loadAccent()).toBe('amber')
   })
 })
 
@@ -48,7 +59,7 @@ describe('saveAccent', () => {
   })
 
   it('reports a refused write and changes nothing', () => {
-    store.set(KEY, JSON.stringify('amber'))
+    store.set(KEY, JSON.stringify('violet'))
     vi.stubGlobal('localStorage', {
       getItem: (k: string) => store.get(k) ?? null,
       setItem: () => {
@@ -56,7 +67,7 @@ describe('saveAccent', () => {
       },
     })
     expect(saveAccent('red')).toBe(false)
-    expect(loadAccent()).toBe('amber')
+    expect(loadAccent()).toBe('violet')
     expect(root.dataset.accent).toBeUndefined()
   })
 })
@@ -93,8 +104,9 @@ describe.each(ACCENTS.map((a) => a.id))('accent %s', (id) => {
   })
 
   it('has an override that points the accent at it', () => {
-    if (id === 'lime') {
-      expect(tokens).toContain('--color-accent: var(--accent-lime);')
+    if (id === DEFAULT_ACCENT) {
+      expect(tokens).toContain(`--color-accent: var(--accent-${id});`)
+      expect(tokens).not.toContain(`[data-accent="${id}"]`)
     } else {
       expect(tokens).toMatch(new RegExp(`:root\\[data-accent="${id}"\\]\\s*\\{\\s*--color-accent: var\\(--accent-${id}\\);`))
     }

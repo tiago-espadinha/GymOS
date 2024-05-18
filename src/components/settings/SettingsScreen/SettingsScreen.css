@@ -223,7 +223,8 @@
 .settingsAbout {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  /* Small, so the hint and the version stay on one line at 320. */
+  gap: var(--space-2);
   padding-top: var(--space-6);
   border-top: var(--border-hairline);
 }
@@ -231,6 +232,7 @@
 .settingsAbout__mark {
   width: var(--size-brand-about);
   height: var(--size-brand-about);
+  margin-right: var(--space-2);
 }
 
 .settingsAbout__name {
@@ -240,4 +242,9 @@
   font-size: var(--text-row-title);
   line-height: 1;
   text-transform: uppercase;
+}
+
+.settingsAbout__version {
+  margin-left: auto;
+  white-space: nowrap;
 }

@@ -14,7 +14,7 @@ const WHITE = 'rgb(255, 255, 255)'
 const DANGER = 'rgb(255, 138, 122)'
 const GREY = 'rgb(58, 58, 58)'
 const CLEAR = 'rgba(0, 0, 0, 0)'
-const ACCENT = 'rgb(198, 255, 61)'
+const ACCENT = 'rgb(255, 178, 26)'
 const BLACK = 'rgb(0, 0, 0)'
 const IMPORT_CSV = [
   'type,date,name,desc_notes,exercise,muscle,category,tracking,weight,reps,duration,distance',

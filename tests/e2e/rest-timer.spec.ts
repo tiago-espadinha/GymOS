@@ -31,7 +31,7 @@ const logAndRest = async (page: Page) => {
   await restStarted(page)
 }
 
-// Height of the lime fill as a share of the block.
+// Height of the accent fill as a share of the block.
 const fillShare = (page: Page) =>
   page.evaluate(() => {
     const block = document.querySelector('.timerBlock')!.getBoundingClientRect()

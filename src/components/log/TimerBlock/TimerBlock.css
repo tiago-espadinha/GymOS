@@ -177,7 +177,7 @@
   cursor: text;
 }
 
-/* The ring sits inside the black box: an accent ring on the lime fill would not show. */
+/* The ring sits inside the black box: an accent ring on the accent fill would not show. */
 .timerTarget:focus-within {
   outline: var(--border-focus);
   outline-offset: -5px;
@@ -232,7 +232,7 @@
   white-space: nowrap;
 }
 
-/* Rest is lime, a hold is white; the pills in the block take its colour. */
+/* Rest is the accent, a hold is white; the pills in the block take its colour. */
 .timerBlock--rest .timerBlockFill {
   background: var(--color-fill-rest);
 }

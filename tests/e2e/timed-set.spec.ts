@@ -72,13 +72,13 @@ test('the hold fills white in step with elapsed time', async ({ page }) => {
   expect(fill).toBe('rgb(255, 255, 255)')
 })
 
-test('at the target the hold is logged and a lime rest starts; End rest saves the rest taken', async ({ page }) => {
+test('at the target the hold is logged and an accent rest starts; End rest saves the rest taken', async ({ page }) => {
   await button(page, 'Start hold').click()
   await page.clock.fastForward(15_000)
   await expect(hold(page)).toHaveCount(0)
   await expect(rest(page)).toBeVisible()
   const fill = await shown(page, '.timerBlockFill').evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(fill).toBe('rgb(198, 255, 61)')
+  expect(fill).toBe('rgb(255, 178, 26)')
   await restStarted(page)
   await page.clock.fastForward(10_000)
   await button(page, 'End rest').click()

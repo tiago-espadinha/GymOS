@@ -28,7 +28,7 @@ const sessions = [
   },
 ]
 
-const ACCENT = 'rgb(198, 255, 61)'
+const ACCENT = 'rgb(255, 178, 26)'
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2026-11-15T10:00:00') })

@@ -3,8 +3,8 @@ import { saveToStorage } from "./storage";
 
 /** The accents offered in Settings, in picker order. Their colours live in tokens.css as --accent-<id>. */
 export const ACCENTS = [
-  { id: "lime", name: "Lime" },
   { id: "amber", name: "Amber" },
+  { id: "lime", name: "Lime" },
   { id: "cyan", name: "Cyan" },
   { id: "violet", name: "Violet" },
   { id: "red", name: "Red" },
@@ -12,13 +12,13 @@ export const ACCENTS = [
 
 export type AccentId = (typeof ACCENTS)[number]["id"];
 
-export const DEFAULT_ACCENT: AccentId = "lime";
+export const DEFAULT_ACCENT: AccentId = "amber";
 
 const STORAGE_KEY = "gym:accent";
 
 const isAccent = (value: unknown): value is AccentId => ACCENTS.some((a) => a.id === value);
 
-/** Reads the stored accent; anything missing, unknown or unreadable falls back to lime. */
+/** Reads the stored accent; anything missing, unknown or unreadable falls back to the default. */
 export function loadAccent(): AccentId {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);

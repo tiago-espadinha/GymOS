@@ -122,7 +122,7 @@ describe('Field', () => {
     expect(field.indexOf(':focus-visible')).toBeGreaterThan(field.indexOf("[aria-invalid='true']"))
   })
 
-  it('is 52px tall and takes the lime border on focus', () => {
+  it('is 52px tall and takes the accent border on focus', () => {
     const field = cssOf('Field')
     expect(field).toContain('min-height: var(--size-field)')
     expect(field).toMatch(/:focus-visible\s*{[^}]*border-color: var\(--color-accent\)/)
@@ -139,7 +139,7 @@ describe('Field error', () => {
     expect(cssOf('Field')).toMatch(/::placeholder\s*{[^}]*color: var\(--color-text-dim\)/)
   })
 
-  it('keeps the danger border on a focused invalid field and rings it in lime', () => {
+  it('keeps the danger border on a focused invalid field and rings it in the accent', () => {
     expect(cssOf('Field')).toMatch(
       /\[aria-invalid='true'\]:focus-visible\s*{[^}]*border-color: var\(--color-danger\);[^}]*outline: var\(--border-focus\)/,
     )
