@@ -25,7 +25,6 @@
 
   /* Selected is inverted with a check mark, never colour alone. */
   .planSelect__button[aria-current='true'] {
-    border-radius: var(--radius-nested);
     background: var(--color-inverse);
     color: var(--color-on-inverse);
   }

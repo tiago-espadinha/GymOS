@@ -102,6 +102,7 @@ for (const [accent, rgb] of Object.entries(accents)) {
       await expect(labels.nth(0)).toHaveCSS('font-size', '24px')
       await expect(labels.nth(1)).toHaveCSS('color', BLACK)
       await expect(bench.locator('.setsTableRow--inverted')).toHaveCSS('background-color', WHITE)
+      await expect(bench.locator('.setsTableRow--inverted')).toHaveCSS('border-radius', '0px')
 
       const card = bench.getByRole('button', { name: /^Next Incline DB Press/ })
       await expect(card.locator('.exerciseNextCardLabel')).toHaveCSS('color', rgb)
@@ -113,6 +114,7 @@ for (const [accent, rgb] of Object.entries(accents)) {
       await button(page, 'Edit set 1').click()
       await expect(labels.nth(0)).toHaveCSS('color', BLACK)
       await expect(labels.nth(1)).toHaveCSS('color', rgb)
+      await expect(bench.locator('.setsTableRow').nth(0)).toHaveCSS('border-radius', '0px')
     })
 
     test('hold: Start hold stays white, Stop and log fills with the accent; the FINISH card has no kicker and is muted until a set', async ({ page }) => {
@@ -170,5 +172,20 @@ test.describe('at 1280', () => {
     await page.getByRole('button', { name: /^Bench Press/ }).click()
     await expect(button(page, 'Set done')).toHaveCSS('background-color', accents.lime)
     await axe(page)
+  })
+
+  test('the inverted set row is square, current or being edited', async ({ page }) => {
+    await open(page, 'lime')
+    await page.getByRole('button', { name: /^Bench Press/ }).click()
+    const bench = screen(page, 'Bench Press')
+    const inverted = bench.locator('.setsTableRow--inverted')
+    await expect(inverted).toHaveCSS('border-radius', '0px')
+    await button(page, 'Set done').click()
+    await restStarted(page)
+    await button(page, 'End rest').click()
+    await button(page, 'Edit set 1').click()
+    const edited = bench.locator('.setsTableRow').nth(0)
+    await expect(edited).toHaveClass(/setsTableRow--inverted/)
+    await expect(edited).toHaveCSS('border-radius', '0px')
   })
 })

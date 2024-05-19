@@ -80,6 +80,23 @@ test.describe('at 1280', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Machine row' })).toBeVisible()
   })
 
+  test('the chosen row is square and shows its focus ring from the keyboard', async ({ page }) => {
+    await open(page)
+    const selected = option(page, 'Lat pulldown')
+    await expect(selected).toHaveCSS('border-radius', '0px')
+
+    await selected.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(selected).toBeFocused()
+    await expect(selected).toHaveCSS('outline-style', 'solid')
+    await expect(selected).toHaveCSS('outline-width', '2px')
+    await expect(selected).toHaveCSS('outline-offset', '-2px')
+    // The ring is the row's own text colour, so it reads on the accent fill.
+    await expect(selected).toHaveCSS('outline-color', await selected.evaluate((el) => getComputedStyle(el).color))
+    expect((await axe(page)).violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([])
+  })
+
   test('typing filters the list and counts, and no match says so', async ({ page }) => {
     await open(page)
     await search(page).fill('ROW')

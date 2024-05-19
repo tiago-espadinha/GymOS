@@ -10,6 +10,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: origin,
+    // The app resolves its language from the device; pin English so the suite does not follow the machine.
+    locale: 'en-US',
     trace: 'on-first-retry',
     // Interface motion (150 ms slides) would slow and flake the specs; the ones that test it opt back in.
     reducedMotion: 'reduce',
