@@ -60,6 +60,12 @@ test.describe('wide, 1280', () => {
     expect(start).toMatchObject({ x: left.x + 24, width: left.width - 48, height: 72 })
   })
 
+  test('the New session block keeps its rounded corners', async ({ page }) => {
+    await seed(page, [back], sessions)
+    await page.goto('/')
+    await expect(page.locator('.logHomeBlock')).toHaveCSS('border-radius', '16px')
+  })
+
   test('Recent sessions is a table of name, date, sets, volume, notes and Edit', async ({ page }) => {
     await seed(page, [back], sessions)
     await page.goto('/')
@@ -156,7 +162,7 @@ test.describe('narrowest wide, 1024', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024)
   })
 
-  test('the plan name shows a dark focus ring on the lime block', async ({ page }) => {
+  test('the plan name shows a dark focus ring on the accent block', async ({ page }) => {
     await seed(page, [back], sessions)
     await page.goto('/')
     const name = newSession(page).getByRole('button', { name: /^Training plan: / })

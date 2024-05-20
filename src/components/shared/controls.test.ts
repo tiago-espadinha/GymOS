@@ -23,7 +23,7 @@ describe('Select', () => {
     expect(html).not.toContain('role="listbox"')
   })
 
-  it('is inset black with the nested radius, field height and the lime focus border', () => {
+  it('is inset black with the nested radius, field height and the accent focus border', () => {
     const css = cssOf('Select')
     expect(css).toMatch(/\.select__button\s*{[^}]*background: var\(--color-surface-inset\)/)
     expect(css).toMatch(/\.select__button\s*{[^}]*border-radius: var\(--radius-nested\)/)
@@ -55,7 +55,7 @@ describe('Switch', () => {
     expect(render(createElement(Switch, { label: 'x', checked: false, onChange: noop }))).toContain('>Off<')
   })
 
-  it('is a squared block: segment radius, square thumb, thumb moves right and the state reads on lime', () => {
+  it('is a squared block: segment radius, square thumb, thumb moves right and the state reads on the accent', () => {
     const css = cssOf('Switch')
     expect(css).toMatch(/\.switch__track\s*{[^}]*border-radius: var\(--radius-segment\)/)
     expect(css).not.toContain('--radius-pill')
@@ -69,7 +69,7 @@ describe('Switch', () => {
     expect(css).toMatch(/\.switch__track\s*{[^}]*transition:\s*background-color var\(--motion-switch\)[^}]*border-color var\(--motion-switch\)/)
   })
 
-  it('turns lime when on and has a 44px+ row', () => {
+  it('turns accent when on and has a 44px+ row', () => {
     const css = cssOf('Switch')
     expect(css).toMatch(/\.switch\[aria-checked='true'\] \.switch__track\s*{[^}]*background: var\(--color-accent\)/)
     expect(css).toMatch(/\.switch\s*{[^}]*min-height: var\(--size-row-summary\)/)

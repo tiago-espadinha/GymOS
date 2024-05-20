@@ -484,10 +484,6 @@
     padding-inline: var(--space-4);
   }
 
-  .progressPane .exercisePicker__option[aria-selected='true'] {
-    border-radius: var(--radius-nested);
-  }
-
   .progressDetail {
     display: flex;
     flex-direction: column;

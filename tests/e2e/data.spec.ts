@@ -258,7 +258,7 @@ test('Export a backup first downloads the CSV and keeps the sheet open', async (
 })
 
 test('Delete everything empties plans and sessions and keeps accent and units', async ({ page }) => {
-  await page.getByRole('group', { name: 'Accent colour' }).getByRole('button', { name: 'Amber' }).click()
+  await page.getByRole('group', { name: 'Accent colour' }).getByRole('button', { name: 'Cyan' }).click()
   await page.getByRole('group', { name: 'Weight unit' }).getByRole('button', { name: 'lb', exact: true }).click()
   const prefsBefore = await page.evaluate(() => ({ accent: localStorage.getItem('gym:accent'), units: localStorage.getItem('gym:unitPrefs') }))
 
@@ -271,7 +271,7 @@ test('Delete everything empties plans and sessions and keeps accent and units', 
   await expect(page.getByRole('button', { name: 'Import', exact: true })).toBeFocused()
   expect(await stored(page)).toEqual({ plans: [], sessions: [] })
   expect(await page.evaluate(() => ({ accent: localStorage.getItem('gym:accent'), units: localStorage.getItem('gym:unitPrefs') }))).toEqual(prefsBefore)
-  await expect(page.getByRole('group', { name: 'Accent colour' }).getByRole('button', { name: 'Amber' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('group', { name: 'Accent colour' }).getByRole('button', { name: 'Cyan' })).toHaveAttribute('aria-pressed', 'true')
 
   await page.reload()
   await expect(card(page).locator('.dataCard__counts')).toHaveText('0 plans · 0 sessions')

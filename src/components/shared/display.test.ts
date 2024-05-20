@@ -130,7 +130,7 @@ describe('TabBar', () => {
     expect(html).toMatch(/aria-current="page"[^>]*>Log</)
   })
 
-  it('is 64px tall with a 4px lime top border on the active tab and a focus ring', () => {
+  it('is 64px tall with a 4px accent top border on the active tab and a focus ring', () => {
     const bar = cssOf('TabBar')
     expect(bar).toContain('min-height: var(--size-tabbar)')
     expect(bar).toMatch(/\.tab-bar\s*{[^}]*border-top: var\(--border-hairline\)/)

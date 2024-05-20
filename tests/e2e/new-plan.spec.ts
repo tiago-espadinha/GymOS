@@ -176,7 +176,7 @@ test('muscle group opens a full-screen list: accent on the chosen one, Close top
   const screen = page.viewportSize()!
   expect(await sheet.boundingBox()).toEqual({ x: 0, y: 0, width: screen.width, height: screen.height })
   const chosen = sheet.getByRole('option', { name: 'Chest' })
-  await expect(chosen).toHaveCSS('background-color', 'rgb(198, 255, 61)')
+  await expect(chosen).toHaveCSS('background-color', 'rgb(255, 178, 26)')
   await expect(chosen.locator('svg')).toHaveCount(1)
   await expect(sheet.getByRole('button', { name: 'Cancel' })).toHaveCount(0)
   const close = sheet.getByRole('button', { name: 'Close' })

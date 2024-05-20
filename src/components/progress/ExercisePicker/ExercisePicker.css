@@ -20,7 +20,7 @@
   color: var(--color-text-muted);
 }
 
-/* The field's own outline is the focus ring: lime, as on the board. The data attribute is the closing copy's (Sheet/leave.ts). */
+/* The field's own outline is the focus ring: the accent, as on the board. The data attribute is the closing copy's (Sheet/leave.ts). */
 .exercisePicker__field:focus-within,
 .exercisePicker__field[data-focus-within] {
   border-color: var(--color-accent);

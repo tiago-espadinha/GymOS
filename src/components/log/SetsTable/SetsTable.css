@@ -40,7 +40,6 @@
 
 .setsTableRow--inverted {
   padding-right: var(--space-2);
-  border-radius: var(--radius-nested);
   border-bottom-color: transparent;
   background: var(--color-inverse);
   color: var(--color-on-inverse);

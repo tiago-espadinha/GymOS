@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 
 const plans = [{ id: 'p1', name: 'Pull day', desc: '', exercises: [{ id: 'e1', name: 'Row', muscleGroup: 'Back' }] }]
 const sessions = [
@@ -49,18 +52,18 @@ test('Settings is a tab, lit while open, with Appearance, Units, Timers, Languag
 test('Settings ends with About: the mark, the name and where data lives', async ({ page }) => {
   await openSettings(page)
   const about = page.locator('.settingsAbout')
-  await expect(about).toHaveText('GymOSData stays on this device')
+  await expect(about).toHaveText(`GymOSData stays on this devicev${version}`)
   expect(await page.locator('.dataScreen > *').last().getAttribute('class')).toBe('settingsAbout')
   const mark = (await about.locator('.brandMark').boundingBox())!
   expect(mark).toMatchObject({ width: 48, height: 48 })
 
   // The last tick follows the chosen accent.
   const lastTickFill = () => about.locator('.brandMark__tick--on').evaluate((el) => getComputedStyle(el).fill)
-  const lime = await lastTickFill()
-  await accentGroup(page).getByRole('button', { name: 'Amber' }).click()
   const amber = await lastTickFill()
-  expect(amber).not.toBe(lime)
-  expect(amber).toBe(await page.locator('.accentSwatch--amber').evaluate((el) => getComputedStyle(el).backgroundColor))
+  await accentGroup(page).getByRole('button', { name: 'Cyan' }).click()
+  const cyan = await lastTickFill()
+  expect(cyan).not.toBe(amber)
+  expect(cyan).toBe(await page.locator('.accentSwatch--cyan').evaluate((el) => getComputedStyle(el).backgroundColor))
 })
 
 test('the Plans empty-state import link opens the Settings tab and the file picker', async ({ page }) => {
@@ -160,25 +163,34 @@ const rootAccent = (page: Page) =>
 test('an accent choice recolours the app and survives a reload', async ({ page }) => {
   const before = await raw(page)
   await openSettings(page)
-  await expect(accentGroup(page).getByRole('button', { name: 'Lime' })).toHaveAttribute('aria-pressed', 'true')
-  expect(await rootAccent(page)).toBe('#c6ff3d')
-
-  await accentGroup(page).getByRole('button', { name: 'Amber' }).click()
   await expect(accentGroup(page).getByRole('button', { name: 'Amber' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.accentName')).toHaveText('Amber')
   expect(await rootAccent(page)).toBe('#ffb21a')
+  expect(await accentGroup(page).getByRole('button').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')))).toEqual(['Amber', 'Lime', 'Cyan', 'Violet', 'Red'])
+
+  await accentGroup(page).getByRole('button', { name: 'Cyan' }).click()
+  await expect(accentGroup(page).getByRole('button', { name: 'Cyan' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.accentName')).toHaveText('Cyan')
+  expect(await rootAccent(page)).toBe('#3de0ff')
 
   await page.reload()
-  expect(await rootAccent(page)).toBe('#ffb21a')
+  expect(await rootAccent(page)).toBe('#3de0ff')
   await page.getByRole('button', { name: 'Plans', exact: true }).click()
-  await expect(page.locator('.tab-bar__tab[aria-current="page"]')).toHaveCSS('border-top-color', 'rgb(255, 178, 26)')
+  await expect(page.locator('.tab-bar__tab[aria-current="page"]')).toHaveCSS('border-top-color', 'rgb(61, 224, 255)')
   await openSettings(page)
-  await expect(accentGroup(page).getByRole('button', { name: 'Amber' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(accentGroup(page).getByRole('button', { name: 'Cyan' })).toHaveAttribute('aria-pressed', 'true')
   expect(await raw(page)).toEqual(before)
 })
 
-test('an unknown stored accent falls back to lime', async ({ page }) => {
+test('an unknown stored accent falls back to amber', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('gym:accent', JSON.stringify('pink')))
+  await page.reload()
+  expect(await rootAccent(page)).toBe('#ffb21a')
+  await openSettings(page)
+  await expect(accentGroup(page).getByRole('button', { name: 'Amber' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('a stored lime, the earlier default, stays lime', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('gym:accent', JSON.stringify('lime')))
   await page.reload()
   expect(await rootAccent(page)).toBe('#c6ff3d')
   await openSettings(page)
@@ -194,11 +206,11 @@ test('an accent the browser refuses to store is undone and reported', async ({ p
   })
   await accentGroup(page).getByRole('button', { name: 'Violet' }).click()
   await expect(page.getByRole('alert')).toContainText('Not saved')
-  await expect(accentGroup(page).getByRole('button', { name: 'Lime' })).toHaveAttribute('aria-pressed', 'true')
-  expect(await rootAccent(page)).toBe('#c6ff3d')
+  await expect(accentGroup(page).getByRole('button', { name: 'Amber' })).toHaveAttribute('aria-pressed', 'true')
+  expect(await rootAccent(page)).toBe('#ffb21a')
 })
 
-for (const accent of ['lime', 'amber', 'cyan', 'violet', 'red']) {
+for (const accent of ['amber', 'lime', 'cyan', 'violet', 'red']) {
   test(`Settings and Plans have no detectable WCAG A/AA violations in ${accent}`, async ({ page }) => {
     await page.evaluate((a) => localStorage.setItem('gym:accent', JSON.stringify(a)), accent)
     await page.reload()
@@ -207,5 +219,33 @@ for (const accent of ['lime', 'amber', 'cyan', 'violet', 'red']) {
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
       expect(violations.map((v) => `${v.id} (${v.nodes.length})`)).toEqual([])
     }
+  })
+}
+
+for (const width of [320, 375, 768, 1280]) {
+  test(`the version sits at the right of the About row, centred, at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openSettings(page)
+    const layout = await page.locator('.settingsAbout').evaluate((footer) => {
+      const box = (selector: string) => footer.querySelector(selector)!.getBoundingClientRect()
+      const row = footer.getBoundingClientRect()
+      const paddingTop = parseFloat(getComputedStyle(footer).paddingTop)
+      const borderTop = parseFloat(getComputedStyle(footer).borderTopWidth)
+      const version = box('.settingsAbout__version')
+      const text = box('.settingsAbout__mark + div')
+      const lines = (el: Element) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))
+      return {
+        rightGap: row.right - version.right,
+        offCentre: (version.top + version.bottom) / 2 - (row.top + borderTop + paddingTop + row.bottom) / 2,
+        hintAndVersionLines: [...footer.querySelectorAll('.settingsHint')].map(lines),
+        textGap: version.left - text.right,
+        sideScroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }
+    })
+    expect(Math.abs(layout.rightGap)).toBeLessThanOrEqual(1)
+    expect(Math.abs(layout.offCentre)).toBeLessThanOrEqual(1)
+    expect(layout.hintAndVersionLines).toEqual([1, 1])
+    expect(layout.textGap).toBeGreaterThanOrEqual(0)
+    expect(layout.sideScroll).toBeLessThanOrEqual(0)
   })
 }

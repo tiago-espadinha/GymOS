@@ -12,7 +12,7 @@ import { applyAccent, loadAccent } from './utils/accentPrefs'
 import { loadTimerPrefs } from './utils/timerPrefs'
 import { listenForTaps } from './utils/timerSound'
 
-// Before the first paint, so a chosen accent never flashes lime.
+// Before the first paint, so a chosen accent never flashes the default.
 applyAccent(loadAccent())
 
 // Timer sounds: a tap opens the audio and silences what is playing.

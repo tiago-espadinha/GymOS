@@ -73,6 +73,22 @@ test.describe('at 1280', () => {
     expect(await axe(page).then((r) => r.violations)).toEqual([])
   })
 
+  test('the selected row is square and shows its focus ring from the keyboard', async ({ page }) => {
+    await open(page)
+    const selected = row(page, 'Back')
+    await expect(selected).toHaveCSS('border-radius', '0px')
+
+    await selected.focus()
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Tab')
+    await expect(selected).toBeFocused()
+    await expect(selected).toHaveCSS('outline-style', 'solid')
+    await expect(selected).toHaveCSS('outline-width', '2px')
+    await expect(selected).toHaveCSS('outline-offset', '-2px')
+    // The ring is the row's own text colour, so it reads on the white fill.
+    await expect(selected).toHaveCSS('outline-color', await selected.evaluate((el) => getComputedStyle(el).color))
+  })
+
   test('picking a row inverts it and shows that plan; it is not kept after a reload', async ({ page }) => {
     await open(page)
     await row(page, 'Legs').click()
