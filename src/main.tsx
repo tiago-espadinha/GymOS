@@ -9,11 +9,13 @@ import './styles/textLink.css'
 import './index.css'
 import App from './App.tsx'
 import { applyAccent, loadAccent } from './utils/accentPrefs'
+import { applyLang, getLang } from './i18n/lang'
 import { loadTimerPrefs } from './utils/timerPrefs'
 import { listenForTaps } from './utils/timerSound'
 
 // Before the first paint, so a chosen accent never flashes the default.
 applyAccent(loadAccent())
+applyLang(getLang())
 
 // Timer sounds: a tap opens the audio and silences what is playing.
 listenForTaps(window, () => loadTimerPrefs().soundEnabled)

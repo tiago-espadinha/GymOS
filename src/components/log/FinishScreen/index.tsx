@@ -7,6 +7,7 @@ import DateSheet from "../DateSheet";
 import "./FinishScreen.css";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
 import { kgTo, weightLabel } from "../../../utils/units";
+import { formatNumber } from "../../../i18n/lang";
 
 interface FinishScreenProps {
   session: ActiveSession;
@@ -37,7 +38,7 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
     { value: totals.exercises, label: totals.exercises === 1 ? "exercise" : "exercises" },
     { value: totals.sets, label: totals.sets === 1 ? "set" : "sets" },
     ...(totals.volume > 0
-      ? [{ value: Math.round(kgTo(totals.volume, units.weight)).toLocaleString("en-US"), label: `${weightLabel(units.weight)} moved` }]
+      ? [{ value: formatNumber(Math.round(kgTo(totals.volume, units.weight))), label: `${weightLabel(units.weight)} moved` }]
       : []),
   ];
 

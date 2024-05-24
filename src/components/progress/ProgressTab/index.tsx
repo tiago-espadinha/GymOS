@@ -2,6 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { ChipGroup, EmptyState, Icon, PrimaryButton, SegmentedControl } from "../../shared";
 import { TrainingPlan, WorkoutSession, Exercise } from "../../../types";
 import { formatClock } from "../../../hooks/useTimer";
+import { formatLocales } from "../../../i18n/lang";
 import { formatDateStat, formatDayMonth, today } from "../../../utils/date";
 import {
   MetricKind,
@@ -61,7 +62,7 @@ function exercisesOf(plans: TrainingPlan[], sessions: WorkoutSession[]): Exercis
 }
 
 const monthYear = (d: string) =>
-  new Date(d + "T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  new Date(d + "T12:00:00").toLocaleDateString(formatLocales().date, { month: "short", year: "numeric" });
 
 /**
  * A stat figure's estimated width in em, which its font size is shrunk by. Display digits are about

@@ -5,6 +5,7 @@ import { ActiveSession, hasLoggedSets } from "../../../utils/activeSession";
 import { sessionTotals } from "../../../utils/sessionList";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
 import { kgTo, weightLabel } from "../../../utils/units";
+import { formatNumber } from "../../../i18n/lang";
 import DateSheet from "../DateSheet";
 import DeleteSessionSheet from "../DeleteSessionSheet";
 
@@ -34,7 +35,7 @@ export function SessionSheet({ session, onDate, onDiscard, onDelete, onClose }: 
   const { sets, volume } = sessionTotals(session.exercises);
   const setCount = `${sets} ${sets === 1 ? "set" : "sets"}`;
   const summary = editing
-    ? [setCount, volume > 0 && `${Math.round(kgTo(volume, units.weight)).toLocaleString("en-US")} ${weightLabel(units.weight)}`]
+    ? [setCount, volume > 0 && `${formatNumber(Math.round(kgTo(volume, units.weight)))} ${weightLabel(units.weight)}`]
         .filter(Boolean)
         .join(" · ")
     : sets > 0
