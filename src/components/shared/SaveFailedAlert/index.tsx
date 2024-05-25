@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import type { ReactNode } from "react";
 import { Icon } from "../Icon";
 import "./SaveFailedAlert.css";
@@ -13,7 +14,7 @@ export function SaveFailedAlert({ children }: SaveFailedAlertProps) {
     <div role="alert" className="save-failed">
       <p className="save-failed__title">
         <Icon name="warning" />
-        Not saved
+        {getDictionary().common.notSaved}
       </p>
       <p className="save-failed__text">{children}</p>
     </div>

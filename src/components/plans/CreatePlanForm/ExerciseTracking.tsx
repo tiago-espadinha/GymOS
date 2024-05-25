@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { SegmentedControl, Switch } from "../../shared";
 import { ExerciseMeta } from "../../../utils/metrics";
 import { Exercise } from "../../../types";
@@ -9,19 +11,23 @@ interface ExerciseTrackingProps {
   set: (changes: Partial<Exercise>) => void;
 }
 
-const GOAL_OPTIONS: { value: "longer" | "shorter"; label: string }[] = [
-  { value: "longer", label: "Longer" },
-  { value: "shorter", label: "Shorter" },
-];
+const goalOptions = (): { value: "longer" | "shorter"; label: string }[] => {
+  const d = getDictionary().planForm;
+  return [
+    { value: "longer", label: d.longer },
+    { value: "shorter", label: d.shorter },
+  ];
+};
 
 /** What else a set records: weight for reps, distance for cardio (in the units chosen in Settings), or which time is better. */
 export function ExerciseTracking({ meta, set }: ExerciseTrackingProps) {
   const { category, trackWeight, trackDistance } = meta;
   const units = useUnitPrefs();
+  const d = getDictionary().planForm;
 
   if (meta.trackingType === "reps") {
     return (
-      <Switch label="Track weight" description={`Log ${weightLabel(units.weight)} with each set`} checked={trackWeight}
+      <Switch label={d.trackWeight} description={fill(d.trackWeightHint, { unit: weightLabel(units.weight) })} checked={trackWeight}
         onChange={(on) => set({ trackWeight: on })} />
     );
   }
@@ -29,13 +35,13 @@ export function ExerciseTracking({ meta, set }: ExerciseTrackingProps) {
   return (
     <>
       {category === "cardio" && (
-        <Switch label="Track distance" description={`Log ${units.distance} with each set`} checked={trackDistance}
+        <Switch label={d.trackDistance} description={fill(d.trackDistanceHint, { unit: units.distance })} checked={trackDistance}
           onChange={(on) => set({ trackDistance: on })} />
       )}
       {!trackDistance && (
         <div className="exerciseRow">
-          <span className="exerciseGroupLabel" aria-hidden="true">Better when the time is</span>
-          <SegmentedControl label="Better when the time is" options={GOAL_OPTIONS}
+          <span className="exerciseGroupLabel" aria-hidden="true">{d.betterWhen}</span>
+          <SegmentedControl label={d.betterWhen} options={goalOptions()}
             value={meta.timeGoal} onChange={(g) => set({ timeGoal: g })} />
         </div>
       )}

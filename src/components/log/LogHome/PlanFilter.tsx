@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Icon, ListboxSheet } from "../../shared";
+import { countNoun, getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 
 export const ALL = "all";
 
@@ -19,20 +21,19 @@ interface PlanFilterProps {
   onChange: (key: string) => void;
 }
 
-const sessionsLabel = (n: number) => `${n} ${n === 1 ? "session" : "sessions"}`;
-
 /**
  * The Recent filter: an icon button that opens a full-screen listbox of plans, the
  * same pattern as Pick a plan. "All plans" heads the list and clears the filter.
  * With a filter on, the button fills with the accent and names the plan.
  */
 export function PlanFilter({ plans, total, value, onChange }: PlanFilterProps) {
+  const d = getDictionary();
   const [open, setOpen] = useState(false);
   const active = plans.find((p) => p.key === value);
-  const options = [{ key: ALL, name: "All plans", count: total }, ...plans].map((p) => ({
+  const options = [{ key: ALL, name: d.logSheets.allPlans, count: total }, ...plans].map((p) => ({
     key: p.key,
     name: p.name,
-    meta: sessionsLabel(p.count),
+    meta: countNoun(p.count, d.count.session),
   }));
 
   const pick = (key: string) => {
@@ -45,7 +46,7 @@ export function PlanFilter({ plans, total, value, onChange }: PlanFilterProps) {
       <button
         type="button"
         className={active ? "logHomeFilterButton logHomeFilterButton--active" : "logHomeFilterButton"}
-        aria-label={active ? `Filter by plan, ${active.name}` : "Filter by plan"}
+        aria-label={active ? fill(d.logSheets.filterByPlanNamed, { name: active.name }) : d.logSheets.filterByPlan}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
@@ -56,7 +57,7 @@ export function PlanFilter({ plans, total, value, onChange }: PlanFilterProps) {
       </button>
       {open && (
         <ListboxSheet
-          title="Filter by plan"
+          title={d.logSheets.filterByPlan}
           options={options}
           selectedKey={value}
           onPick={pick}

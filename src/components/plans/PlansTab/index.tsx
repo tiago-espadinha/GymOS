@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { useEffect, useId, useRef, useState } from 'react';
 import { EmptyState, Icon, PillButton, Toast } from '../../shared';
 import CreatePlanForm from '../CreatePlanForm';
@@ -32,6 +34,7 @@ interface PlansTabProps {
 type Overlay = { kind: 'actions' | 'delete'; plan: TrainingPlan } | null;
 
 export function PlansTab({ plans, sessions, setPlans, commitPlans, commitPlanEdit, onStartPlan, onImport, formOpen, onFormOpenChange }: PlansTabProps) {
+  const d = getDictionary();
   const [archivedOpen, setArchivedOpen] = useState(false);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [archived, setArchived] = useState<TrainingPlan | null>(null);
@@ -152,13 +155,13 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, commitPlanEdi
 
   // Empty: the block's kicker names the tab, so the title stays for screen readers only.
   const header = showEmpty ? (
-    <h1 className="plansTabTitle visuallyHidden" tabIndex={-1}>Plans</h1>
+    <h1 className="plansTabTitle visuallyHidden" tabIndex={-1}>{d.common.plans}</h1>
   ) : (
     <header className="plansTabHeader">
       <h1 className="plansTabTitle" tabIndex={-1}>{plansTitle(activePlans.length)}</h1>
       <PillButton variant="white" onClick={() => onFormOpenChange(true)}>
         <Icon name="plus" />
-        Create New
+        {d.plans.createNew}
       </PillButton>
     </header>
   );
@@ -172,7 +175,7 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, commitPlanEdi
         aria-controls={archivedListId}
         onClick={() => setArchivedOpen(!archivedOpen)}
       >
-        <span>Archived · {archivedPlans.length}</span>
+        <span>{fill(d.plans.archived, { n: archivedPlans.length })}</span>
         <Icon name="chevron-down" className="archivedChevron" />
       </button>
       <ul id={archivedListId} className="plansTabList" role="list" hidden={!archivedOpen}>
@@ -195,7 +198,7 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, commitPlanEdi
       )}
 
       {archived && (
-        <Toast key={archived.id} message={`${archived.name} archived`} actionLabel="Undo" onAction={() => restore(archived)}
+        <Toast key={archived.id} message={fill(d.plans.archivedToast, { name: archived.name })} actionLabel={d.common.undo} onAction={() => restore(archived)}
           onDismiss={() => setArchived(null)} />
       )}
     </>
@@ -233,10 +236,10 @@ export function PlansTab({ plans, sessions, setPlans, commitPlans, commitPlanEdi
 
           {showEmpty ? (
             <EmptyState
-              kicker="Plans"
-              title="No plans yet"
-              text="A plan is the list of exercises you repeat. Make one, then start it from here or from Log."
-              action={<><Icon name="plus" />Create New</>}
+              kicker={d.common.plans}
+              title={d.plans.emptyTitle}
+              text={d.plans.emptyText}
+              action={<><Icon name="plus" />{d.plans.createNew}</>}
               onAction={() => onFormOpenChange(true)}
               onImport={onImport}
             />

@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { PrimaryButton } from "../../shared";
 import { Set } from "../../../types";
 import SetField from "../SetField";
@@ -22,6 +24,7 @@ interface EditSetPanelProps {
 
 // Outlined fields for a logged set (a time is typed, the rest step), then Save, with Cancel left and Delete right.
 export function EditSetPanel({ set, index, timed, trackWeight, distanceUnit, canSave, onChange, onSave, onDelete, onCancel }: EditSetPanelProps) {
+  const L = getDictionary().logSets;
   const n = index + 1;
   return (
     <>
@@ -33,13 +36,13 @@ export function EditSetPanel({ set, index, timed, trackWeight, distanceUnit, can
               // The panel stays up when another row's Edit is pressed; the field holds its own text.
               key={set.id}
               className="exerciseLoggerTimeField"
-              label="Time"
+              label={L.time}
               value={set.duration}
               format={timeFormat}
               onChange={(duration) => onChange({ ...set, duration })}
             />
             <span className="exerciseLoggerTimeUnit" aria-hidden="true">
-              Time
+              {L.time}
             </span>
           </label>
           {distanceUnit && (
@@ -50,14 +53,14 @@ export function EditSetPanel({ set, index, timed, trackWeight, distanceUnit, can
         <SetSteppers draft={set} onChange={(d) => onChange({ ...set, ...d })} trackWeight={trackWeight} outlined />
       )}
       <PrimaryButton onClick={onSave} disabled={!canSave}>
-        Save set {n}
+        {fill(L.saveSet, { n })}
       </PrimaryButton>
       <div className="exerciseLoggerEditActions">
         <button type="button" className="exerciseLoggerCancel" onClick={onCancel}>
-          Cancel
+          {getDictionary().common.cancel}
         </button>
         <button type="button" className="exerciseLoggerDelete" onClick={onDelete}>
-          Delete set {n}
+          {fill(L.deleteSet, { n })}
         </button>
       </div>
     </>

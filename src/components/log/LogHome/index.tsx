@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { EmptyState, Icon, PrimaryButton } from "../../shared";
 import { formatDateMeta, today } from "../../../utils/date";
 import { defaultPlan, planPreview, planTrainedSummary } from "../../../utils/plans";
@@ -36,21 +38,24 @@ function PlanName({ name }: { name: string }) {
 
 // Wide only: the plan's first exercises and how many more follow.
 function PlanPreview({ plan }: { plan: TrainingPlan }) {
+  const d = getDictionary().logHome;
   const { names, more } = planPreview(plan);
   if (names.length === 0) return null;
   return (
     <>
-      <ol className="logHomeExercises" role="list" aria-label={`${plan.name} exercises`}>
+      <ol className="logHomeExercises" role="list" aria-label={fill(d.exercisesAria, { plan: plan.name })}>
         {names.map((name, i) => (
           <li key={i}>{name}</li>
         ))}
       </ol>
-      <p className="logHomeMore">{more > 0 && `+ ${more} more`}</p>
+      <p className="logHomeMore">{more > 0 && fill(d.moreExercises, { n: more })}</p>
     </>
   );
 }
 
 export function LogHome({ plans, sessions, date, onDateChange, onStart, onEdit, justSaved, onNewPlan, onImport }: LogHomeProps) {
+  const dict = getDictionary();
+  const d = dict.logHome;
   const [planId, setPlanId] = useState("");
   const [open, setOpen] = useState<"plan" | "date" | null>(null);
   const activePlans = plans.filter((p) => !p.isArchived);
@@ -58,45 +63,45 @@ export function LogHome({ plans, sessions, date, onDateChange, onStart, onEdit, 
   const plan = activePlans.find((p) => p.id === planId) ?? defaultPlan(activePlans, sessions);
 
   const emptyRecent = (
-    <p className="logHomeEmptyText">No sessions yet. Your first one lands here after you press Start and save it.</p>
+    <p className="logHomeEmptyText">{d.emptyRecent}</p>
   );
   const hasContent = Boolean(plan) || sessions.length > 0;
 
   return (
     <div className={hasContent ? "logHome" : "logHome logHome--empty"}>
       {plan ? (
-        <section className="logHomeBlock" aria-label="New session">
+        <section className="logHomeBlock" aria-label={d.newSession}>
           <div className="logHomeBlockTop">
             <span className="logHomeKicker" aria-hidden="true">
-              New session
+              {d.newSession}
             </span>
             <button type="button" className="logHomeChoice" aria-haspopup="dialog" onClick={() => setOpen("date")}>
-              <span className="visuallyHidden">Session date: </span>
+              <span className="visuallyHidden">{d.sessionDate}</span>
               {formatDateMeta(date)}
               <Icon name="chevron-down" />
             </button>
           </div>
           <button type="button" className="logHomePlan" aria-haspopup="dialog" onClick={() => setOpen("plan")}>
-            <span className="visuallyHidden">Training plan: </span>
+            <span className="visuallyHidden">{d.trainingPlan}</span>
             <PlanName name={plan.name} />
             <Icon name="chevron-down" size="xl" />
           </button>
           <span className="logHomeLead">{planTrainedSummary(plan, sessions, today())}</span>
           <PlanPreview plan={plan} />
           <PrimaryButton tone="dark" onClick={() => onStart(plan)}>
-            Start
+            {dict.common.start}
           </PrimaryButton>
         </section>
       ) : (
         <EmptyState
-          kicker="New session"
-          title={sessions.length ? "No plans yet" : "No sessions yet"}
+          kicker={d.newSession}
+          title={sessions.length ? d.noPlansTitle : d.noSessionsTitle}
           text={
             sessions.length
-              ? "Sessions start from a plan. Make one with the exercises you repeat."
-              : "Sessions start from a plan. Make one, press Start, and every session you save lands here."
+              ? d.noPlansText
+              : d.noSessionsText
           }
-          action={<><Icon name="plus" />New plan</>}
+          action={<><Icon name="plus" />{d.newPlan}</>}
           onAction={onNewPlan}
           onImport={onImport}
         />

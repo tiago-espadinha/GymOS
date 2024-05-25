@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { Icon, IconButton, PillButton, PrimaryButton } from "../../shared";
 import { describeExercise } from "../CreatePlanForm/describeExercise";
 import { planDetailKicker, planSummary } from "../../../utils/plans";
@@ -20,6 +22,7 @@ interface PlanDetailProps {
 
 /** A plan's overview: the wide Plans' right pane, or a screen of its own on the phone. */
 export function PlanDetail({ id, plan, sessions, today, saved = null, onBack, onStart, onMore }: PlanDetailProps) {
+  const d = getDictionary();
   const titleId = `${id}-title`;
   const savedId = `${id}-saved`;
   const { distance } = useUnitPrefs();
@@ -29,16 +32,16 @@ export function PlanDetail({ id, plan, sessions, today, saved = null, onBack, on
     <section id={id} className={`planDetail${onBack ? " planDetail--screen" : ""}`} aria-labelledby={titleId}>
       {onBack && (
         <div className="planDetail__top">
-          <button type="button" className="planDetail__back" aria-label="Back to Plans" onClick={onBack}>
+          <button type="button" className="planDetail__back" aria-label={d.plans.backToPlans} onClick={onBack}>
             <Icon name="chevron-left" />
-            Plans
+            {d.common.plans}
           </button>
-          {saved && <PillButton variant="white" onClick={onBack}>Done</PillButton>}
+          {saved && <PillButton variant="white" onClick={onBack}>{d.common.done}</PillButton>}
         </div>
       )}
       {saved ? (
         <p id={savedId} className="planDetail__kicker planDetail__kicker--saved">
-          {saved === "edited" ? "Changes saved" : "Plan saved"}
+          {saved === "edited" ? d.plans.changesSaved : d.plans.planSaved}
         </p>
       ) : (
         <p className="planDetail__kicker">{planDetailKicker(plan, sessions, today)}</p>
@@ -47,19 +50,19 @@ export function PlanDetail({ id, plan, sessions, today, saved = null, onBack, on
       <p className="planDetail__meta">{planSummary(plan)}</p>
       {plan.desc && <p className="planDetail__desc">{plan.desc}</p>}
       <div className="planDetail__actions">
-        <PrimaryButton tone="accent" onClick={() => onStart(plan)} aria-label={`Start ${plan.name}`}>
-          Start
+        <PrimaryButton tone="accent" onClick={() => onStart(plan)} aria-label={fill(d.plans.startAria, { name: plan.name })}>
+          {d.common.start}
         </PrimaryButton>
         <IconButton
           icon="more"
           size="large"
           data-plan-actions={plan.id}
-          aria-label={`More actions for ${plan.name}`}
+          aria-label={fill(d.plans.moreActions, { name: plan.name })}
           aria-haspopup="dialog"
           onClick={() => onMore(plan)}
         />
       </div>
-      <Label className="planDetail__label">Exercises</Label>
+      <Label className="planDetail__label">{d.plans.exercises}</Label>
       <ol className="planDetail__exercises">
         {plan.exercises.map((ex, i) => (
           <li key={ex.id} className="planDetail__exercise">

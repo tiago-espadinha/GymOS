@@ -1,3 +1,4 @@
+import { getDictionary } from "./i18n/lang";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { PlansTab } from "./components/plans";
 import { LogTab } from "./components/log";
@@ -13,11 +14,13 @@ import { getFromStorage, saveToStorage } from "./utils/storage";
 import { carryRenames, updatePlan } from "./utils/plans";
 import "./GymTracker.css";
 
+const tabNames = getDictionary().tabs;
+
 const TABS = [
-  { id: "plans", label: "Plans" },
-  { id: "log", label: "Log" },
-  { id: "progress", label: "Stats" },
-  { id: "settings", label: "Settings" },
+  { id: "plans", label: tabNames.plans },
+  { id: "log", label: tabNames.log },
+  { id: "progress", label: tabNames.stats },
+  { id: "settings", label: tabNames.settings },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];

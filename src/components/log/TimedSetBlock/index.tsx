@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PrimaryButton } from "../../shared";
 import { formatClock, useStopSignal, useTimer } from "../../../hooks/useTimer";
@@ -35,6 +37,7 @@ interface TimedSetBlockProps {
 // One hold: the block, the target, the distance and the main button.
 export function TimedSetBlock(props: TimedSetBlockProps) {
   const { setId, setNumber, setTotal, category, initialTargetSec, chainRest, distanceUnit, resting } = props;
+  const L = getDictionary().logTimers;
   const timer = useTimer(holdTimerId(setId), initialTargetSec);
   // Written with the set, so a distance alone never logs one; lost on reload.
   const [distance, setDistance] = useState("");
@@ -58,7 +61,7 @@ export function TimedSetBlock(props: TimedSetBlockProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chainRest, timer.isComplete]);
 
-  const name = category === "cardio" ? "Effort" : "Hold";
+  const name = category === "cardio" ? L.effort : L.hold;
   const holdTimer = <HoldTimer timer={timer} name={name} setNumber={setNumber} setTotal={setTotal} onDiscard={timer.reset} />;
   // While a set is edited the phone hides the hold; the wide split keeps it in its timer half.
   if (props.hidden) return resting ? null : <div className="timedSetWideOnly">{holdTimer}</div>;
@@ -76,14 +79,14 @@ export function TimedSetBlock(props: TimedSetBlockProps) {
     <>
       {!resting && holdTimer}
       {props.heading}
-      {timer.isComplete && <p className="timedSetHelp">Target reached. Keep going: the extra time counts.</p>}
+      {timer.isComplete && <p className="timedSetHelp">{L.targetReachedHelp}</p>}
       {choosing && <TargetChoice category={category} targetSec={targetSec} onChange={timer.setTargetSec} />}
       {distanceUnit && !resting && <DistanceField setNumber={setNumber} unit={distanceUnit} value={distance} onChange={setDistance} />}
       {phase === "ready" ? (
-        <PrimaryButton onClick={startNow}>{`Start ${name.toLowerCase()}${resting ? " now" : ""}`}</PrimaryButton>
+        <PrimaryButton onClick={startNow}>{fill(resting ? L.startNameNow : L.startName, { name: name.toLowerCase() })}</PrimaryButton>
       ) : (
         <PrimaryButton tone="accent" onClick={() => finish()} disabled={heldSec < 1}>
-          {phase === "running" ? "Stop and log" : `Stop and log ${formatClock(timer.elapsedMs)}`}
+          {phase === "running" ? L.stopAndLog : fill(L.stopAndLogTime, { time: formatClock(timer.elapsedMs) })}
         </PrimaryButton>
       )}
     </>

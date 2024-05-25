@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { ExerciseLog, Set } from "../../../types";
 import { getExerciseMeta } from "../../../utils/metrics";
 import { decimal, whole } from "../../../utils/typedNumber";
@@ -18,13 +20,14 @@ const asTyped = (text: string) => text;
 
 // The values a saved set of this exercise has, in the units chosen in Settings.
 export function setColumns(exercise: ExerciseLog, units: UnitPreferences): Column[] {
+  const L = getDictionary().logSets;
   const meta = getExerciseMeta(exercise);
   if (meta.trackingType === "time") {
-    const time: Column = { key: "duration", heading: "Time", name: "time", format: timeFormat };
+    const time: Column = { key: "duration", heading: L.time, name: L.time.toLowerCase(), format: timeFormat };
     const distance: Column = {
       key: "distance",
       heading: units.distance,
-      name: `distance, ${units.distance}`,
+      name: fill(L.distanceName, { unit: units.distance }),
       format: {
         inputMode: "decimal",
         placeholder: "0",
@@ -39,7 +42,7 @@ export function setColumns(exercise: ExerciseLog, units: UnitPreferences): Colum
   const weight: Column = {
     key: "weight",
     heading: unit,
-    name: `weight, ${unit}`,
+    name: fill(L.weightName, { unit }),
     format: {
       inputMode: "decimal",
       placeholder: "0",
@@ -50,8 +53,8 @@ export function setColumns(exercise: ExerciseLog, units: UnitPreferences): Colum
   };
   const reps: Column = {
     key: "reps",
-    heading: "reps",
-    name: "reps",
+    heading: L.repsUnit,
+    name: L.repsName,
     format: { inputMode: "numeric", placeholder: "0", show: asTyped, type: whole, store: asTyped },
   };
   return meta.trackWeight ? [weight, reps] : [reps];

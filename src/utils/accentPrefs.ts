@@ -3,11 +3,11 @@ import { saveToStorage } from "./storage";
 
 /** The accents offered in Settings, in picker order. Their colours live in tokens.css as --accent-<id>. */
 export const ACCENTS = [
-  { id: "amber", name: "Amber" },
-  { id: "lime", name: "Lime" },
-  { id: "cyan", name: "Cyan" },
-  { id: "violet", name: "Violet" },
-  { id: "red", name: "Red" },
+  { id: "amber" },
+  { id: "lime" },
+  { id: "cyan" },
+  { id: "violet" },
+  { id: "red" },
 ] as const;
 
 export type AccentId = (typeof ACCENTS)[number]["id"];

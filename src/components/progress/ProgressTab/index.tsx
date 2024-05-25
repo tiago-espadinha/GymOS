@@ -2,11 +2,13 @@ import { useId, useMemo, useState } from "react";
 import { ChipGroup, EmptyState, Icon, PrimaryButton, SegmentedControl } from "../../shared";
 import { TrainingPlan, WorkoutSession, Exercise } from "../../../types";
 import { formatClock } from "../../../hooks/useTimer";
+import { fill } from "../../../i18n/dictionary";
+import { countNoun, countText, formatLocales, getDictionary } from "../../../i18n/lang";
 import { formatDateStat, formatDayMonth, today } from "../../../utils/date";
 import {
   MetricKind,
   DEFAULT_METRIC,
-  METRIC_LABELS,
+  metricLabel,
   ExerciseMeta,
   getExerciseMeta,
   withUnits,
@@ -18,7 +20,7 @@ import {
 } from "../../../utils/metrics";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
 import {
-  TIME_RANGES,
+  timeRanges,
   TimeRange,
   ProgressPoint,
   analyseProgress,
@@ -60,8 +62,14 @@ function exercisesOf(plans: TrainingPlan[], sessions: WorkoutSession[]): Exercis
   return Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** A summary template split around its {figure}, which takes the accent colour. */
+function splitFigure(template: string, figure: string, values: Record<string, string | number> = {}): AnalysisLine {
+  const [before, after] = fill(template, values).split("{figure}");
+  return after === undefined ? [before, "", ""] : [before, figure, after];
+}
+
 const monthYear = (d: string) =>
-  new Date(d + "T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+  new Date(d + "T12:00:00").toLocaleDateString(formatLocales().date, { month: "short", year: "numeric" });
 
 /**
  * A stat figure's estimated width in em, which its font size is shrunk by. Display digits are about
@@ -108,11 +116,16 @@ function Stat({ kicker, point, shown, todayStr, best }: StatProps) {
 
 /** Replaces Best when the latest session is a PR: what it beat, and by how much. */
 function NewPRStat({ gain, previous, todayStr }: { gain: string; previous: ProgressPoint; todayStr: string }) {
+  const s = getDictionary().stats;
   return (
     <div className="progressStat">
-      <span className="progressStatKicker">New PR</span>
+      <span className="progressStatKicker">{s.newPR}</span>
       <span className="progressNewPR">
-        {gain} on your previous best ({splitLabel(previous.label).figure}, {formatDayMonth(previous.date, todayStr)}).
+        {fill(s.beatsPrevious, {
+          gain,
+          figure: splitLabel(previous.label).figure,
+          date: formatDayMonth(previous.date, todayStr),
+        })}
       </span>
     </div>
   );
@@ -131,17 +144,17 @@ function EmptyExercise({
   subheading?: boolean;
 }) {
   const titleId = useId();
+  const s = getDictionary().stats;
   const Heading = subheading ? "h3" : "h2";
-  const where =
-    planCount > 0 ? `${name} is in ${planCount} plan${planCount === 1 ? "" : "s"} but has no saved sets.` : `${name} has no saved sets.`;
+  const where = planCount > 0 ? fill(countText(planCount, s.inPlans), { name }) : fill(s.noSavedSets, { name });
   return (
     <section className="progressNoSessions" aria-labelledby={titleId}>
       <Heading id={titleId} className="progressNoSessionsTitle">
-        Nothing logged yet
+        {s.nothingLoggedTitle}
       </Heading>
-      <p className="progressNoSessionsText">{where} Log it in a session and your last, best and trend show up here.</p>
+      <p className="progressNoSessionsText">{where} {s.nothingLoggedHint}</p>
       <PrimaryButton tone="accent" onClick={onGoToLog}>
-        Go to Log
+        {s.goToLog}
       </PrimaryButton>
     </section>
   );
@@ -156,22 +169,33 @@ function analysisLines(
   higherIsBetter: boolean,
   describe: (n: number) => string,
 ): AnalysisLine[] {
+  const d = getDictionary();
+  const s = d.stats;
   const { total, improvements, stagnations, delta } = analyseProgress(points, higherIsBetter);
-  const lines: AnalysisLine[] = [[`${name} tracked across `, `${total} sessions`, "."]];
-  if (improvements > 0) lines.push(["", `${improvements} personal record${improvements !== 1 ? "s" : ""}`, " achieved."]);
-  if (stagnations > 0) lines.push(["", `${stagnations} stagnation point${stagnations !== 1 ? "s" : ""}`, " detected."]);
+  const lines: AnalysisLine[] = [splitFigure(s.tracked, countNoun(total, d.count.session), { name })];
+  if (improvements > 0) lines.push(splitFigure(s.recordsAchieved, countText(improvements, d.count.personalRecord)));
+  if (stagnations > 0) lines.push(splitFigure(s.stagnationsDetected, countText(stagnations, d.count.stagnationPoint)));
   const gained = higherIsBetter ? delta > 0 : delta < 0;
-  if (delta === 0) lines.push(["Performance has remained stable.", "", ""]);
-  else if (gained) lines.push(["Overall gain: ", describe(Math.abs(delta)), "."]);
-  else lines.push(["Overall decline of ", describe(Math.abs(delta)), " from first session."]);
+  if (delta === 0) lines.push(splitFigure(s.stable, ""));
+  else if (gained) lines.push(splitFigure(s.overallGain, describe(Math.abs(delta))));
+  else lines.push(splitFigure(s.overallDecline, describe(Math.abs(delta))));
   return lines;
 }
 
 function chartDescription(metricLabel: string, name: string, points: ProgressPoint[], prCount: number) {
+  const d = getDictionary();
   const first = points[0].label;
   const last = points[points.length - 1];
-  const prs = prCount === 0 ? "" : `, ${prCount} personal record${prCount === 1 ? "" : "s"}${last.pr ? ", the latest one a PR" : ""}`;
-  return `${metricLabel} for ${name} over ${points.length} sessions, from ${first} to ${last.label}${prs}`;
+  const records = countText(prCount, d.count.personalRecord);
+  const prs = prCount === 0 ? "" : fill(last.pr ? d.stats.chartRecordsLatest : d.stats.chartRecords, { records });
+  return fill(d.stats.chartDescription, {
+    metric: metricLabel,
+    name,
+    sessions: countNoun(points.length, d.count.session),
+    first,
+    last: last.label,
+    records: prs,
+  });
 }
 
 const tickFormatter = (meta: ExerciseMeta) => (v: number) =>
@@ -186,6 +210,8 @@ export function ProgressTab({
   onNewPlan,
   onImport,
 }: ProgressTabProps) {
+  const d = getDictionary();
+  const s = d.stats;
   const [metricChoice, setMetric] = useState<MetricKind>(DEFAULT_METRIC);
   const [rangeChoice, setRange] = useState<TimeRange>("all");
   const [picking, setPicking] = useState(false);
@@ -208,7 +234,7 @@ export function ProgressTab({
     [sessions, selected, meta, metric, higherIsBetter],
   );
   const todayStr = today();
-  const ranges = TIME_RANGES.map((r) => ({ ...r, disabled: filterRange(series, r.value, todayStr).length === 0 }));
+  const ranges = timeRanges().map((r) => ({ ...r, disabled: filterRange(series, r.value, todayStr).length === 0 }));
   const range = ranges.find((r) => r.value === rangeChoice)?.disabled ? "all" : rangeChoice;
   const points = useMemo(() => filterRange(series, range, todayStr), [series, range, todayStr]);
   const figures = lastAndBest(series, higherIsBetter);
@@ -220,7 +246,7 @@ export function ProgressTab({
 
   const header = (
     <header className="progressHeader">
-      <h1 className="progressTitle">Stats</h1>
+      <h1 className="progressTitle">{s.title}</h1>
     </header>
   );
 
@@ -229,16 +255,16 @@ export function ProgressTab({
     const hasPlans = plans.some((p) => !p.isArchived);
     return (
       <div className="progressTab">
-        <h1 className="progressTitle visuallyHidden">Stats</h1>
+        <h1 className="progressTitle visuallyHidden">{s.title}</h1>
         <EmptyState
-          kicker="Stats"
-          title="No stats yet"
+          kicker={s.title}
+          title={s.emptyTitle}
           text={
             hasPlans
-              ? "Log your first session and the last, best and trend for each exercise show up here."
-              : "Log a few sessions and the last, best and trend for each exercise show up here."
+              ? s.emptyWithPlans
+              : s.emptyNoPlans
           }
-          action={hasPlans ? "Go to Log" : <><Icon name="plus" />New plan</>}
+          action={hasPlans ? s.goToLog : <><Icon name="plus" />{s.newPlan}</>}
           onAction={hasPlans ? onGoToLog : onNewPlan}
           onImport={onImport}
         />
@@ -249,10 +275,10 @@ export function ProgressTab({
   const detail = (
     <>
       {figures && (
-        <MetricInfo key={selected.name} label={METRIC_LABELS[metric]} text={metricInfo(resolveBranch(meta), metric, meta.timeGoal)}>
+        <MetricInfo key={selected.name} label={metricLabel(metric)} text={metricInfo(resolveBranch(meta), metric, meta.timeGoal)}>
           <SegmentedControl
-            label="Metric"
-            options={metricOptions.map((m) => ({ value: m, label: METRIC_LABELS[m] }))}
+            label={s.metric}
+            options={metricOptions.map((m) => ({ value: m, label: metricLabel(m) }))}
             value={metric}
             onChange={setMetric}
           />
@@ -269,15 +295,17 @@ export function ProgressTab({
       ) : (
         <>
           <div className="progressStats" ref={statsRef}>
-            <Stat kicker="Last" point={figures.last} shown={latestPR ? [figures.last] : [figures.last, figures.best]} todayStr={todayStr} />
+            <Stat kicker={s.last} point={figures.last} shown={latestPR ? [figures.last] : [figures.last, figures.best]} todayStr={todayStr} />
             {latestPR ? (
               <NewPRStat
-                gain={`${higherIsBetter ? "Up" : "Down"} ${formatMetricNumber(Math.abs(latestPR.last.value - latestPR.previous.value), meta, metric)}`}
+                gain={fill(higherIsBetter ? s.up : s.down, {
+                  amount: formatMetricNumber(Math.abs(latestPR.last.value - latestPR.previous.value), meta, metric),
+                })}
                 previous={latestPR.previous}
                 todayStr={todayStr}
               />
             ) : (
-              <Stat kicker="Best" point={figures.best} shown={[figures.last, figures.best]} todayStr={todayStr} best />
+              <Stat kicker={s.best} point={figures.best} shown={[figures.last, figures.best]} todayStr={todayStr} best />
             )}
           </div>
 
@@ -286,15 +314,15 @@ export function ProgressTab({
               points={points}
               drawKey={`${selected.name}|${range}`}
               formatTick={formatTick ?? String}
-              description={chartDescription(METRIC_LABELS[metric], selected.name, points, prCount)}
+              description={chartDescription(metricLabel(metric), selected.name, points, prCount)}
             />
             <figcaption className="progressCaption">
               <span className="progressCaptionRow">
                 <span>{monthYear(points[0].date)}</span>
                 <span className="progressCount">
                   {points.length === series.length
-                    ? `${series.length} session${series.length === 1 ? "" : "s"}`
-                    : `last ${points.length} of ${series.length} sessions`}
+                    ? countNoun(series.length, d.count.session)
+                    : fill(s.lastOf, { n: points.length, total: series.length })}
                 </span>
                 <span>{monthYear(points[points.length - 1].date)}</span>
               </span>
@@ -304,14 +332,14 @@ export function ProgressTab({
                   <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
                     <circle cx="7" cy="7" r="4" fill="var(--color-text)" />
                   </svg>
-                  Session
+                  {s.legendSession}
                 </span>
                 {prCount > 0 && (
                   <span className="progressLegend">
                     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
                       <circle cx="7" cy="7" r="5" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="3" />
                     </svg>
-                    PR
+                    {s.pr}
                   </span>
                 )}
               </span>
@@ -319,7 +347,7 @@ export function ProgressTab({
           </figure>
 
           <div className="progressRanges">
-            <ChipGroup label="Time range" options={ranges} value={range} onChange={setRange} />
+            <ChipGroup label={s.timeRange} options={ranges} value={range} onChange={setRange} />
           </div>
 
           {points.length > 1 && (
@@ -351,8 +379,8 @@ export function ProgressTab({
             sessions={sessions}
             selected={selected.name}
             onPick={setSelectedExName}
-            listLabel="Exercises"
-            placeholder="Search exercises"
+            listLabel={s.exercises}
+            placeholder={s.searchExercises}
           />
         </div>
         <section className="progressDetail" aria-labelledby={detailId}>
@@ -372,7 +400,7 @@ export function ProgressTab({
         type="button"
         className="progressPicker"
         aria-haspopup="dialog"
-        aria-label={`Exercise: ${selected.name}. Change`}
+        aria-label={fill(s.exerciseChange, { name: selected.name })}
         onClick={() => setPicking(true)}
       >
         <span className="progressPickerName">{selected.name}</span>

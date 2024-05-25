@@ -1,3 +1,5 @@
+import { fill } from '../../../i18n/dictionary';
+import { getDictionary } from '../../../i18n/lang';
 import { useState } from 'react';
 import './SetTicks.css';
 
@@ -25,7 +27,7 @@ export function SetTicks({ total, done, seen = done }: SetTicksProps) {
   return (
     <span
       role="img"
-      aria-label={`${done} of ${total} sets done`}
+      aria-label={fill(getDictionary().setTicks.label, { done, total })}
       className="set-ticks"
     >
       {Array.from({ length: total }, (_, i) => {

@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { ExerciseLog, Set } from "../../../types";
 import { exerciseFinishId, exerciseProgress } from "../../../utils/sessionList";
 import { Icon } from "../../shared";
@@ -46,8 +48,9 @@ export function ExerciseScreen({
   onOpen,
   finish,
 }: ExerciseScreenProps) {
+  const L = getDictionary().logExercise;
   const segments = (
-    <nav className="exerciseSegments" aria-label="Exercises">
+    <nav className="exerciseSegments" aria-label={L.exercises}>
       {exercises.map((ex, i) => {
         const { done, total } = exerciseProgress(ex);
         const current = ex.id === exercise.id;
@@ -57,7 +60,7 @@ export function ExerciseScreen({
             key={ex.id}
             type="button"
             className={`exerciseSegment${current ? " exerciseSegment--current" : finished ? " exerciseSegment--done" : ""}`}
-            aria-label={`${ex.name}, exercise ${i + 1} of ${exercises.length}${finished ? ", done" : ""}`}
+            aria-label={fill(finished ? L.segmentDone : L.segment, { name: ex.name, n: i + 1, total: exercises.length })}
             aria-current={current ? "step" : undefined}
             onClick={() => onOpen(ex.id)}
           />
@@ -69,7 +72,7 @@ export function ExerciseScreen({
   const card = next ? (
     <button type="button" className="exerciseNextCard" onClick={() => onOpen(next.id)}>
       <span className="exerciseNextCardText">
-        <span className="exerciseNextCardLabel">Next</span>{" "}
+        <span className="exerciseNextCardLabel">{L.next}</span>{" "}
         <span className="exerciseNextCardName">{next.name}</span>
       </span>
       <Icon name="arrow-right" size="lg" />
@@ -84,7 +87,7 @@ export function ExerciseScreen({
     >
       <span className="exerciseNextCardText">
         <span className="exerciseNextCardName">
-          Finish<span className="visuallyHidden"> session</span>
+          {L.finish}<span className="visuallyHidden">{L.sessionHidden}</span>
         </span>
       </span>
       <Icon name="arrow-right" size="lg" />
@@ -96,7 +99,7 @@ export function ExerciseScreen({
       <div className="exerciseScreenTop">
         <button type="button" className="exerciseScreenBack" onClick={onAllExercises}>
           <Icon name="chevron-left" />
-          All exercises
+          {L.allExercises}
         </button>
         <p className="exerciseScreenPlace">
           <span className="exerciseScreenPlan">{planName}</span>

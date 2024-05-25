@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import { useId, useState } from "react";
 import { Icon, SecondaryButton, Sheet } from "../../shared";
 import {
@@ -21,9 +22,10 @@ interface DateSheetProps {
 
 /** Why a fully typed date is refused, or null when it can be used. */
 const refusal = (iso: string | null, latest: string): string | null => {
-  if (!iso) return "That date doesn't exist.";
-  if (iso > latest) return "That's in the future. Pick today or earlier.";
-  if (iso < EARLIEST) return "Pick a date from 2000 on.";
+  const L = getDictionary().dateSheet;
+  if (!iso) return L.notExist;
+  if (iso > latest) return L.inFuture;
+  if (iso < EARLIEST) return L.tooEarly;
   return null;
 };
 
@@ -33,13 +35,14 @@ const refusal = (iso: string | null, latest: string): string | null => {
  * future are refused.
  */
 export function DateSheet({ value, onChange, onClose }: DateSheetProps) {
+  const L = getDictionary().dateSheet;
   const titleId = useId();
   const otherId = useId();
   const errorId = useId();
   const todayStr = today();
   const quick = [
-    { label: "Today", date: todayStr },
-    { label: "Yesterday", date: dayBefore(todayStr) },
+    { label: L.today, date: todayStr },
+    { label: L.yesterday, date: dayBefore(todayStr) },
   ];
   const isQuick = quick.some((q) => q.date === value);
   const [typed, setTyped] = useState(isQuick ? "" : formatDayMonthYear(value));
@@ -66,7 +69,7 @@ export function DateSheet({ value, onChange, onClose }: DateSheetProps) {
   return (
     <Sheet labelledBy={titleId} onClose={onClose}>
       <h2 id={titleId} className="sheet__title">
-        Session date
+        {L.sessionDate}
       </h2>
       <div className="dateSheet__quick">
         {quick.map((q) => {
@@ -91,7 +94,7 @@ export function DateSheet({ value, onChange, onClose }: DateSheetProps) {
       </div>
       <div className="dateSheet__other">
         <label htmlFor={otherId} className="dateSheet__otherLabel">
-          Another day
+          {L.anotherDay}
         </label>
         <input
           id={otherId}
@@ -99,7 +102,7 @@ export function DateSheet({ value, onChange, onClose }: DateSheetProps) {
           inputMode="numeric"
           autoComplete="off"
           enterKeyHint="done"
-          placeholder="DD/MM/YYYY"
+          placeholder={L.placeholder}
           maxLength={10}
           className="dateSheet__input"
           value={typed}
@@ -121,7 +124,7 @@ export function DateSheet({ value, onChange, onClose }: DateSheetProps) {
         )}
       </div>
       <Calendar key={value} value={value} min={EARLIEST} max={todayStr} onPick={pick} />
-      <SecondaryButton onClick={onClose}>Close</SecondaryButton>
+      <SecondaryButton onClick={onClose}>{getDictionary().common.close}</SecondaryButton>
     </Sheet>
   );
 }

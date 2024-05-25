@@ -1,3 +1,5 @@
+import { countText, getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { useEffect, useRef, useState } from "react";
 import { ConfirmSheet, Field, Icon, PrimaryButton, SaveFailedAlert, SecondaryButton, Toast } from "../../shared";
 import { TrainingPlan } from "../../../types";
@@ -23,6 +25,7 @@ const sameContent = (a: TrainingPlan, b: TrainingPlan) =>
 const PLAN_NAME = 'input[name="planName"]';
 
 export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePlanFormProps) {
+  const d = getDictionary().planForm;
   const [name, setName] = useState(plan?.name ?? "");
   const [desc, setDesc] = useState(plan?.desc ?? "");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -80,19 +83,19 @@ export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePl
       }}
     >
       <header className="createPlanFormHeader">
-        <h1 id="createPlanFormTitle" className="createPlanFormTitle">{plan ? "Edit plan" : "New plan"}</h1>
-        <button type="button" className="createPlanFormCancel" onClick={cancel}>Cancel</button>
+        <h1 id="createPlanFormTitle" className="createPlanFormTitle">{plan ? d.editTitle : d.newTitle}</h1>
+        <button type="button" className="createPlanFormCancel" onClick={cancel}>{getDictionary().common.cancel}</button>
       </header>
 
       <div className="createPlanFormName">
-        <Field label="Name" name="planName" value={name} onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Push Day" error={errors?.name} />
+        <Field label={d.name} name="planName" value={name} onChange={(e) => setName(e.target.value)}
+          placeholder={d.namePlaceholder} error={errors?.name} />
       </div>
-      <Field label="Description · optional" value={desc} onChange={(e) => setDesc(e.target.value)}
-        placeholder="e.g. Chest, shoulders, triceps" />
+      <Field label={d.description} value={desc} onChange={(e) => setDesc(e.target.value)}
+        placeholder={d.descriptionPlaceholder} />
 
       <section className="createPlanFormExercises" aria-labelledby="createPlanFormExercisesTitle">
-        <h2 id="createPlanFormExercisesTitle" className="createPlanFormSection">Exercises · {exercises.length}</h2>
+        <h2 id="createPlanFormExercisesTitle" className="createPlanFormSection">{fill(d.exercisesHeading, { n: exercises.length })}</h2>
         <ul className="createPlanFormList" role="list">
           {exercises.map((ex, i) => {
             const invalid = !!errors?.unnamed.includes(ex.id);
@@ -111,35 +114,34 @@ export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePl
         {errors?.exercises && <p className="exerciseError"><Icon name="warning" />{errors.exercises}</p>}
         <SecondaryButton data-add-exercise onClick={list.add}>
           <Icon name="plus" size="md" />
-          Add exercise
+          {d.addExercise}
         </SecondaryButton>
       </section>
 
       <div className="createPlanFormBar">
         {removed && (
-          <Toast key={removed.exercise.id} inline message={`Exercise ${removed.index + 1} removed`} actionLabel="Undo"
+          <Toast key={removed.exercise.id} inline message={fill(d.exerciseRemoved, { n: removed.index + 1 })} actionLabel={getDictionary().common.undo}
             onAction={list.undo} onDismiss={list.clearRemoved} />
         )}
         {count > 0 && (
           <p role="alert" className="createPlanFormSummary">
             <Icon name="warning" />
-            {count === 1 ? "1 thing to fix before saving" : `${count} things to fix before saving`}
+            {countText(count, getDictionary().count.thingToFix)}
           </p>
         )}
         {/* Keyed on the count, so a refused Try again is announced again. */}
         {saveFailures > 0 && (
           <SaveFailedAlert key={saveFailures}>
-            This browser refused to store the plan: storage is full or blocked. Your plan is still on this
-            screen. Try again.
+            {d.saveFailed}
           </SaveFailedAlert>
         )}
         {note && <p className="createPlanFormNote">{note}</p>}
-        <PrimaryButton type="submit">{saveFailures > 0 ? "Try again" : plan ? "Save changes" : "Save plan"}</PrimaryButton>
+        <PrimaryButton type="submit">{saveFailures > 0 ? d.tryAgain : plan ? d.saveChanges : d.savePlan}</PrimaryButton>
       </div>
 
       {confirmDiscard && plan && (
-        <ConfirmSheet kicker="Discard" title="Discard changes?" text={`Your edits are lost. ${plan.name} stays as it was.`}
-          confirmLabel="Discard changes" keepLabel="Keep editing" onConfirm={onCancel}
+        <ConfirmSheet kicker={d.discardKicker} title={d.discardTitle} text={fill(d.discardText, { name: plan.name })}
+          confirmLabel={d.discardConfirm} keepLabel={d.keepEditing} onConfirm={onCancel}
           onClose={() => setConfirmDiscard(false)} />
       )}
     </form>

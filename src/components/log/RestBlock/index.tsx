@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import { useEffect } from "react";
 import { formatRestClock, useStopSignal, useTimer } from "../../../hooks/useTimer";
 import { useTimerPrefs } from "../../../utils/timerPrefs";
@@ -21,6 +22,7 @@ interface RestBlockProps {
 
 export function RestBlock({ setId, setNumber, meta, category, autoStart, onEnd }: RestBlockProps) {
   // A rest already stored keeps its own target; the length from Settings is for new ones.
+  const L = getDictionary().logTimers;
   const { restSec } = useTimerPrefs();
   const {
     isRunning, isComplete, elapsedMs, targetMs, overtimeMs, progress,
@@ -45,17 +47,17 @@ export function RestBlock({ setId, setNumber, meta, category, autoStart, onEnd }
   return (
     <TimerBlock
       tone="rest"
-      label={over ? "Rest over" : "Rest"}
+      label={over ? L.restOver : L.rest}
       setNumber={setNumber}
       meta={meta}
       countdown={formatRestClock(Math.max(0, targetMs - elapsedMs), overtimeMs)}
       caption=""
       fillPct={over ? 100 : Math.round(progress * 1000) / 10}
       filling={isRunning && !over}
-      status={over ? "Rest over" : "Rest started"}
+      status={over ? L.restOver : L.restStarted}
       // One label before and after the target, so the way out never moves or changes.
       // data-end-rest: Set done hands its focus to this button.
-      actions={<SecondaryButton onClick={end} data-end-rest>End rest</SecondaryButton>}
+      actions={<SecondaryButton onClick={end} data-end-rest>{L.endRest}</SecondaryButton>}
     >
       <TargetRow targetMs={targetMs} canShorten={!over} onAdjust={adjustTargetSec} onType={setTargetSec} />
     </TimerBlock>

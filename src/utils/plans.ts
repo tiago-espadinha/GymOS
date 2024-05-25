@@ -1,4 +1,6 @@
 import { TrainingPlan, WorkoutSession } from "../types";
+import { countNoun, getDictionary } from "../i18n/lang";
+import { fill } from "../i18n/dictionary";
 import { formatDayMonth } from "./date";
 import { newestFirst } from "./sessions";
 
@@ -12,8 +14,7 @@ export function muscleGroupsOf(plan: TrainingPlan): string[] {
 }
 
 export function exerciseCount(plan: TrainingPlan): string {
-  const n = plan.exercises.length;
-  return `${n} exercise${n === 1 ? "" : "s"}`;
+  return countNoun(plan.exercises.length, getDictionary().count.exercise);
 }
 
 // "3 exercises · Chest, Back"
@@ -59,16 +60,20 @@ export function lastTrained(planId: string, sessions: WorkoutSession[]): string 
 
 // "Archived today · 7 exercises", "Archived 12 Oct · 6 exercises", or "Archived · 5 exercises" with no date.
 export function archivedSummary(plan: TrainingPlan, todayStr: string): string {
+  const d = getDictionary().plans;
   const count = exerciseCount(plan);
-  if (!plan.archivedAt) return `Archived · ${count}`;
-  if (plan.archivedAt === todayStr) return `Archived today · ${count}`;
-  return `Archived ${formatDayMonth(plan.archivedAt, todayStr)} · ${count}`;
+  if (!plan.archivedAt) return fill(d.archivedLine, { count });
+  if (plan.archivedAt === todayStr) return fill(d.archivedToday, { count });
+  return fill(d.archivedOn, { date: formatDayMonth(plan.archivedAt, todayStr), count });
 }
 
 // "7 exercises · last trained 2 May", or just the count when it was never trained.
 export function planActionsSummary(plan: TrainingPlan, sessions: WorkoutSession[], todayStr: string): string {
   const last = lastTrained(plan.id, sessions);
-  return last ? `${exerciseCount(plan)} · last trained ${formatDayMonth(last, todayStr)}` : exerciseCount(plan);
+  const d = getDictionary().plans;
+  return last
+    ? `${exerciseCount(plan)} · ${fill(d.lastTrained, { date: formatDayMonth(last, todayStr) })}`
+    : exerciseCount(plan);
 }
 
 // "7 exercises · last trained 4 May" on Log home, "7 exercises · last 4 May" in the
@@ -77,10 +82,11 @@ export function planTrainedSummary(
   plan: TrainingPlan,
   sessions: WorkoutSession[],
   todayStr: string,
-  lead = "last trained",
+  lead: "last trained" | "last" = "last trained",
 ): string {
   const last = lastTrained(plan.id, sessions);
-  return `${exerciseCount(plan)} · ${last ? `${lead} ${formatDayMonth(last, todayStr)}` : "not trained yet"}`;
+  const d = getDictionary().plans;
+  return `${exerciseCount(plan)} · ${last ? fill(lead === "last" ? d.lastShort : d.lastTrained, { date: formatDayMonth(last, todayStr) }) : d.notTrainedYet}`;
 }
 
 // Log home starts on the plan of the newest session when it is still active, else the first active plan.
@@ -92,7 +98,8 @@ export function defaultPlan(active: TrainingPlan[], sessions: WorkoutSession[]):
 // The kicker over a plan's detail on wide Plans: "Plan · last trained 4 May" or "Plan · not trained yet".
 export function planDetailKicker(plan: TrainingPlan, sessions: WorkoutSession[], todayStr: string): string {
   const last = lastTrained(plan.id, sessions);
-  return `Plan · ${last ? `last trained ${formatDayMonth(last, todayStr)}` : "not trained yet"}`;
+  const d = getDictionary().plans;
+  return fill(d.planKicker, { when: last ? fill(d.lastTrained, { date: formatDayMonth(last, todayStr) }) : d.notTrainedYet });
 }
 
 // The plan to show once `id` leaves the list: the one after it, else the one before, else none.
@@ -104,8 +111,9 @@ export function neighbourOf(plans: TrainingPlan[], id: string): TrainingPlan | u
 
 // The Plans screen title counts active plans: "17 Plans", "1 Plan"; the empty state already says there are none.
 export function plansTitle(active: number): string {
-  if (active === 0) return "Plans";
-  return `${active} Plan${active === 1 ? "" : "s"}`;
+  const d = getDictionary();
+  if (active === 0) return d.common.plans;
+  return countNoun(active, d.count.plan);
 }
 
 // An edited plan replaces the stored one in place, so it keeps its position and archive state.
@@ -160,9 +168,10 @@ export function carryRenames(
 export function renameNote(before: TrainingPlan, after: TrainingPlan, changed: number): string | null {
   if (changed === 0) return null;
   const { exercises, plan } = renamesOf(before, after);
-  const where = `${changed} past session${changed === 1 ? "" : "s"}`;
+  const d = getDictionary();
+  const where = countNoun(changed, d.count.pastSession);
   const all = [...exercises.values()];
-  if (all.length === 1 && !plan) return `${all[0].from} is now ${all[0].to} in ${where} and in Stats.`;
-  if (all.length === 0 && plan) return `${plan.from} is now ${plan.to} in ${where}.`;
-  return `${all.length + Number(!!plan)} renames carry into ${where}${all.length ? " and Stats" : ""}.`;
+  if (all.length === 1 && !plan) return fill(d.plans.renameOne, { from: all[0].from, to: all[0].to, where });
+  if (all.length === 0 && plan) return fill(d.plans.renamePlan, { from: plan.from, to: plan.to, where });
+  return fill(all.length ? d.plans.renameManyStats : d.plans.renameManyPlain, { n: all.length + Number(!!plan), where });
 }

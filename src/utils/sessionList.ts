@@ -1,3 +1,5 @@
+import { getDictionary, countNoun } from "../i18n/lang";
+import { fill } from "../i18n/dictionary";
 import { formatClock } from "../hooks/useTimer";
 import { ExerciseLog, Set } from "../types";
 import { isLoggedSet } from "./activeSession";
@@ -35,7 +37,7 @@ export function formatSet(set: Set, exercise: ExerciseLog, units: UnitPreference
   const reps = parseInt(set.reps) > 0 ? set.reps : "";
   const weight = `${weightText(set.weight, units.weight)} ${weightLabel(units.weight)}`;
   if (parseFloat(set.weight) > 0) return reps ? `${weight} × ${reps}` : weight;
-  return reps ? `${reps} reps` : "";
+  return reps ? fill(getDictionary().logExercise.repsText, { n: reps }) : "";
 }
 
 // The last logged set of this session, e.g. "60 kg × 8", or a dash when there is none.
@@ -64,15 +66,16 @@ export function exerciseSummary(exercise: ExerciseLog, units: UnitPreferences = 
   if (logged.length === 0) return NO_VALUES;
   const values = logged.map((s) => formatSet(s, exercise, units));
   if (values.every((v) => v === values[0]) && values[0]) return `${logged.length} × ${values[0]}`;
-  return `${logged.length} set${logged.length === 1 ? "" : "s"}`;
+  return countNoun(logged.length, getDictionary().count.set);
 }
 
 // A row's second line: this session's last set and progress once one is logged,
 // otherwise the first set of last time.
 export function rowSubtitle(exercise: ExerciseLog, history: Set[], units: UnitPreferences = DEFAULT_UNIT_PREFS): string {
+  const L = getDictionary().logExercise;
   const { done, total } = exerciseProgress(exercise);
-  if (done > 0) return `${lastValues(exercise, units)} · ${done < total ? `${done} of ${total} done` : "done"}`;
-  return history.length > 0 ? `Last ${formatSet(history[0], exercise, units)}` : "Not logged recently";
+  if (done > 0) return `${lastValues(exercise, units)} · ${done < total ? fill(L.progress, { done, total }) : L.doneWord}`;
+  return history.length > 0 ? fill(L.lastValues, { values: formatSet(history[0], exercise, units) }) : L.notLoggedRecently;
 }
 
 // The sets table's Last cell: last time's set at the same position, in the chosen units;

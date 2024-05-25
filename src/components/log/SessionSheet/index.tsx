@@ -5,6 +5,8 @@ import { ActiveSession, hasLoggedSets } from "../../../utils/activeSession";
 import { sessionTotals } from "../../../utils/sessionList";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
 import { kgTo, weightLabel } from "../../../utils/units";
+import { countNoun, formatNumber, getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import DateSheet from "../DateSheet";
 import DeleteSessionSheet from "../DeleteSessionSheet";
 
@@ -26,20 +28,22 @@ interface SessionSheetProps {
  * of this sheet, so backing out of one returns to its row.
  */
 export function SessionSheet({ session, onDate, onDiscard, onDelete, onClose }: SessionSheetProps) {
+  const d = getDictionary();
+  const L = d.logSheets;
   const titleId = useId();
   const units = useUnitPrefs();
   const [open, setOpen] = useState<"date" | "discard" | "delete" | null>(null);
   const editing = Boolean(session.editingId);
   const date = formatDateMeta(session.date);
   const { sets, volume } = sessionTotals(session.exercises);
-  const setCount = `${sets} ${sets === 1 ? "set" : "sets"}`;
+  const setCount = countNoun(sets, d.count.set);
   const summary = editing
-    ? [setCount, volume > 0 && `${Math.round(kgTo(volume, units.weight)).toLocaleString("en-US")} ${weightLabel(units.weight)}`]
+    ? [setCount, volume > 0 && `${formatNumber(Math.round(kgTo(volume, units.weight)))} ${weightLabel(units.weight)}`]
         .filter(Boolean)
         .join(" · ")
     : sets > 0
-      ? `${setCount} logged`
-      : "No sets logged";
+      ? fill(L.setsLogged, { count: setCount })
+      : L.noSetsLogged;
 
   // With nothing logged there is nothing to lose, so a new session ends at once.
   const asksFirst = editing || hasLoggedSets(session);
@@ -51,14 +55,14 @@ export function SessionSheet({ session, onDate, onDiscard, onDelete, onClose }: 
         <SheetHead
           titleId={titleId}
           tone="accent"
-          kicker={editing ? `Editing · saved ${date}` : `Session · ${date}`}
+          kicker={fill(editing ? L.editingKicker : L.sessionKicker, { date })}
           title={session.planName}
           meta={summary}
         />
         <SheetRows>
           {editing && (
             <SheetRow
-              title="Change date"
+              title={L.changeDate}
               hint={
                 <>
                   {date}
@@ -70,30 +74,30 @@ export function SessionSheet({ session, onDate, onDiscard, onDelete, onClose }: 
             />
           )}
           <SheetRow
-            title={editing ? "Discard changes" : "Discard session"}
-            hint={editing ? "saved session stays" : "nothing is saved"}
+            title={editing ? L.discardChanges : L.discardSession}
+            hint={editing ? L.savedStays : L.nothingSaved}
             tone={editing ? "default" : "danger"}
             aria-haspopup={asksFirst ? "dialog" : undefined}
             onClick={discard}
           />
           {editing && (
-            <SheetRow title="Delete session" hint="for good" tone="danger" aria-haspopup="dialog" onClick={() => setOpen("delete")} />
+            <SheetRow title={L.deleteSession} hint={L.forGood} tone="danger" aria-haspopup="dialog" onClick={() => setOpen("delete")} />
           )}
         </SheetRows>
-        <SecondaryButton onClick={onClose}>Close</SecondaryButton>
+        <SecondaryButton onClick={onClose}>{d.common.close}</SecondaryButton>
       </Sheet>
 
       {open === "date" && <DateSheet value={session.date} onChange={onDate} onClose={() => setOpen(null)} />}
       {open === "discard" && (
         <ConfirmSheet
-          kicker="Discard"
-          title={editing ? "Discard your changes?" : "Discard this session?"}
+          kicker={L.discardKicker}
+          title={editing ? L.discardChangesTitle : L.discardSessionTitle}
           text={
             editing
-              ? "Your changes are lost. The saved session stays as it was."
-              : "The sets you logged are lost. Nothing is saved to Log or Stats."
+              ? L.discardChangesText
+              : L.discardSessionText
           }
-          confirmLabel={editing ? "Discard changes" : "Discard session"}
+          confirmLabel={editing ? L.discardChanges : L.discardSession}
           onConfirm={onDiscard}
           onClose={() => setOpen(null)}
         />

@@ -1,9 +1,11 @@
+import { formatLocales } from '../i18n/lang';
+
 export const today = (): string => {
   return new Date().toISOString().slice(0, 10);
 };
 
 export const formatDate = (d: string): string => {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-US', {
+  return new Date(d + 'T12:00:00').toLocaleDateString(formatLocales().dateCompact, {
     month: 'short',
     day: 'numeric',
     year: '2-digit'
@@ -18,7 +20,7 @@ export const formatDateShort = (d: string): string => {
 // "Sun 15 Nov": every date on the session screens (list, session sheet, Done).
 export const formatDateMeta = (d: string): string => {
   return new Date(d + 'T12:00:00')
-    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+    .toLocaleDateString(formatLocales().date, { weekday: 'short', day: 'numeric', month: 'short' })
     .replace(',', '');
 };
 
@@ -26,12 +28,12 @@ export const formatDateMeta = (d: string): string => {
 export const formatDayMonth = (d: string, todayStr: string): string => {
   const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
   if (d.slice(0, 4) !== todayStr.slice(0, 4)) options.year = 'numeric';
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', options);
+  return new Date(d + 'T12:00:00').toLocaleDateString(formatLocales().date, options);
 };
 
 // "7 May 2026": a saved session's date on Log home and the editing kicker.
 export const formatDateFull = (d: string): string => {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(d + 'T12:00:00').toLocaleDateString(formatLocales().date, { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
 // The ISO date one day before d ("2026-03-01" gives "2026-02-28").
@@ -88,13 +90,13 @@ export const maskDayMonthYear = (next: string, previous: string): string => {
 
 // "November 2026": the month a calendar shows.
 export const formatMonthYear = (d: string): string => {
-  return new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return new Date(d + 'T12:00:00Z').toLocaleDateString(formatLocales().date, { month: 'long', year: 'numeric', timeZone: 'UTC' });
 };
 
 // "Wednesday 25 November 2026": a calendar day's accessible name.
 export const formatDateSpoken = (d: string): string => {
   return new Date(d + 'T12:00:00Z')
-    .toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .toLocaleDateString(formatLocales().date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     .replace(',', '');
 };
 

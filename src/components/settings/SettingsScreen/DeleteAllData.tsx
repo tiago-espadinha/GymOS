@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { fill } from "../../../i18n/dictionary";
+import { getDictionary } from "../../../i18n/lang";
 import { ConfirmSheet, SecondaryButton } from "../../shared";
 
 interface DeleteAllDataProps {
@@ -10,25 +12,26 @@ interface DeleteAllDataProps {
 
 /** "Delete all data" under the backup card, and the sheet that confirms it. */
 export function DeleteAllData({ onDevice, onExport, onDelete }: DeleteAllDataProps) {
+  const d = getDictionary().settings;
   const [confirming, setConfirming] = useState(false);
   return (
     <>
       <SecondaryButton tone="danger" onClick={() => setConfirming(true)}>
-        Delete all data
+        {d.deleteAll}
       </SecondaryButton>
       {confirming && (
         <ConfirmSheet
-          kicker="Delete for good"
-          title="Delete all data?"
+          kicker={d.deleteKicker}
+          title={d.deleteTitle}
           text={
             <>
-              {onDevice} are removed from this device and can't be restored. Your accent, units and timer settings stay.{" "}
+              {fill(d.deleteText, { what: onDevice })}{" "}
               <button type="button" className="textLink dataExportFirst" onClick={onExport}>
-                Export a backup first
+                {d.exportFirst}
               </button>
             </>
           }
-          confirmLabel="Delete everything"
+          confirmLabel={d.deleteConfirm}
           onConfirm={onDelete}
           onClose={() => setConfirming(false)}
         />

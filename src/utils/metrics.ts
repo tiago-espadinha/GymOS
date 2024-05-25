@@ -1,5 +1,7 @@
 import { Exercise, Set, ExerciseCategory, TrackingType } from "../types";
 import { DEFAULT_TRACKING_TYPE } from "../constants/exerciseTypes";
+import { fill } from "../i18n/dictionary";
+import { getDictionary } from "../i18n/lang";
 import { formatClock } from "../hooks/useTimer";
 import type { UnitPreferences, WeightUnit } from "./unitPrefs";
 import { trimNumber, weightLabel } from "./units";
@@ -75,43 +77,15 @@ export function availableMetrics(branch: MetricBranch): MetricKind[] {
 // by how many sets you happened to do).
 export const DEFAULT_METRIC: MetricKind = "average";
 
-export const METRIC_LABELS: Record<MetricKind, string> = {
-  average: "Average",
-  peak: "Peak",
-  total: "Total",
-  e1rm: "e1RM",
-};
-
-const METRIC_INFO: Record<MetricBranch, Partial<Record<MetricKind, string>>> = {
-  strength: {
-    average:
-      "Weight per rep across the session: everything you lifted (weight × reps, all sets) divided by your total reps.",
-    peak: "Your best set of the session, ranked by weight × reps; the chart shows its weight.",
-    total: "Volume: weight × reps added up over every set in the session.",
-    e1rm: "Estimated one-rep max from your best set each session (Epley: weight × (1 + reps ÷ 30)).",
-  },
-  reps: {
-    average: "Reps per set across the session.",
-    peak: "Most reps in one set.",
-    total: "All reps in the session added up.",
-  },
-  time: {
-    average: "Average set duration in the session.",
-    total: "Time across all sets in the session.",
-  },
-  distance: {
-    average: "Average distance per set.",
-    peak: "Your longest set.",
-    total: "Distance across all sets in the session.",
-  },
-};
+/** The name of a metric, as the Stats control and info panel show it. */
+export const metricLabel = (metric: MetricKind): string => getDictionary().metrics[metric];
 
 /** What the metric measures for this kind of exercise, in the words of the Stats info panel. */
 export function metricInfo(branch: MetricBranch, metric: MetricKind, timeGoal: TimeGoal): string {
-  if (branch === "time" && metric === "peak") {
-    return timeGoal === "longer" ? "Your longest set." : "Your shortest set.";
-  }
-  return METRIC_INFO[branch][metric] ?? "";
+  const m = getDictionary().metrics;
+  if (branch === "time" && metric === "peak") return timeGoal === "longer" ? m.timePeakLongest : m.timePeakShortest;
+  const key = `${branch}${metric[0].toUpperCase()}${metric.slice(1)}`;
+  return (m as Record<string, string>)[key] ?? "";
 }
 
 function num(v: string | undefined): number {
@@ -179,6 +153,8 @@ export function higherIsBetterFor(branch: MetricBranch, metric: MetricKind, time
   return true;
 }
 
+const perRep = (unit: string) => fill(getDictionary().metrics.perRep, { unit });
+
 // Formats a bare number (e.g. a session's metric value, or a delta between
 // two sessions) according to the branch's units. Doesn't include the
 // set-level detail (reps, added-weight notes) that `computeMetric`'s
@@ -187,10 +163,10 @@ export function formatMetricNumber(value: number, meta: ExerciseMeta, metric: Me
   const branch = resolveBranch(meta);
   if (branch === "strength") {
     const kg = weightLabel(meta.weightUnit);
-    return metric === "average" ? `${value.toFixed(1)} ${kg}/rep` : `${value.toFixed(1)} ${kg}`;
+    return metric === "average" ? `${value.toFixed(1)} ${perRep(kg)}` : `${value.toFixed(1)} ${kg}`;
   }
   if (branch === "reps") {
-    return `${value.toFixed(1)} reps`;
+    return `${value.toFixed(1)} ${getDictionary().metrics.reps}`;
   }
   if (branch === "time") {
     return formatClock(Math.max(0, value) * 1000);
@@ -210,6 +186,7 @@ export function computeMetric(
   const branch = resolveBranch(meta);
   const higherIsBetter = higherIsBetterFor(branch, metric, meta.timeGoal);
   const kg = weightLabel(meta.weightUnit);
+  const repsWord = getDictionary().metrics.reps;
   const weightNote = (w: number) => (w > 0 ? ` (+${trimNumber(w, 1)}${kg})` : "");
 
   if (branch === "strength") {
@@ -225,7 +202,7 @@ export function computeMetric(
 
     switch (metric) {
       case "average":
-        return { value: average, label: `${average.toFixed(1)} ${kg}/rep`, higherIsBetter };
+        return { value: average, label: `${average.toFixed(1)} ${perRep(kg)}`, higherIsBetter };
       case "peak":
         return { value: peakWeight, label: peak, higherIsBetter };
       case "total":
@@ -235,7 +212,7 @@ export function computeMetric(
         return {
           value: e1rm,
           label: `${e1rm.toFixed(1)} ${kg}`,
-          subtitle: peakSet ? `from ${peak}` : undefined,
+          subtitle: peakSet ? fill(getDictionary().metrics.fromSet, { set: peak }) : undefined,
           higherIsBetter,
         };
       }
@@ -259,13 +236,13 @@ export function computeMetric(
       case "average":
         return {
           value: average,
-          label: `${average.toFixed(1)} reps${weightNote(avgWeight)}`,
+          label: `${average.toFixed(1)} ${repsWord}${weightNote(avgWeight)}`,
           higherIsBetter,
         };
       case "peak":
-        return { value: peakReps, label: `${peakReps} reps${weightNote(peakWeight)}`, higherIsBetter };
+        return { value: peakReps, label: `${peakReps} ${repsWord}${weightNote(peakWeight)}`, higherIsBetter };
       case "total":
-        return { value: totalReps, label: `${totalReps} reps${weightNote(avgWeight)}`, higherIsBetter };
+        return { value: totalReps, label: `${totalReps} ${repsWord}${weightNote(avgWeight)}`, higherIsBetter };
       case "e1rm":
         return null; // not meaningful without weight as the primary variable
     }

@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { fill } from "../../../i18n/dictionary";
+import { getDictionary } from "../../../i18n/lang";
 import { Icon, PrimaryButton, SecondaryButton, Sheet, SheetHead, SheetRow, SheetRows } from "../../shared";
 import { CSVImport } from "../../../utils/csv";
 import { splitFileName } from "./fileName";
@@ -30,31 +32,33 @@ function FileName({ name }: { name: string }) {
 
 /** The heading takes focus on each step, so a stray tap or Enter never lands on a choice. */
 export function ImportSheet({ step, deletes, onAdd, onReplace, onChooseFile, onSeeStats, onClose }: ImportSheetProps) {
+  const d = getDictionary();
+  const s = d.settings;
   const titleId = useId();
   return (
     <Sheet labelledBy={titleId} onClose={onClose}>
       {step.kind === "ready" && (
         <>
-          <SheetHead titleId={titleId} tone="accent-kicker" kicker="Import · file ready" title="Restore backup" focusTitle />
+          <SheetHead titleId={titleId} tone="accent-kicker" kicker={s.importFileReady} title={s.restoreBackup} focusTitle />
           <FileName name={step.fileName} />
           <p className="sheet__text">{foundText(step.data)}</p>
           <SheetRows>
             <SheetRow
               tone="accent"
-              title="Add to my data"
-              hint="Keeps everything already on this device"
+              title={s.addToMine}
+              hint={s.addToMineHint}
               hintUnder
               onClick={() => onAdd(step.data)}
             />
             <SheetRow
               tone="danger"
-              title="Replace my data"
-              hint={deletes ? `Deletes the ${deletes} on this device first` : "Nothing on this device to delete"}
+              title={s.replaceMine}
+              hint={deletes ? fill(s.replaceMineHint, { what: deletes }) : s.nothingToDelete}
               hintUnder
               onClick={() => onReplace(step.data)}
             />
           </SheetRows>
-          <SecondaryButton onClick={onClose}>Cancel import</SecondaryButton>
+          <SecondaryButton onClick={onClose}>{s.cancelImport}</SecondaryButton>
         </>
       )}
       {step.kind === "error" && (
@@ -66,17 +70,17 @@ export function ImportSheet({ step, deletes, onAdd, onReplace, onChooseFile, onS
             kicker={
               <>
                 <Icon name="warning" />
-                Import
+                {s.importKicker}
               </>
             }
-            title="Can't import this file"
+            title={s.cantImport}
             focusTitle
           />
           <FileName name={step.fileName} />
           <p className="sheet__text">{step.message}</p>
-          <p className="sheet__text">Nothing on this device was changed.</p>
-          <SecondaryButton onClick={onChooseFile}>Choose another file</SecondaryButton>
-          <SecondaryButton onClick={onClose}>Close</SecondaryButton>
+          <p className="sheet__text">{s.nothingChanged}</p>
+          <SecondaryButton onClick={onChooseFile}>{s.chooseAnother}</SecondaryButton>
+          <SecondaryButton onClick={onClose}>{d.common.close}</SecondaryButton>
         </>
       )}
       {step.kind === "done" && (
@@ -87,17 +91,17 @@ export function ImportSheet({ step, deletes, onAdd, onReplace, onChooseFile, onS
             kicker={
               <>
                 <Icon name="check" />
-                Imported
+                {s.imported}
               </>
             }
-            title="Backup restored"
+            title={s.backupRestored}
             focusTitle
           />
           <p className="sheet__text">{step.message}</p>
           <PrimaryButton tone="accent" onClick={onSeeStats}>
-            See stats
+            {s.seeStats}
           </PrimaryButton>
-          <SecondaryButton onClick={onClose}>Done</SecondaryButton>
+          <SecondaryButton onClick={onClose}>{d.common.done}</SecondaryButton>
         </>
       )}
     </Sheet>

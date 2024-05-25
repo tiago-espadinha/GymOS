@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { fill } from "../../../i18n/dictionary";
+import { getDictionary } from "../../../i18n/lang";
 import { TrainingPlan, WorkoutSession } from "../../../types";
 import { CSVImport, exportToCSV } from "../../../utils/csv";
 import { downloadCSV } from "../../../utils/download";
@@ -23,6 +25,7 @@ interface DataSectionProps {
 
 /** The backup card. It never changes during an import: each step opens in a sheet. */
 export function DataSection({ plans, sessions, setPlans, setSessions, pickImport, onPickImportHandled, onSeeStats }: DataSectionProps) {
+  const d = getDictionary().settings;
   const units = useUnitPrefs();
   const headingId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -68,7 +71,7 @@ export function DataSection({ plans, sessions, setPlans, setSessions, pickImport
   const replace = (data: CSVImport) => {
     setPlans(data.plans);
     setSessions(data.sessions);
-    show({ kind: "done", message: `Replaced with ${plansAndSessions(data.plans.length, data.sessions.length)}.` });
+    show({ kind: "done", message: fill(getDictionary().importText.replaced, { counts: plansAndSessions(data.plans.length, data.sessions.length) }) });
   };
 
   // Plans and sessions only: accent, units and other preferences stay.
@@ -84,21 +87,21 @@ export function DataSection({ plans, sessions, setPlans, setSessions, pickImport
   return (
     <section className="settingsSection" aria-labelledby={headingId}>
       <h2 id={headingId} className="dataKicker">
-        Data
+        {d.data}
       </h2>
       <div className="dataCard">
-        <p className="dataKicker">On this device</p>
+        <p className="dataKicker">{d.onThisDevice}</p>
         <p className="dataCard__counts">
           <span className="dataCard__count">{count(plans.length, "plan")} ·</span>{" "}
           <span className="dataCard__count">{count(sessions.length, "session")}</span>
         </p>
         <div className="dataCard__actions">
-          <SecondaryButton onClick={exportData}>Export</SecondaryButton>
+          <SecondaryButton onClick={exportData}>{d.export}</SecondaryButton>
           <SecondaryButton ref={importButton} onClick={chooseFile}>
-            Import
+            {d.import}
           </SecondaryButton>
         </div>
-        <p className="settingsHint">Export saves a CSV. Import lets you add to or replace what's here.</p>
+        <p className="settingsHint">{d.dataHint}</p>
       </div>
       {hasData && <DeleteAllData onDevice={onDevice} onExport={exportData} onDelete={deleteAll} />}
       <input ref={fileInput} type="file" accept=".csv,text/csv" onChange={handleFile} hidden />
