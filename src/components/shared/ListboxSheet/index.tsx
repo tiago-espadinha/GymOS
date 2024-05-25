@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import { useId, type ReactNode } from "react";
 import { Icon } from "../Icon";
 import { Sheet } from "../Sheet";
@@ -31,7 +32,7 @@ export function ListboxSheet({ title, options, selectedKey, onPick, onClose, chi
           {title}
         </h2>
         <button type="button" className="sheet__cancel" onClick={onClose}>
-          Close
+          {getDictionary().common.close}
         </button>
       </header>
       <div role="listbox" aria-labelledby={titleId} className="planPicker__list" onKeyDown={moveListboxFocus}>

@@ -1,4 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { fill } from "../../../i18n/dictionary";
+import { getDictionary } from "../../../i18n/lang";
 import { Icon } from "../../shared";
 
 interface MetricInfoProps {
@@ -14,6 +16,7 @@ interface MetricInfoProps {
  * It stays open while the metric changes, so tapping through the metrics explains each one.
  */
 export function MetricInfo({ children, label, text }: MetricInfoProps) {
+  const s = getDictionary().stats;
   const [open, setOpen] = useState(false);
   const [notchX, setNotchX] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -71,7 +74,7 @@ export function MetricInfo({ children, label, text }: MetricInfoProps) {
           type="button"
           ref={button}
           className="progressInfo"
-          aria-label={`About ${label}`}
+          aria-label={fill(s.aboutMetric, { label })}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => {
@@ -85,12 +88,12 @@ export function MetricInfo({ children, label, text }: MetricInfoProps) {
       <div id={panelId} className="progressInfoPanel" hidden={!open}>
         {notchX !== null && <span className="progressInfoNotch" style={{ left: notchX }} aria-hidden="true" />}
         <div className="progressInfoHead">
-          <p className="progressInfoKicker">About {label}</p>
+          <p className="progressInfoKicker">{fill(s.aboutMetric, { label })}</p>
           <button
             type="button"
             ref={closeButton}
             className="progressInfoClose"
-            aria-label={`Close ${label} info`}
+            aria-label={fill(s.closeMetricInfo, { label })}
             onClick={() => close(true)}
           >
             <Icon name="close" size="md" />
@@ -101,7 +104,7 @@ export function MetricInfo({ children, label, text }: MetricInfoProps) {
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
             <circle cx="7" cy="7" r="5" fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth="3" />
           </svg>
-          A PR is a session that beat every earlier one on this metric.
+          {s.prExplained}
         </p>
       </div>
     </div>

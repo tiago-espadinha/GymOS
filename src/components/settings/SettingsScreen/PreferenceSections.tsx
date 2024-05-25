@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getDictionary } from "../../../i18n/lang";
 import { SaveFailedAlert, SegmentedControl } from "../../shared";
 import { AccentPicker } from "./AccentPicker";
 import { Section, SettingRow } from "./Section";
@@ -11,6 +12,7 @@ import {
 
 /** Appearance, Units, Timers and Language. A unit choice the browser refuses to store is undone, so the screen shows what is stored. */
 export function PreferenceSections() {
+  const d = getDictionary().settings;
   const units = useUnitPrefs();
   const [saveFailures, setSaveFailures] = useState(0);
 
@@ -24,15 +26,15 @@ export function PreferenceSections() {
 
   return (
     <>
-      <Section title="Appearance">
+      <Section title={d.appearance}>
         <AccentPicker />
       </Section>
 
-      <Section title="Units">
+      <Section title={d.units}>
         <div>
-          <SettingRow label="Weight">
+          <SettingRow label={d.weight}>
             <SegmentedControl
-              label="Weight unit"
+              label={d.weightUnit}
               tone="accent"
               options={[
                 { value: "kg", label: "kg" },
@@ -42,9 +44,9 @@ export function PreferenceSections() {
               onChange={(weight) => choose({ ...units, weight })}
             />
           </SettingRow>
-          <SettingRow label="Distance">
+          <SettingRow label={d.distance}>
             <SegmentedControl
-              label="Distance unit"
+              label={d.distanceUnit}
               tone="accent"
               options={[
                 { value: "km", label: "km" },
@@ -57,17 +59,16 @@ export function PreferenceSections() {
         </div>
         {saveFailures > 0 && (
           <SaveFailedAlert key={saveFailures}>
-            The browser refused to store your unit choice, so it was left as it
-            was. Free some space and try again.
+            {d.unitSaveFailed}
           </SaveFailedAlert>
         )}
       </Section>
 
       <TimerSection />
 
-      <Section title="Language">
-        <SettingRow label="App language">
-          <span className="settingsRowValue">English</span>
+      <Section title={d.language}>
+        <SettingRow label={d.appLanguage}>
+          <span className="settingsRowValue">{d.languageName}</span>
         </SettingRow>
       </Section>
     </>

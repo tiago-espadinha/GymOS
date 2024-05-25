@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { fill } from "../../../i18n/dictionary";
+import { countNoun, getDictionary } from "../../../i18n/lang";
 import { Icon, moveListboxFocus, Sheet } from "../../shared";
 import { Exercise, WorkoutSession } from "../../../types";
 import { exerciseHistory } from "../../../utils/progress";
@@ -23,8 +25,9 @@ interface ExerciseSearchProps {
 }
 
 function historyText({ count, lastDate }: ReturnType<typeof exerciseHistory>, todayStr: string) {
-  if (!lastDate) return "No sessions yet";
-  return `${count} session${count === 1 ? "" : "s"} · last ${formatDayMonth(lastDate, todayStr)}`;
+  const d = getDictionary();
+  if (!lastDate) return d.stats.noSessionsYet;
+  return fill(d.stats.sessionsLast, { sessions: countNoun(count, d.count.session), date: formatDayMonth(lastDate, todayStr) });
 }
 
 /** Cancelling mousedown stops a press from taking focus; the click still follows. */
@@ -35,6 +38,7 @@ const keepFocus = (e: MouseEvent) => e.preventDefault();
  * field into the list, where arrows move and Enter or Space picks.
  */
 export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabel, autoFocus, keepFocusOnPress, action, placeholder }: ExerciseSearchProps) {
+  const d = getDictionary();
   const names = exercises.map((ex) => ex.name);
   const history = useMemo(
     () => new Map(exercises.map((ex) => [ex.name, exerciseHistory(sessions, ex)])),
@@ -71,7 +75,7 @@ export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabe
           <Icon name="search" size="md" />
           <input
             type="search"
-            aria-label="Search exercises"
+            aria-label={d.stats.searchExercises}
             aria-controls={matches.length > 0 ? listId : undefined}
             aria-describedby={countId}
             autoComplete="off"
@@ -87,11 +91,11 @@ export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabe
       </div>
       <p id={countId} className="exercisePicker__count" aria-live="polite">
         {matches.length === names.length
-          ? `${names.length} exercise${names.length === 1 ? "" : "s"}`
-          : `${matches.length} of ${names.length} exercises`}
+          ? countNoun(names.length, d.count.exercise)
+          : fill(d.stats.exerciseCount, { n: matches.length, total: names.length })}
       </p>
       {matches.length === 0 ? (
-        <p className="exercisePicker__none">No exercise matches “{query.trim()}”.</p>
+        <p className="exercisePicker__none">{fill(d.stats.noMatch, { query: query.trim() })}</p>
       ) : (
         <div
           id={listId}
@@ -134,20 +138,21 @@ interface ExercisePickerProps extends Omit<ExerciseSearchProps, "listLabel" | "a
 
 /** The search as a full-screen sheet, opened from the exercise name below the wide breakpoint. */
 export function ExercisePicker({ onClose, ...search }: ExercisePickerProps) {
+  const d = getDictionary();
   const titleId = useId();
   return (
     <Sheet full labelledBy={titleId} onClose={onClose}>
       <h2 id={titleId} className="visuallyHidden">
-        Pick an exercise
+        {d.stats.pickExercise}
       </h2>
       <ExerciseSearch
         {...search}
-        listLabel="Pick an exercise"
+        listLabel={d.stats.pickExercise}
         autoFocus
         keepFocusOnPress
         action={
           <button type="button" className="sheet__cancel exercisePicker__close" onMouseDown={keepFocus} onClick={onClose}>
-            Close
+            {d.common.close}
           </button>
         }
       />

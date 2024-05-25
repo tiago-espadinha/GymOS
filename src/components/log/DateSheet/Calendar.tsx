@@ -1,10 +1,10 @@
+import { getDictionary } from "../../../i18n/lang";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon, type IconName } from "../../shared";
 import { addDays, addMonths, formatDateSpoken, formatMonthYear, monthWeeks } from "../../../utils/date";
 
 /** A month touches at most six Monday-first weeks. */
 const MAX_WEEKS = 6;
-const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 interface CalendarProps {
   /** The chosen ISO date; remount (key) to show another one. */
@@ -23,6 +23,8 @@ const clamp = (d: string, min: string, max: string) => (d < min ? min : d > max 
  * a year). Focus never leaves min to max, so days outside it are shown but never picked.
  */
 export function Calendar({ value, min, max, onPick }: CalendarProps) {
+  const L = getDictionary().dateSheet;
+  const WEEKDAYS = [L.monday, L.tuesday, L.wednesday, L.thursday, L.friday, L.saturday, L.sunday];
   const monthId = useId();
   const [focused, setFocused] = useState(() => clamp(value, min, max));
   const moveFocus = useRef(false);
@@ -67,7 +69,7 @@ export function Calendar({ value, min, max, onPick }: CalendarProps) {
     <div className="calendar">
       <div className="calendar__head">
         <MonthStep
-          label="Previous month"
+          label={L.previousMonth}
           icon="chevron-left"
           blocked={month <= min.slice(0, 7)}
           onStep={() => go(addMonths(focused, -1), false)}
@@ -76,7 +78,7 @@ export function Calendar({ value, min, max, onPick }: CalendarProps) {
           {formatMonthYear(focused)}
         </h3>
         <MonthStep
-          label="Next month"
+          label={L.nextMonth}
           icon="chevron-right"
           blocked={month >= max.slice(0, 7)}
           onStep={() => go(addMonths(focused, 1), false)}

@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { getDictionary } from "../../../i18n/lang";
 import { Icon, SaveFailedAlert } from "../../shared";
 import { ACCENTS, saveAccent, useAccent, type AccentId } from "../../../utils/accentPrefs";
 
 /** A row of accent swatches. A choice the browser refuses to store is undone, so the screen shows what is stored. */
 export function AccentPicker() {
+  const d = getDictionary().settings;
   const accent = useAccent();
   const [saveFailures, setSaveFailures] = useState(0);
   const current = ACCENTS.find((a) => a.id === accent) ?? ACCENTS[0];
@@ -13,16 +15,16 @@ export function AccentPicker() {
   return (
     <>
       <div className="settingsRow">
-        <span className="settingsRowLabel">Accent color</span>
-        <span className="accentName">{current.name}</span>
+        <span className="settingsRowLabel">{d.accentColor}</span>
+        <span className="accentName">{d[current.id]}</span>
       </div>
-      <div role="group" aria-label="Accent colour" className="accentSwatches">
-        {ACCENTS.map(({ id, name }) => (
+      <div role="group" aria-label={d.accentGroup} className="accentSwatches">
+        {ACCENTS.map(({ id }) => (
           <button
             key={id}
             type="button"
             className={`accentSwatch accentSwatch--${id}`}
-            aria-label={name}
+            aria-label={d[id]}
             aria-pressed={id === accent}
             onClick={() => choose(id)}
           >
@@ -32,7 +34,7 @@ export function AccentPicker() {
       </div>
       {saveFailures > 0 && (
         <SaveFailedAlert key={saveFailures}>
-          The browser refused to store your accent, so it was left as it was. Free some space and try again.
+          {d.accentSaveFailed}
         </SaveFailedAlert>
       )}
     </>

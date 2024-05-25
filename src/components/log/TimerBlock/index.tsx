@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { useEffect, useState, type ReactNode } from "react";
 import "./TimerBlock.css";
 
@@ -26,6 +28,7 @@ interface TimerBlockProps {
 // the second copy, so the numeral stays readable without any blend mode.
 export function TimerBlock({ tone, label, setNumber, meta, countdown, caption, fillPct, filling = false, status, actions, children }: TimerBlockProps) {
   // A live region only announces changes, so it is filled once the block has mounted.
+  const L = getDictionary().logTimers;
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setArmed(true), 100);
@@ -36,7 +39,7 @@ export function TimerBlock({ tone, label, setNumber, meta, countdown, caption, f
     <>
       <div className="timerBlockTop">
         <span>{label}</span>
-        <span>{meta ?? `Set ${setNumber}`}</span>
+        <span>{meta ?? fill(L.setN, { n: setNumber })}</span>
       </div>
       <div className="timerBlockCountdown">{countdown}</div>
       <div className="timerBlockTarget">{caption}</div>
@@ -48,8 +51,8 @@ export function TimerBlock({ tone, label, setNumber, meta, countdown, caption, f
 
   return (
     <div className={`timerUnit timerUnit--${tone}${actions ? " timerUnit--actions" : ""}`}>
-      <section className={`timerBlock timerBlock--${tone}${wave ? " timerBlock--filling" : ""}`} aria-label={`${label} timer`}>
-        <div className="timerBlockFace" role="timer" aria-label={`${label}, ${countdown}`}>
+      <section className={`timerBlock timerBlock--${tone}${wave ? " timerBlock--filling" : ""}`} aria-label={fill(L.timerAria, { label })}>
+        <div className="timerBlockFace" role="timer" aria-label={fill(L.timerFaceAria, { label, countdown })}>
           {face}
         </div>
         <div className="timerBlockFill" style={{ height: `${fillPct}%` }} aria-hidden="true">

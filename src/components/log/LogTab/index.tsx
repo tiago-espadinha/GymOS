@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { countNoun, getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { Icon, IconButton, PillButton } from "../../shared";
 import { today, formatDateMeta } from "../../../utils/date";
 import { ExerciseLog, TrainingPlan, WorkoutSession } from "../../../types";
@@ -146,13 +148,14 @@ export function LogTab({
     setSessions(sessions.filter((s) => s.id !== editingId));
     clearSessionRests(session.exercises);
     setJustSaved(null);
-    setDeleted(`${session.planName} session deleted`);
+    setDeleted(fill(getDictionary().logTab.sessionDeleted, { plan: session.planName }));
     setActionsOpen(false);
     setSaveFailures(0);
     setFinishing(false);
     onEnd();
   };
 
+  const d = getDictionary().logTab;
   const canFinish = session ? hasLoggedSets(session) : false;
   const allDone = session ? allExercisesDone(session.exercises) : false;
   const loggedSets = session ? sessionTotals(session.exercises).sets : 0;
@@ -163,12 +166,12 @@ export function LogTab({
     <div>
       {!session && (
         <h1 className="logTabTitle visuallyHidden" ref={titleRef} tabIndex={-1}>
-          Log
+          {d.title}
         </h1>
       )}
 
       <div role="status" className="visuallyHidden">
-        {justSaved ? `${justSaved.planName} session ${justSaved.updated ? "updated" : "saved"}` : deleted}
+        {justSaved ? fill(justSaved.updated ? d.sessionUpdated : d.sessionSaved, { plan: justSaved.planName }) : deleted}
       </div>
 
       {session && actionsOpen && (
@@ -212,8 +215,8 @@ export function LogTab({
                 <header className="logTabHeader">
                   <div className="logTabHeading">
                     <span className={editingId ? "logTabKicker" : "logTabMeta"}>
-                      {editingId && "Editing · "}
-                      {formatDateMeta(session.date)} · {loggedSets} {loggedSets === 1 ? "set" : "sets"}
+                      {editingId && d.editingPrefix}
+                      {formatDateMeta(session.date)} · {countNoun(loggedSets, getDictionary().count.set)}
                     </span>
                     <h1 className="logTabSessionTitle" ref={titleRef} tabIndex={-1}>
                       {session.planName}
@@ -222,7 +225,7 @@ export function LogTab({
                   <div className="logTabHeaderActions">
                     <IconButton
                       icon="more"
-                      aria-label="Session actions"
+                      aria-label={d.sessionActions}
                       aria-haspopup="dialog"
                       onClick={() => setActionsOpen(true)}
                     />
@@ -231,22 +234,22 @@ export function LogTab({
                       variant={allDone ? "white" : "outline-white"}
                       onClick={openDone}
                       disabled={!canFinish}
-                      aria-label="Finish session"
+                      aria-label={d.finishSession}
                     >
-                      Finish
+                      {d.finish}
                     </PillButton>
                   </div>
                 </header>
               }
               actions={
                 <>
-                  {!canFinish && <p className="logTabHint">Log a set to finish.</p>}
+                  {!canFinish && <p className="logTabHint">{d.logToFinish}</p>}
                   {/* The status stays mounted so "all done" is announced when it appears. */}
                   <p role="status" className="logTabDoneStatus">
                     {allDone && (
                       <>
                         <Icon name="check" />
-                        All {session.exercises.length} exercises done
+                        {fill(d.allDone, { n: session.exercises.length })}
                       </>
                     )}
                   </p>
@@ -261,7 +264,7 @@ export function LogTab({
               onDateChange={setHomeDate}
               onStart={startPlan}
               onEdit={startEdit}
-              justSaved={justSaved && { id: justSaved.id, label: justSaved.updated ? "Just updated" : "Just saved" }}
+              justSaved={justSaved && { id: justSaved.id, label: justSaved.updated ? getDictionary().logHome.justUpdated : getDictionary().logHome.justSaved }}
               onNewPlan={onNewPlan}
               onImport={onImport}
             />

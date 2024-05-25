@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { StepperBlock } from "../../shared";
 import { decimal } from "../../../utils/typedNumber";
 import "./TimedSetBlock.css";
@@ -12,7 +14,7 @@ interface DistanceFieldProps {
 
 // The distance of a timed set, labelled with the set it belongs to.
 export default function DistanceField({ setNumber, unit, value, onChange, outlined }: DistanceFieldProps) {
-  const label = `Distance · set ${setNumber}`;
+  const label = fill(getDictionary().logTimers.distanceSet, { n: setNumber });
   return (
     <div className="timedSetTarget">
       {/* The stepper carries the same text as its accessible name. */}

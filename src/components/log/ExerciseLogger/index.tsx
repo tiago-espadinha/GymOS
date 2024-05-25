@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Icon, PrimaryButton } from "../../shared";
 import { ExerciseLog, Set } from "../../../types";
@@ -30,6 +32,7 @@ interface ExerciseLoggerProps {
 }
 
 export function ExerciseLogger({ exercise, onChange, history, titleId, header, footer }: ExerciseLoggerProps) {
+  const L = getDictionary().logSets;
   const meta = getExerciseMeta(exercise);
   const units = useUnitPrefs();
   const timed = meta.trackingType === "time";
@@ -49,7 +52,7 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
   const { number, total } = currentSetNumber(exercise);
   const format = (s: Set) => {
     const values = formatSet(s, exercise, units);
-    const rest = timed && s.restTaken ? `rest ${formatClock(Number(s.restTaken) * 1000)}` : "";
+    const rest = timed && s.restTaken ? fill(L.restTaken, { time: formatClock(Number(s.restTaken) * 1000) }) : "";
     return [values, rest].filter(Boolean).join(" · ") || NO_VALUES;
   };
   // The steppers show the chosen unit; the row and the logged check read it back as stored kg.
@@ -132,7 +135,7 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
     const root = rootRef.current;
     if (editingIndex !== null) root?.querySelector<HTMLInputElement>(".setSteppers input")?.focus();
     else if (editedIndex.current !== null) {
-      const edit = root?.querySelector<HTMLElement>(`[aria-label="Edit set ${editedIndex.current + 1}"]`);
+      const edit = root?.querySelector<HTMLElement>(`[aria-label="${fill(getDictionary().logSets.editSetAria, { n: editedIndex.current + 1 })}"]`);
       // With a rest running the table steps aside, so the title takes focus.
       (edit ?? root?.querySelector<HTMLElement>(".setsTable") ?? document.getElementById(titleId))?.focus();
     }
@@ -140,10 +143,10 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
   }, [editingIndex, titleId]);
 
   const kicker = editing
-    ? `Edit set ${editing.index + 1}`
+    ? fill(L.editSetKicker, { n: editing.index + 1 })
     : rest
-      ? `Next · Set ${number} of ${total}`
-      : `Set ${number} of ${total}`;
+      ? fill(L.nextSetOf, { n: number, total })
+      : fill(L.setOf, { n: number, total });
   const startEdit = (i: number) => setEditing({ index: i, draft: setToDisplay(exercise.sets[i], units, meta.distanceUnit) });
   const editingRow = editing && editedSet && { index: editing.index, label: format(editedSet) };
   // A timed set needs a time; a distance alone is not a set.
@@ -170,7 +173,7 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
           key={rest.setId}
           setId={rest.setId}
           setNumber={restIndex + 1}
-          meta={timed ? `${exercise.name} · set ${number} next` : undefined}
+          meta={timed ? fill(L.setNext, { name: exercise.name, n: number }) : undefined}
           category={meta.category}
           autoStart={rest.fresh}
           onEnd={(seconds) => {
@@ -183,7 +186,7 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
       {timed && rest && restIndex >= 0 && (
         <p className="exerciseLoggerLogged">
           <Icon name="check" />
-          Set {restIndex + 1} logged · {formatClock(Number(exercise.sets[restIndex].duration) * 1000)}
+          {fill(L.setLogged, { n: restIndex + 1, time: formatClock(Number(exercise.sets[restIndex].duration) * 1000) })}
         </p>
       )}
       {!headingInHold && heading}
@@ -225,7 +228,7 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
             {/* Only End rest moves on from a rest; the steppers stay to set up the next set. */}
             {!rest && (
               <PrimaryButton tone="accent" onClick={setDone} disabled={!isLoggedSet(draftSet(draft))} data-set-done>
-                Set done
+                {L.setDone}
               </PrimaryButton>
             )}
           </>

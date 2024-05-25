@@ -1,3 +1,4 @@
+import { getDictionary } from '../../../i18n/lang';
 import { useId, type ReactNode } from 'react';
 import { PrimaryButton } from '../PrimaryButton';
 import './EmptyState.css';
@@ -32,7 +33,7 @@ export function EmptyState({ kicker, title, text, action, onAction, onImport }: 
       </div>
       {onImport && (
         <button type="button" className="textLink emptyState__import" onClick={onImport}>
-          Have a CSV backup? Import it
+          {getDictionary().emptyState.importCsv}
         </button>
       )}
     </section>

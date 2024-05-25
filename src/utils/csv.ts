@@ -1,3 +1,4 @@
+import { getDictionary } from "../i18n/lang";
 import { TrainingPlan, WorkoutSession, ExerciseCategory, TrackingType } from "../types";
 import { generateId } from "./id";
 import { DEFAULT_UNIT_PREFS, type DistanceUnit, type UnitPreferences, type WeightUnit } from "./unitPrefs";
@@ -102,7 +103,7 @@ export function importFromCSV(csv: string): CSVImport {
 
   const layout = lookup(LAYOUTS, records[0].join(",").trim());
   if (!layout) {
-    throw new Error("The first line does not match a GymOS export, so nothing was read.");
+    throw new Error(getDictionary().importText.badHeader);
   }
   const isCurrent = layout !== "legacy";
 
@@ -305,7 +306,7 @@ function parseCSV(text: string): string[][] {
   }
   // An open quote at the end means the rest of the file would collapse into one field.
   if (inQuotes) {
-    throw new Error("A quoted value is never closed, so nothing was read.");
+    throw new Error(getDictionary().importText.openQuote);
   }
   endRecord();
   return records;

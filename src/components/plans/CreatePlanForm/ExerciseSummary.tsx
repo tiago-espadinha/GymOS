@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { Icon } from "../../shared";
 import { Exercise } from "../../../types";
 import { EXERCISE_NAME_ERROR } from "./buildPlan";
@@ -14,6 +16,7 @@ interface ExerciseSummaryProps {
 /** A collapsed exercise: number, name and how it is measured. Tapping it opens the card. */
 export function ExerciseSummary({ exercise, number, invalid, onExpand }: ExerciseSummaryProps) {
   const { distance } = useUnitPrefs();
+  const d = getDictionary().planForm;
   const name = exercise.name.trim();
   return (
     <button
@@ -26,7 +29,7 @@ export function ExerciseSummary({ exercise, number, invalid, onExpand }: Exercis
       <span className="exerciseNumber" aria-hidden="true">{number}</span>
       <span className="exerciseSummaryText">
         <span className={`exerciseSummaryName${name ? "" : " exerciseSummaryName--empty"}`}>
-          {name || `Exercise ${number}`}
+          {name || fill(d.exerciseDefault, { n: number })}
         </span>
         {invalid ? (
           <span className="exerciseError"><Icon name="warning" />{EXERCISE_NAME_ERROR}</span>

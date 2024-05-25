@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { getDictionary } from "../../../i18n/lang";
 import { ListboxSheet } from "../../shared";
 import { TIMER_SOUNDS, playSound, silence, type TimerSound } from "../../../utils/timerSound";
 
@@ -15,6 +16,13 @@ interface TimerSoundRowProps {
 
 /** The chosen sound, picked in a sheet that plays each one and stays open to compare. */
 export function TimerSoundRow({ sound, repeat, onPick, open, onOpenChange, alert }: TimerSoundRowProps) {
+  const d = getDictionary().settings;
+  const names: Record<TimerSound, string> = {
+    beep: d.soundBeep,
+    triple: d.soundTriple,
+    bell: d.soundBell,
+    chime: d.soundChime,
+  };
   const close = () => {
     silence();
     onOpenChange(false);
@@ -23,13 +31,13 @@ export function TimerSoundRow({ sound, repeat, onPick, open, onOpenChange, alert
   return (
     <>
       <button type="button" className="settingsRow settingsSound" aria-haspopup="dialog" onClick={() => onOpenChange(true)}>
-        <span className="settingsRowLabel">Timer sound</span>
-        <span className="settingsRowValue">{TIMER_SOUNDS[sound].name}</span>
+        <span className="settingsRowLabel">{d.timerSound}</span>
+        <span className="settingsRowValue">{names[sound]}</span>
       </button>
       {open && (
         <ListboxSheet
-          title="Timer sound"
-          options={Object.entries(TIMER_SOUNDS).map(([key, { name }]) => ({ key, name }))}
+          title={d.timerSound}
+          options={Object.keys(TIMER_SOUNDS).map((key) => ({ key, name: names[key as TimerSound] }))}
           selectedKey={sound}
           onPick={(key) => {
             onPick(key as TimerSound);

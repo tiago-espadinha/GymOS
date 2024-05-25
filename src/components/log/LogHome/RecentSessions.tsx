@@ -3,6 +3,8 @@ import { formatDateFull } from "../../../utils/date";
 import { newestFirst, sessionCells, sessionPlanKey, sessionPlans, sessionStats, sessionSummary } from "../../../utils/sessions";
 import { WorkoutSession } from "../../../types";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { PillButton, SecondaryButton } from "../../shared";
 import { ALL, PlanFilter } from "./PlanFilter";
 
@@ -25,6 +27,7 @@ interface SessionRowProps {
 }
 
 function SessionRow({ session, onEdit, savedLabel }: SessionRowProps) {
+  const dict = getDictionary();
   const { weight } = useUnitPrefs();
   const when = formatDateFull(session.date);
   const stats = sessionStats(session);
@@ -44,8 +47,8 @@ function SessionRow({ session, onEdit, savedLabel }: SessionRowProps) {
         <span className="logHomeItemCell logHomeItemNotes">{cells.notes}</span>
       </div>
       {/* The saved row is white, so its pill is outlined black. */}
-      <PillButton variant={savedLabel ? "outline-black" : "outline-white"} onClick={() => onEdit(session)} aria-label={`Edit ${session.planName}, ${when}`}>
-        Edit
+      <PillButton variant={savedLabel ? "outline-black" : "outline-white"} onClick={() => onEdit(session)} aria-label={fill(dict.logHome.editAria, { plan: session.planName, when })}>
+        {dict.common.edit}
       </PillButton>
     </li>
   );
@@ -53,6 +56,7 @@ function SessionRow({ session, onEdit, savedLabel }: SessionRowProps) {
 
 // The newest sessions, growing 10 at a time, optionally narrowed to one plan.
 export function RecentSessions({ sessions, onEdit, justSaved, empty }: RecentSessionsProps) {
+  const d = getDictionary().logHome;
   const [planKey, setPlanKey] = useState(ALL);
   const [shown, setShown] = useState(RECENT_COUNT);
   const plans = sessionPlans(sessions);
@@ -85,13 +89,13 @@ export function RecentSessions({ sessions, onEdit, justSaved, empty }: RecentSes
     <section aria-labelledby="logHomeRecentTitle" className={visible.length ? "logHomeRecent" : "logHomeRecent logHomeRecent--empty"}>
       <div className="logHomeRecentHead">
         <h2 id="logHomeRecentTitle" className="logHomeLabel">
-          Recent sessions
+          {d.recentSessions}
         </h2>
         <span className="logHomeRecentTools">
           {hasMore && (
             <span className="logHomeRecentCount">
-              {visible.length} of {matching.length}
-              <span className="visuallyHidden"> shown</span>
+              {fill(d.ofCount, { n: visible.length, total: matching.length })}
+              <span className="visuallyHidden">{d.shown}</span>
             </span>
           )}
           {plans.length > 1 && <PlanFilter plans={plans} total={sessions.length} value={filter} onChange={pick} />}
@@ -108,10 +112,10 @@ export function RecentSessions({ sessions, onEdit, justSaved, empty }: RecentSes
       )}
       {hasMore && (
         <div className="logHomeMoreWrap">
-          <SecondaryButton onClick={showMore}>Show more</SecondaryButton>
+          <SecondaryButton onClick={showMore}>{d.showMore}</SecondaryButton>
         </div>
       )}
-      {paged && !hasMore && <p className="logHomeEnd">All {matching.length} shown</p>}
+      {paged && !hasMore && <p className="logHomeEnd">{fill(d.allShown, { n: matching.length })}</p>}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import { useState } from "react";
 import { ChipGroup, TimeField } from "../../shared";
 import { WORK_PRESETS, formatPresetLabel } from "../../../constants/timerPresets";
@@ -11,6 +12,7 @@ interface TargetChoiceProps {
 
 // The category's presets, then "Other" with a typed time for anything else.
 export function TargetChoice({ category, targetSec, onChange }: TargetChoiceProps) {
+  const L = getDictionary().logTimers;
   const presets = WORK_PRESETS[category];
   const isPreset = presets.includes(targetSec);
   // The field stays up until a preset chip is tapped: closing it as it is left
@@ -21,12 +23,12 @@ export function TargetChoice({ category, targetSec, onChange }: TargetChoiceProp
 
   return (
     <div className="timedSetTarget">
-      <span className="timedSetLabel" aria-hidden="true">Target</span>
+      <span className="timedSetLabel" aria-hidden="true">{L.target}</span>
       <ChipGroup
-        label="Target time"
+        label={L.targetTime}
         options={[
           ...presets.map((s) => ({ value: String(s), label: formatPresetLabel(s) })),
-          { value: "other", label: "Other" },
+          { value: "other", label: L.other },
         ]}
         value={picking || !isPreset ? "other" : String(targetSec)}
         onChange={(v) => {
@@ -39,7 +41,7 @@ export function TargetChoice({ category, targetSec, onChange }: TargetChoiceProp
         // Left without typing, the chip selection goes back to the target.
         <label className="timedSetOther" onBlur={() => setPicking(false)}>
           <TimeField
-            label="Other target"
+            label={L.otherTarget}
             seconds={targetSec}
             // Only when asked for: a target that merely is off the chips must not raise the keyboard.
             autoFocus={picking}
@@ -49,7 +51,7 @@ export function TargetChoice({ category, targetSec, onChange }: TargetChoiceProp
               onChange(seconds);
             }}
           />
-          <span className="timedSetOtherCaption" aria-hidden="true">Target</span>
+          <span className="timedSetOtherCaption" aria-hidden="true">{L.target}</span>
         </label>
       )}
     </div>

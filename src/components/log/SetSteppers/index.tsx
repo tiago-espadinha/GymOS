@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import { StepperBlock } from "../../shared";
 import { SetDraft } from "../../../utils/setModel";
 import { decimal, whole } from "../../../utils/typedNumber";
@@ -14,11 +15,12 @@ interface SetSteppersProps {
 
 export function SetSteppers({ draft, onChange, trackWeight, outlined }: SetSteppersProps) {
   const { weight } = useUnitPrefs();
+  const L = getDictionary().logSets;
   return (
     <div className={`setSteppers${trackWeight ? "" : " setSteppers--single"}`}>
       {trackWeight && (
         <StepperBlock
-          label="Weight"
+          label={L.weight}
           unit={weightLabel(weight)}
           step={weightStep(weight)}
           value={parseFloat(draft.weight) || 0}
@@ -29,8 +31,8 @@ export function SetSteppers({ draft, onChange, trackWeight, outlined }: SetStepp
         />
       )}
       <StepperBlock
-        label="Reps"
-        unit="reps"
+        label={L.reps}
+        unit={L.repsUnit}
         value={parseInt(draft.reps) || 0}
         onChange={(v) => onChange({ ...draft, reps: String(v) })}
         text={draft.reps}

@@ -1,3 +1,4 @@
+import { getDictionary } from '../../../i18n/lang';
 import './TabBar.css';
 
 /**
@@ -23,7 +24,7 @@ interface TabBarProps<T extends string> {
 
 export function TabBar<T extends string>({ tabs, active, onChange }: TabBarProps<T>) {
   return (
-    <nav aria-label="Main" className="tab-bar">
+    <nav aria-label={getDictionary().tabs.main} className="tab-bar">
       {tabs.map((tab) => (
         <button
           key={tab.id}

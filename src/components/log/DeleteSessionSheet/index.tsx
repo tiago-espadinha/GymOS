@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { ConfirmSheet } from "../../shared";
 import { formatDateMeta } from "../../../utils/date";
 
@@ -11,12 +13,13 @@ interface DeleteSessionSheetProps {
 
 /** Delete is never undoable, so it always asks first. */
 export function DeleteSessionSheet({ planName, date, onDelete, onClose }: DeleteSessionSheetProps) {
+  const d = getDictionary().logSheets;
   return (
     <ConfirmSheet
-      kicker="Delete for good"
-      title={`Delete ${planName}, ${formatDateMeta(date)}?`}
-      text="The session and its sets are removed from Log and Stats and can't be restored."
-      confirmLabel="Delete session"
+      kicker={d.deleteKicker}
+      title={fill(d.deleteTitle, { plan: planName, date: formatDateMeta(date) })}
+      text={d.deleteText}
+      confirmLabel={d.deleteConfirm}
       onConfirm={onDelete}
       onClose={onClose}
     />

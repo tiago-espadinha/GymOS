@@ -1,9 +1,11 @@
+import { getDictionary } from "../../../i18n/lang";
 import { generateId } from "../../../utils/id";
 import { Exercise, TrainingPlan } from "../../../types";
 
-export const NAME_ERROR = "Give the plan a name";
-export const EXERCISE_NAME_ERROR = "Name this exercise or remove it";
-export const NO_EXERCISES_ERROR = "Add at least one exercise";
+const messages = getDictionary().planForm;
+export const NAME_ERROR = messages.nameError;
+export const EXERCISE_NAME_ERROR = messages.exerciseNameError;
+export const NO_EXERCISES_ERROR = messages.noExercisesError;
 
 export interface PlanErrors {
   name?: string;

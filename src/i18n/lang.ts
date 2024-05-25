@@ -1,4 +1,5 @@
-import { en, type Dictionary } from "./dictionary";
+import { en, fill, type Dictionary, type PluralForms } from "./dictionary";
+import { plural } from "./plural";
 import { FORMAT_LOCALES, resolveLang, type FormatLocales, type Lang } from "./locales";
 
 const STORAGE_KEY = "gym:lang";
@@ -35,3 +36,11 @@ export const formatLocales = (lang: Lang = getLang()): FormatLocales => FORMAT_L
 
 /** A whole number grouped for the language: 5022 gives "5,022" in English. */
 export const formatNumber = (n: number, lang: Lang = getLang()): string => n.toLocaleString(formatLocales(lang).number);
+
+/** The plural form for n in the shown language, with `{n}` in it filled: "3 things to fix". */
+export const countText = (n: number, forms: PluralForms, lang: Lang = getLang()): string =>
+  fill(plural(lang, n, forms), { n });
+
+/** A count and its noun: "3 exercises", "1 exercise". */
+export const countNoun = (n: number, forms: PluralForms, lang: Lang = getLang()): string =>
+  `${n} ${plural(lang, n, forms)}`;

@@ -1,8 +1,7 @@
 import { WorkoutSession } from "../types";
 import type { WeightUnit } from "./unitPrefs";
 import { kgTo, weightLabel } from "./units";
-import { formatNumber, getDictionary, getLang } from "../i18n/lang";
-import { plural } from "../i18n/plural";
+import { countNoun, formatNumber, getDictionary } from "../i18n/lang";
 
 // Set count and total volume (weight x reps) of a saved session.
 export function sessionStats(session: WorkoutSession): { sets: number; volume: number } {
@@ -25,7 +24,7 @@ export function sessionCells(
   unit: WeightUnit = "kg",
 ): { sets: string; volume: string; notes: string } {
   return {
-    sets: `${stats.sets} ${plural(getLang(), stats.sets, getDictionary().count.set)}`,
+    sets: countNoun(stats.sets, getDictionary().count.set),
     volume: stats.volume > 0 ? `${formatNumber(Math.round(kgTo(stats.volume, unit)))} ${weightLabel(unit)}` : "",
     notes: notes.replace(/\s+/g, " ").trim(),
   };

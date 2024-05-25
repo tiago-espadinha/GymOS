@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { TimeField } from "../../shared";
 import { getAdjustStepSec } from "../../../constants/timerPresets";
 import { TimerButton } from ".";
@@ -14,20 +16,21 @@ interface TargetRowProps {
 
 // − target + inside a running timer: the steps nudge the target, tapping it types one.
 export function TargetRow({ targetMs, canShorten = true, keepAStep = false, onAdjust, onType }: TargetRowProps) {
+  const L = getDictionary().logTimers;
   const seconds = Math.round(targetMs / 1000);
   const step = getAdjustStepSec(seconds);
   return (
     <>
       {canShorten ? (
-        <TimerButton onClick={() => onAdjust(-step)} disabled={keepAStep && seconds <= step}>−{step}s</TimerButton>
+        <TimerButton onClick={() => onAdjust(-step)} disabled={keepAStep && seconds <= step}>{fill(L.lessSeconds, { n: step })}</TimerButton>
       ) : (
         <span />
       )}
       <label className="timerTarget">
-        <TimeField label="Timer target" seconds={seconds} onCommit={onType} />
-        <span className="timerTargetCaption" aria-hidden="true">Target</span>
+        <TimeField label={L.timerTarget} seconds={seconds} onCommit={onType} />
+        <span className="timerTargetCaption" aria-hidden="true">{L.target}</span>
       </label>
-      <TimerButton onClick={() => onAdjust(step)}>+{step}s</TimerButton>
+      <TimerButton onClick={() => onAdjust(step)}>{fill(L.moreSeconds, { n: step })}</TimerButton>
     </>
   );
 }

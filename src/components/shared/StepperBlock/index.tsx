@@ -1,3 +1,5 @@
+import { fill } from '../../../i18n/dictionary';
+import { getDictionary } from '../../../i18n/lang';
 import { Icon } from '../Icon';
 import { stepValue } from './stepValue';
 import './StepperBlock.css';
@@ -31,11 +33,12 @@ export function StepperBlock({
   onType,
   outlined = false,
 }: StepperBlockProps) {
+  const d = getDictionary().stepper;
   return (
     <div role="group" aria-label={label} className={`stepper-block${outlined ? ' stepper-block--outlined' : ''}`}>
       <button
         type="button"
-        aria-label={`Decrease ${label}`}
+        aria-label={fill(d.decrease, { label })}
         disabled={value <= min}
         className="stepper-block__button"
         onClick={() => onChange(stepValue(value, -step, min))}
@@ -60,7 +63,7 @@ export function StepperBlock({
       </div>
       <button
         type="button"
-        aria-label={`Increase ${label}`}
+        aria-label={fill(d.increase, { label })}
         className="stepper-block__button"
         onClick={() => onChange(stepValue(value, step, min))}
       >

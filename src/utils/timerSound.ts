@@ -10,16 +10,14 @@ interface Tone {
 }
 
 // One pass of each sound, synthesized so there are no audio files. `len` is the pass in seconds.
-export const TIMER_SOUNDS: Record<TimerSound, { name: string; len: number; tones: Tone[] }> = {
-  beep: { name: "Beep", len: 0.35, tones: [{ at: 0, f: 880, dur: 0.35, peak: 0.4 }] },
+export const TIMER_SOUNDS: Record<TimerSound, { len: number; tones: Tone[] }> = {
+  beep: { len: 0.35, tones: [{ at: 0, f: 880, dur: 0.35, peak: 0.4 }] },
   triple: {
-    name: "Triple",
     len: 0.55,
     tones: [0, 0.18, 0.36].map((at) => ({ at, f: 1047, dur: 0.12, peak: 0.22, type: "square" })),
   },
   // Struck twice, each strike four partials with a long tail.
   bell: {
-    name: "Bell",
     len: 1.9,
     tones: [0, 0.28].flatMap((at) =>
       [[1, 0.28], [2.0, 0.14], [2.76, 0.1], [5.4, 0.05]].map(([m, peak]) => (
@@ -28,7 +26,6 @@ export const TIMER_SOUNDS: Record<TimerSound, { name: string; len: number; tones
     ),
   },
   chime: {
-    name: "Chime",
     len: 1.1,
     tones: [523, 659, 784, 1047].map((f, i) => ({ at: i * 0.13, f, dur: 0.6, peak: 0.35, type: "triangle" })),
   },

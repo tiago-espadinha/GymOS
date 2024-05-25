@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { Icon } from "../../shared";
 import { foldAway } from "../../shared/Fold/fold";
 import { Set } from "../../../types";
@@ -23,15 +25,17 @@ interface SetsTableProps {
 // Set, last time and today side by side: logged sets with Edit, the current one
 // inverted with NOW, sets still to come with ✕.
 export function SetsTable({ sets, currentIndex, draftLabel, editing, format, lastTime, onEdit, onRemove }: SetsTableProps) {
+  const d = getDictionary();
+  const L = d.logSets;
   const rows = currentIndex === sets.length ? [...sets, null] : sets;
 
   return (
-    <ol className={`setsTable${lastTime ? " setsTable--last" : ""}`} aria-label="Sets" tabIndex={-1}>
+    <ol className={`setsTable${lastTime ? " setsTable--last" : ""}`} aria-label={L.sets} tabIndex={-1}>
       {lastTime && (
         <li className="setsTableHead" aria-hidden="true">
-          <span>Set</span>
-          <span>Last</span>
-          <span>Today</span>
+          <span>{L.set.trim()}</span>
+          <span>{L.last}</span>
+          <span>{L.today}</span>
         </li>
       )}
       {rows.map((set, i) => {
@@ -39,18 +43,18 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
         const lead = (
           <>
             <span className="setsTableLabel">
-              <span className="visuallyHidden">Set </span>
+              <span className="visuallyHidden">{L.set}</span>
               {n}
             </span>
             {lastTime && (
               <span className="setsTableLast">
-                <span className="visuallyHidden">Last time </span>
+                <span className="visuallyHidden">{L.lastTime}</span>
                 {lastTime(i)}
               </span>
             )}
           </>
         );
-        const today = lastTime && <span className="visuallyHidden">Today </span>;
+        const today = lastTime && <span className="visuallyHidden">{L.todayHidden}</span>;
         if (editing?.index === i && set) {
           return (
             <li key={set.id} className="setsTableRow setsTableRow--inverted" aria-current="step">
@@ -58,7 +62,7 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
               <span className="setsTableValues">
                 {today}→ {editing.label}
               </span>
-              <span className="setsTableTag">Editing</span>
+              <span className="setsTableTag">{L.editing}</span>
             </li>
           );
         }
@@ -71,8 +75,8 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
                 {format(set)}
                 <Icon name="check" />
               </span>
-              <button type="button" className="setsTableEdit" aria-label={`Edit set ${n}`} onClick={() => onEdit(i)}>
-                Edit
+              <button type="button" className="setsTableEdit" aria-label={fill(L.editSetAria, { n })} onClick={() => onEdit(i)}>
+                {d.common.edit}
               </button>
             </li>
           );
@@ -85,7 +89,7 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
                 {today}
                 {draftLabel}
               </span>
-              <span className="setsTableTag">Now</span>
+              <span className="setsTableTag">{L.now}</span>
             </li>
           );
         }
@@ -97,7 +101,7 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
               {NO_VALUES}
             </span>
             {set && !editing && (
-              <button type="button" className="setsTableRemove" aria-label={`Remove set ${n}`} onClick={(e) => {
+              <button type="button" className="setsTableRemove" aria-label={fill(L.removeSetAria, { n })} onClick={(e) => {
                   foldAway(e.currentTarget.closest("li"));
                   onRemove(i);
                 }}

@@ -7,7 +7,9 @@ import DateSheet from "../DateSheet";
 import "./FinishScreen.css";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
 import { kgTo, weightLabel } from "../../../utils/units";
-import { formatNumber } from "../../../i18n/lang";
+import { formatNumber, getDictionary, getLang } from "../../../i18n/lang";
+import { plural } from "../../../i18n/plural";
+import { fill } from "../../../i18n/dictionary";
 
 interface FinishScreenProps {
   session: ActiveSession;
@@ -24,6 +26,8 @@ interface FinishScreenProps {
 }
 
 export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, onDownload, onBack }: FinishScreenProps) {
+  const dict = getDictionary();
+  const L = dict.finish;
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => titleRef.current?.focus(), []);
 
@@ -35,10 +39,10 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
   const totals = sessionTotals(session.exercises);
   const rows = session.exercises.filter((ex) => ex.sets.some(isLoggedSet));
   const stats = [
-    { value: totals.exercises, label: totals.exercises === 1 ? "exercise" : "exercises" },
-    { value: totals.sets, label: totals.sets === 1 ? "set" : "sets" },
+    { value: totals.exercises, label: plural(getLang(), totals.exercises, dict.count.exercise) },
+    { value: totals.sets, label: plural(getLang(), totals.sets, dict.count.set) },
     ...(totals.volume > 0
-      ? [{ value: formatNumber(Math.round(kgTo(totals.volume, units.weight))), label: `${weightLabel(units.weight)} moved` }]
+      ? [{ value: formatNumber(Math.round(kgTo(totals.volume, units.weight))), label: fill(L.moved, { unit: weightLabel(units.weight) }) }]
       : []),
   ];
 
@@ -46,14 +50,14 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
     <div>
       <button type="button" className="finishBack" onClick={onBack}>
         <Icon name="chevron-left" />
-        Session
+        {L.session}
       </button>
       <section className="finishHero" aria-labelledby="finishTitle">
         {editing ? (
           <p className="finishKicker">
-            Editing ·{" "}
+            {L.editingDot}{" "}
             <button type="button" className="finishDate" aria-haspopup="dialog" onClick={() => setDateOpen(true)}>
-              <span className="visuallyHidden">Session date: </span>
+              <span className="visuallyHidden">{L.sessionDate}</span>
               {formatDateMeta(session.date)}
               <Icon name="chevron-down" />
             </button>
@@ -64,7 +68,7 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
           </p>
         )}
         <h1 id="finishTitle" className="finishTitle" ref={titleRef} tabIndex={-1}>
-          {editing ? session.planName : "Done"}
+          {editing ? session.planName : L.done}
         </h1>
         <dl className="finishStats">
           {stats.map((s) => (
@@ -89,13 +93,12 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
         {/* Keyed on the count, so a refused Try again is announced again. */}
         {saveFailed && (
           <SaveFailedAlert key={saveFailures}>
-            This browser refused to store the session: storage is full or blocked. Your sets are still on this
-            screen. Try again, or download them so nothing is lost.
+            {L.saveFailed}
           </SaveFailedAlert>
         )}
         <div className="field">
           <label htmlFor={notesId} className="field__label">
-            Notes · optional
+            {L.notes}
           </label>
           <textarea
             id={notesId}
@@ -103,14 +106,14 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
             rows={3}
             value={session.notes}
             onChange={(e) => onNotes(e.target.value)}
-            placeholder="How did it go? Any PRs or setbacks?"
+            placeholder={L.notesPlaceholder}
           />
         </div>
         <PrimaryButton onClick={onSave}>
-          {saveFailed ? "Try again" : editing ? "Save changes" : "Save session"}
+          {saveFailed ? L.tryAgain : editing ? L.saveChanges : L.saveSession}
         </PrimaryButton>
         {saveFailed && (
-          <SecondaryButton onClick={onDownload}>Download this session (CSV)</SecondaryButton>
+          <SecondaryButton onClick={onDownload}>{L.download}</SecondaryButton>
         )}
       </div>
 

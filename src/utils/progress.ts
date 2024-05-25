@@ -1,16 +1,21 @@
+import { getDictionary } from "../i18n/lang";
 import type { Exercise, WorkoutSession } from "../types";
 import { DEFAULT_METRIC, computeMetric, getExerciseMeta, type ExerciseMeta, type MetricKind } from "./metrics";
 import { setsInUnits } from "./units";
 
 export type TimeRange = "all" | "5" | "10" | "1m" | "3m";
 
-export const TIME_RANGES: { value: TimeRange; label: string }[] = [
-  { value: "5", label: "5S" },
-  { value: "10", label: "10S" },
-  { value: "1m", label: "1M" },
-  { value: "3m", label: "3M" },
-  { value: "all", label: "All" },
-];
+/** The range chips in order, labelled in the shown language. */
+export function timeRanges(): { value: TimeRange; label: string }[] {
+  const s = getDictionary().stats;
+  return [
+    { value: "5", label: s.range5 },
+    { value: "10", label: s.range10 },
+    { value: "1m", label: s.range1m },
+    { value: "3m", label: s.range3m },
+    { value: "all", label: s.rangeAll },
+  ];
+}
 
 export interface ProgressPoint {
   date: string; // YYYY-MM-DD

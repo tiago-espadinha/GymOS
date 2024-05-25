@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import { ListboxSheet } from "../../shared";
 import { planTrainedSummary } from "../../../utils/plans";
 import { today } from "../../../utils/date";
@@ -15,6 +16,7 @@ interface PlanPickerProps {
 }
 
 export function PlanPicker({ plans, sessions, selectedId, hasArchived, onPick, onClose }: PlanPickerProps) {
+  const d = getDictionary().logSheets;
   const todayStr = today();
   const options = plans.map((plan) => ({
     key: plan.id,
@@ -23,7 +25,7 @@ export function PlanPicker({ plans, sessions, selectedId, hasArchived, onPick, o
   }));
   return (
     <ListboxSheet
-      title="Pick a plan"
+      title={d.pickPlan}
       options={options}
       selectedKey={selectedId}
       onPick={(key) => {
@@ -32,7 +34,7 @@ export function PlanPicker({ plans, sessions, selectedId, hasArchived, onPick, o
       }}
       onClose={onClose}
     >
-      {hasArchived && <p className="planPicker__note">Archived plans aren't listed. Restore one from Plans.</p>}
+      {hasArchived && <p className="planPicker__note">{d.archivedNote}</p>}
     </ListboxSheet>
   );
 }

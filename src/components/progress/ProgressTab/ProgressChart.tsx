@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import type { ComponentProps } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, getNiceTickValues } from "recharts";
@@ -132,7 +133,7 @@ function PointDot({ cx, cy, index, lastIndex, payload }: DotProps) {
         <circle cx={cx} cy={cy} r={8} fill="var(--color-accent)" />
         {payload?.pr && (
           <text x={cx} y={cy - 20} textAnchor="end" className="progressChartPR">
-            PR
+            {getDictionary().stats.pr}
           </text>
         )}
       </g>

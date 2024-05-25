@@ -1,3 +1,5 @@
+import { getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { ConfirmSheet } from "../../shared";
 import { exerciseCount } from "../../../utils/plans";
 import { TrainingPlan } from "../../../types";
@@ -10,12 +12,13 @@ interface DeletePlanSheetProps {
 
 /** Delete is never undoable, so it always asks first. */
 export function DeletePlanSheet({ plan, onDelete, onClose }: DeletePlanSheetProps) {
+  const d = getDictionary().plans;
   return (
     <ConfirmSheet
-      kicker="Delete for good"
-      title={`Delete ${plan.name}?`}
-      text={`The plan and its ${exerciseCount(plan)} are removed and can't be restored. Sessions you logged with it stay in Log and Stats.`}
-      confirmLabel="Delete plan"
+      kicker={d.deleteKicker}
+      title={fill(d.deleteTitle, { name: plan.name })}
+      text={fill(d.deleteText, { count: exerciseCount(plan) })}
+      confirmLabel={d.deleteConfirm}
       onConfirm={() => onDelete(plan)}
       onClose={onClose}
     />

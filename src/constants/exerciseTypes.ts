@@ -1,3 +1,4 @@
+import { getDictionary } from "../i18n/lang";
 import { ExerciseCategory, TrackingType } from "../types";
 
 export const EXERCISE_CATEGORIES: ExerciseCategory[] = [
@@ -6,11 +7,7 @@ export const EXERCISE_CATEGORIES: ExerciseCategory[] = [
   "cardio",
 ];
 
-export const CATEGORY_LABELS: Record<ExerciseCategory, string> = {
-  strength: "Strength",
-  calisthenics: "Calisthenics",
-  cardio: "Cardio",
-};
+export const categoryLabel = (category: ExerciseCategory): string => getDictionary().categories[category];
 
 // Small glyphs used in badges/headers - keeps things monospace/console-like
 // rather than pulling in an icon library.
@@ -47,7 +44,4 @@ export const DEFAULT_TRACK_DISTANCE: Record<ExerciseCategory, boolean> = {
   cardio: true,
 };
 
-export const TRACKING_TYPE_LABELS: Record<TrackingType, string> = {
-  reps: "Reps",
-  time: "Time",
-};
+export const trackingTypeLabel = (type: TrackingType): string => getDictionary().categories[type];

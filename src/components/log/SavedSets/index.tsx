@@ -1,4 +1,6 @@
 import { ReactNode, useEffect, useRef } from "react";
+import { countNoun, getDictionary } from "../../../i18n/lang";
+import { fill } from "../../../i18n/dictionary";
 import { Icon, SecondaryButton } from "../../shared";
 import { foldAway } from "../../shared/Fold/fold";
 import { ExerciseLog, Set } from "../../../types";
@@ -21,6 +23,8 @@ interface SavedSetsProps {
 // An exercise of a saved session: its sets as typeable rows to correct, add and remove.
 // Nothing here is being performed, so there are no timers and no current set.
 export function SavedSets({ exercise, onChange, titleId, header, footer }: SavedSetsProps) {
+  const d = getDictionary();
+  const L = d.logSets;
   const columns = setColumns(exercise, useUnitPrefs());
   const { sets } = exercise;
 
@@ -41,13 +45,13 @@ export function SavedSets({ exercise, onChange, titleId, header, footer }: Saved
 
   return (
     <div className="exerciseLogger savedSets" ref={rootRef}>
-      {header(`${sets.length} ${sets.length === 1 ? "set" : "sets"}`)}
+      {header(countNoun(sets.length, d.count.set))}
       <h1 id={titleId} className="exerciseLoggerTitle" tabIndex={-1}>
         {exercise.name}
       </h1>
 
       {sets.length === 0 ? (
-        <p className="savedSetsEmpty">No sets. Add one, or this exercise is left out when you save.</p>
+        <p className="savedSetsEmpty">{L.noSets}</p>
       ) : (
         <div className={columns.length === 1 ? "savedSetsGrid savedSetsGrid--one" : "savedSetsGrid"}>
           <div className="savedSetsRow savedSetsRow--head" aria-hidden="true">
@@ -56,7 +60,7 @@ export function SavedSets({ exercise, onChange, titleId, header, footer }: Saved
               <span key={c.key}>{c.heading}</span>
             ))}
           </div>
-          <ol className="savedSetsList" aria-label="Sets">
+          <ol className="savedSetsList" aria-label={L.sets}>
             {sets.map((set, i) => (
               <li key={set.id} className="savedSetsRow">
                 <span className="savedSetsNumber" aria-hidden="true">
@@ -66,7 +70,7 @@ export function SavedSets({ exercise, onChange, titleId, header, footer }: Saved
                   <SetField
                     key={c.key}
                     className="savedSetsField"
-                    label={`Set ${i + 1} ${c.name}`}
+                    label={fill(L.setFieldLabel, { n: i + 1, name: c.name })}
                     value={set[c.key]}
                     format={c.format}
                     onChange={(value) => update(set.id, c.key, value)}
@@ -75,7 +79,7 @@ export function SavedSets({ exercise, onChange, titleId, header, footer }: Saved
                 <button
                   type="button"
                   className="savedSetsRemove"
-                  aria-label={`Remove set ${i + 1}`}
+                  aria-label={fill(L.removeSetAria, { n: i + 1 })}
                   onClick={(e) => {
                     foldAway(e.currentTarget.closest("li"));
                     removedAt.current = i;
@@ -96,7 +100,7 @@ export function SavedSets({ exercise, onChange, titleId, header, footer }: Saved
           onClick={() => onChange({ ...exercise, sets: [...sets, copySet(sets.at(-1), generateId())] })}
         >
           <Icon name="plus" size="md" />
-          Add set
+          {L.addSet}
         </SecondaryButton>
         {footer}
       </div>

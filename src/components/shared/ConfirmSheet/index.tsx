@@ -1,3 +1,4 @@
+import { getDictionary } from "../../../i18n/lang";
 import { useId, type ReactNode } from "react";
 import { PrimaryButton } from "../PrimaryButton";
 import { SecondaryButton } from "../SecondaryButton";
@@ -23,7 +24,7 @@ interface ConfirmSheetProps {
  * dialog. Keep it gets focus, even when the text holds a link; the destructive
  * choice is the danger outline below it.
  */
-export function ConfirmSheet({ kicker, title, text, confirmLabel, onConfirm, keepLabel = "Keep it", onClose }: ConfirmSheetProps) {
+export function ConfirmSheet({ kicker, title, text, confirmLabel, onConfirm, keepLabel = getDictionary().common.keepIt, onClose }: ConfirmSheetProps) {
   const titleId = useId();
   const bodyId = useId();
   return (
