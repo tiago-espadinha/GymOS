@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { localDecimal } from "../../../i18n/lang";
 
 export interface FieldFormat {
   inputMode: "decimal" | "numeric";
@@ -32,7 +33,7 @@ export function SetField({ label, value, format, className, onChange }: SetField
       aria-label={label}
       inputMode={format.inputMode}
       placeholder={format.placeholder}
-      value={text}
+      value={localDecimal(text)}
       onFocus={(e) => e.target.select()}
       // Every tap selects the whole value, so typing replaces it rather than landing mid-value:
       // click covers a field already focused, and Safari would undo the first selection on mouseup.

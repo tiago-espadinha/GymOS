@@ -2,7 +2,7 @@ import { getDictionary } from "../../../i18n/lang";
 import { fill } from "../../../i18n/dictionary";
 import { Icon } from "../../shared";
 import { Exercise } from "../../../types";
-import { EXERCISE_NAME_ERROR } from "./buildPlan";
+import { exerciseNameError } from "./buildPlan";
 import { describeExercise } from "./describeExercise";
 import { useUnitPrefs } from "../../../utils/unitPrefs";
 
@@ -32,7 +32,7 @@ export function ExerciseSummary({ exercise, number, invalid, onExpand }: Exercis
           {name || fill(d.exerciseDefault, { n: number })}
         </span>
         {invalid ? (
-          <span className="exerciseError"><Icon name="warning" />{EXERCISE_NAME_ERROR}</span>
+          <span className="exerciseError"><Icon name="warning" />{exerciseNameError()}</span>
         ) : (
           <span className="exerciseSummaryMeta">{describeExercise(exercise, distance)}</span>
         )}

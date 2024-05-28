@@ -1,6 +1,7 @@
 import { TrainingPlan, WorkoutSession } from "../types";
 import { countNoun, getDictionary } from "../i18n/lang";
 import { fill } from "../i18n/dictionary";
+import { muscleLabel } from "../constants/muscleGroups";
 import { formatDayMonth } from "./date";
 import { newestFirst } from "./sessions";
 
@@ -20,7 +21,7 @@ export function exerciseCount(plan: TrainingPlan): string {
 // "3 exercises · Chest, Back"
 export function planSummary(plan: TrainingPlan): string {
   const groups = muscleGroupsOf(plan);
-  return groups.length ? `${exerciseCount(plan)} · ${groups.join(", ")}` : exerciseCount(plan);
+  return groups.length ? `${exerciseCount(plan)} · ${groups.map(muscleLabel).join(", ")}` : exerciseCount(plan);
 }
 
 // The first exercise names of a plan and how many are left over ("+ 3 more").

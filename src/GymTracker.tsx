@@ -14,18 +14,11 @@ import { getFromStorage, saveToStorage } from "./utils/storage";
 import { carryRenames, updatePlan } from "./utils/plans";
 import "./GymTracker.css";
 
-const tabNames = getDictionary().tabs;
+const TAB_IDS = ["plans", "log", "progress", "settings"] as const;
 
-const TABS = [
-  { id: "plans", label: tabNames.plans },
-  { id: "log", label: tabNames.log },
-  { id: "progress", label: tabNames.stats },
-  { id: "settings", label: tabNames.settings },
-] as const;
+type TabId = (typeof TAB_IDS)[number];
 
-type TabId = (typeof TABS)[number]["id"];
-
-const isTabId = (v: unknown): v is TabId => TABS.some((t) => t.id === v);
+const isTabId = (v: unknown): v is TabId => TAB_IDS.some((id) => id === v);
 
 export default function GymTracker() {
   const [tab, setTab] = useState<TabId>("plans");
@@ -133,6 +126,14 @@ export default function GymTracker() {
     activeSession.begin(fromPlan(plan, today()));
   };
 
+  const names = getDictionary().tabs;
+  const tabs = [
+    { id: "plans", label: names.plans },
+    { id: "log", label: names.log },
+    { id: "progress", label: names.stats },
+    { id: "settings", label: names.settings },
+  ] as const;
+
   if (!loaded) {
     return (
       <div
@@ -190,7 +191,7 @@ export default function GymTracker() {
             <BrandMark className="shellBar__mark" />
             <p className="shellBar__wordmark">GymOS</p>
           </div>
-          <TabBar tabs={TABS} active={tab} onChange={changeTab} />
+          <TabBar tabs={tabs} active={tab} onChange={changeTab} />
         </header>
       )}
       <div ref={mainRef} className={`mainContent ${showTabs ? "withTabs" : ""}`}>

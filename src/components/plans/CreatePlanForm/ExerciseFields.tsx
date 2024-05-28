@@ -3,11 +3,11 @@ import { fill } from "../../../i18n/dictionary";
 import { useId } from "react";
 import { Icon, SegmentedControl, Select } from "../../shared";
 import { foldAway } from "../../shared/Fold/fold";
-import { MUSCLE_GROUPS } from "../../../constants/muscleGroups";
+import { MUSCLE_GROUPS, muscleLabel } from "../../../constants/muscleGroups";
 import { EXERCISE_CATEGORIES, categoryLabel } from "../../../constants/exerciseTypes";
 import { getExerciseMeta } from "../../../utils/metrics";
 import { Exercise, TrackingType } from "../../../types";
-import { EXERCISE_NAME_ERROR } from "./buildPlan";
+import { exerciseNameError } from "./buildPlan";
 import { ExerciseTracking } from "./ExerciseTracking";
 import { withCategory } from "./withCategory";
 
@@ -50,7 +50,7 @@ export function ExerciseFields({ exercise, number, invalid, onChange, onRemove }
           onChange={(e) => set({ name: e.target.value })}
         />
       </div>
-      {invalid && <p id={errorId} className="exerciseError exerciseCardError"><Icon name="warning" />{EXERCISE_NAME_ERROR}</p>}
+      {invalid && <p id={errorId} className="exerciseError exerciseCardError"><Icon name="warning" />{exerciseNameError()}</p>}
 
       <div className="exerciseGroup">
         <span className="exerciseGroupLabel" aria-hidden="true">{d.category}</span>
@@ -59,7 +59,7 @@ export function ExerciseFields({ exercise, number, invalid, onChange, onRemove }
       </div>
 
       <div className="exercisePair">
-        <Select label={d.muscleGroup} value={exercise.muscleGroup} options={MUSCLE_GROUPS}
+        <Select label={d.muscleGroup} value={exercise.muscleGroup} options={MUSCLE_GROUPS} display={muscleLabel}
           onChange={(g) => set({ muscleGroup: g })} />
         <div className="exerciseGroup">
           <span className="exerciseGroupLabel" aria-hidden="true">{d.measuredIn}</span>

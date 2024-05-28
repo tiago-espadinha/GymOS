@@ -1,7 +1,7 @@
 import { Exercise, Set, ExerciseCategory, TrackingType } from "../types";
 import { DEFAULT_TRACKING_TYPE } from "../constants/exerciseTypes";
 import { fill } from "../i18n/dictionary";
-import { getDictionary } from "../i18n/lang";
+import { getDictionary, localDecimal } from "../i18n/lang";
 import { formatClock } from "../hooks/useTimer";
 import type { UnitPreferences, WeightUnit } from "./unitPrefs";
 import { trimNumber, weightLabel } from "./units";
@@ -163,15 +163,15 @@ export function formatMetricNumber(value: number, meta: ExerciseMeta, metric: Me
   const branch = resolveBranch(meta);
   if (branch === "strength") {
     const kg = weightLabel(meta.weightUnit);
-    return metric === "average" ? `${value.toFixed(1)} ${perRep(kg)}` : `${value.toFixed(1)} ${kg}`;
+    return metric === "average" ? `${localDecimal(value.toFixed(1))} ${perRep(kg)}` : `${localDecimal(value.toFixed(1))} ${kg}`;
   }
   if (branch === "reps") {
-    return `${value.toFixed(1)} ${getDictionary().metrics.reps}`;
+    return `${localDecimal(value.toFixed(1))} ${getDictionary().metrics.reps}`;
   }
   if (branch === "time") {
     return formatClock(Math.max(0, value) * 1000);
   }
-  return `${value.toFixed(2)} ${meta.distanceUnit}`;
+  return `${localDecimal(value.toFixed(2))} ${meta.distanceUnit}`;
 }
 
 /**
@@ -187,7 +187,7 @@ export function computeMetric(
   const higherIsBetter = higherIsBetterFor(branch, metric, meta.timeGoal);
   const kg = weightLabel(meta.weightUnit);
   const repsWord = getDictionary().metrics.reps;
-  const weightNote = (w: number) => (w > 0 ? ` (+${trimNumber(w, 1)}${kg})` : "");
+  const weightNote = (w: number) => (w > 0 ? ` (+${localDecimal(trimNumber(w, 1))}${kg})` : "");
 
   if (branch === "strength") {
     const valid = sets.filter((s) => num(s.weight) > 0 && num(s.reps) > 0);
@@ -198,11 +198,11 @@ export function computeMetric(
     const peakSet = pickBestStrengthSet(valid);
     const peakWeight = peakSet ? num(peakSet.weight) : 0;
     const peakReps = peakSet ? num(peakSet.reps) : 0;
-    const peak = `${trimNumber(peakWeight, 1)}${kg} × ${peakReps}`;
+    const peak = `${localDecimal(trimNumber(peakWeight, 1))}${kg} × ${peakReps}`;
 
     switch (metric) {
       case "average":
-        return { value: average, label: `${average.toFixed(1)} ${perRep(kg)}`, higherIsBetter };
+        return { value: average, label: `${localDecimal(average.toFixed(1))} ${perRep(kg)}`, higherIsBetter };
       case "peak":
         return { value: peakWeight, label: peak, higherIsBetter };
       case "total":
@@ -211,7 +211,7 @@ export function computeMetric(
         const e1rm = peakWeight * (1 + peakReps / 30);
         return {
           value: e1rm,
-          label: `${e1rm.toFixed(1)} ${kg}`,
+          label: `${localDecimal(e1rm.toFixed(1))} ${kg}`,
           subtitle: peakSet ? fill(getDictionary().metrics.fromSet, { set: peak }) : undefined,
           higherIsBetter,
         };
@@ -236,7 +236,7 @@ export function computeMetric(
       case "average":
         return {
           value: average,
-          label: `${average.toFixed(1)} ${repsWord}${weightNote(avgWeight)}`,
+          label: `${localDecimal(average.toFixed(1))} ${repsWord}${weightNote(avgWeight)}`,
           higherIsBetter,
         };
       case "peak":
@@ -292,11 +292,11 @@ export function computeMetric(
 
     switch (metric) {
       case "average":
-        return { value: averageDist, label: `${averageDist.toFixed(2)} ${unit}`, higherIsBetter };
+        return { value: averageDist, label: `${localDecimal(averageDist.toFixed(2))} ${unit}`, higherIsBetter };
       case "peak":
-        return { value: peakDist, label: `${peakDist.toFixed(2)} ${unit}`, higherIsBetter };
+        return { value: peakDist, label: `${localDecimal(peakDist.toFixed(2))} ${unit}`, higherIsBetter };
       case "total":
-        return { value: totalDist, label: `${totalDist.toFixed(2)} ${unit}`, higherIsBetter };
+        return { value: totalDist, label: `${localDecimal(totalDist.toFixed(2))} ${unit}`, higherIsBetter };
       case "e1rm":
         return null;
     }

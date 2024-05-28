@@ -1,4 +1,4 @@
-import { getDictionary, countNoun } from "../i18n/lang";
+import { getDictionary, countNoun, localDecimal } from "../i18n/lang";
 import { fill } from "../i18n/dictionary";
 import { formatClock } from "../hooks/useTimer";
 import { ExerciseLog, Set } from "../types";
@@ -31,11 +31,11 @@ export function formatSet(set: Set, exercise: ExerciseLog, units: UnitPreference
   if (meta.trackingType === "time") {
     const parts = [];
     if (Number(set.duration) > 0) parts.push(formatClock(Number(set.duration) * 1000));
-    if (parseFloat(set.distance || "") > 0) parts.push(`${distanceText(set.distance!, meta.distanceUnit, units.distance)} ${units.distance}`);
+    if (parseFloat(set.distance || "") > 0) parts.push(`${localDecimal(distanceText(set.distance!, meta.distanceUnit, units.distance))} ${units.distance}`);
     return parts.join(" · ");
   }
   const reps = parseInt(set.reps) > 0 ? set.reps : "";
-  const weight = `${weightText(set.weight, units.weight)} ${weightLabel(units.weight)}`;
+  const weight = `${localDecimal(weightText(set.weight, units.weight))} ${weightLabel(units.weight)}`;
   if (parseFloat(set.weight) > 0) return reps ? `${weight} × ${reps}` : weight;
   return reps ? fill(getDictionary().logExercise.repsText, { n: reps }) : "";
 }

@@ -3,7 +3,7 @@ import { ChipGroup, EmptyState, Icon, PrimaryButton, SegmentedControl } from "..
 import { TrainingPlan, WorkoutSession, Exercise } from "../../../types";
 import { formatClock } from "../../../hooks/useTimer";
 import { fill } from "../../../i18n/dictionary";
-import { countNoun, countText, formatLocales, getDictionary } from "../../../i18n/lang";
+import { countNoun, countText, formatLocales, getDictionary, localDecimal } from "../../../i18n/lang";
 import { formatDateStat, formatDayMonth, today } from "../../../utils/date";
 import {
   MetricKind,
@@ -74,11 +74,11 @@ const monthYear = (d: string) =>
 /**
  * A stat figure's estimated width in em, which its font size is shrunk by. Display digits are about
  * 0.51em. On a phone, where figures fill their columns, 0.55 stops them short of the edge so the two
- * stay apart, and each . or : counts as half a digit.
+ * stay apart, and each . , or : counts as half a digit.
  */
 function figureEms(figure: string, phone: boolean): number {
   if (!phone) return figure.length * 0.5;
-  const narrow = figure.split(/[.:]/).length - 1;
+  const narrow = figure.split(/[.,:]/).length - 1;
   return (figure.length - narrow / 2) * 0.55;
 }
 
@@ -199,7 +199,7 @@ function chartDescription(metricLabel: string, name: string, points: ProgressPoi
 }
 
 const tickFormatter = (meta: ExerciseMeta) => (v: number) =>
-  resolveBranch(meta) === "time" ? formatClock(v * 1000) : `${Math.round(v * 10) / 10}`;
+  resolveBranch(meta) === "time" ? formatClock(v * 1000) : localDecimal(`${Math.round(v * 10) / 10}`);
 
 export function ProgressTab({
   plans,

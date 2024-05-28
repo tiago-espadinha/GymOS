@@ -1,5 +1,5 @@
 import { fill } from '../../../i18n/dictionary';
-import { getDictionary } from '../../../i18n/lang';
+import { getDictionary, localDecimal } from '../../../i18n/lang';
 import { Icon } from '../Icon';
 import { stepValue } from './stepValue';
 import './StepperBlock.css';
@@ -53,11 +53,11 @@ export function StepperBlock({
             aria-label={label}
             inputMode="decimal"
             placeholder="0"
-            value={text ?? ''}
+            value={localDecimal(text ?? '')}
             onChange={(e) => onType(e.target.value)}
           />
         ) : (
-          <span className="stepper-block__value">{value}</span>
+          <span className="stepper-block__value">{localDecimal(String(value))}</span>
         )}
         <span className="stepper-block__unit">{unit}</span>
       </div>

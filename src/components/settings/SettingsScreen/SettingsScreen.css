@@ -180,20 +180,27 @@
   margin-top: calc(-1 * var(--space-3));
 }
 
-/* The sound row sits among the switches, ruled like them, and opens its sheet. */
-.settingsSection .settingsSound {
-  margin-top: calc(-1 * var(--space-3));
+/* A row that shows its choice and opens a sheet to change it: the timer sound and the language. */
+.settingsSection .settingsSound,
+.settingsSection .settingsChoice {
   padding: 0;
   border: 0;
-  border-top: var(--border-hairline);
   background: none;
+  width: 100%;
   color: var(--color-text);
   font-family: var(--font-body);
   text-align: left;
   cursor: pointer;
 }
 
-.settingsSection .settingsSound:focus-visible {
+/* The sound row sits among the switches, ruled like them. */
+.settingsSection .settingsSound {
+  margin-top: calc(-1 * var(--space-3));
+  border-top: var(--border-hairline);
+}
+
+.settingsSection .settingsSound:focus-visible,
+.settingsSection .settingsChoice:focus-visible {
   outline: var(--border-focus);
 }
 
