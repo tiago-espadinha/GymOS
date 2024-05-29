@@ -116,7 +116,7 @@ export const pt: Dictionary = {
     measuredIn: "Medido em",
     reps: "Repetições",
     time: "Tempo",
-    removeAria: "Remover o exercício {n}",
+    removeAria: "Remover exercício {n}",
     removeExercise: "Remover exercício",
     trackWeight: "Registar peso",
     trackWeightHint: "Registe {unit} em cada série",

@@ -239,6 +239,14 @@
   gap: var(--space-2);
 }
 
+/* Repeticiones | Tiempo does not fit half a phone column: one control per line. */
+@media (max-width: 600px) {
+  :root:lang(es) .exercisePair,
+  :root:lang(pt) .exercisePair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Segments share the width equally, so three fit a 375 screen. */
 .exerciseCard .segmented {
   display: grid;

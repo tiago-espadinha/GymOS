@@ -88,10 +88,10 @@ span.logHomeLead {
 }
 
 /*
- * Never taller than two hero lines: useFitLines picks the largest size that keeps the
- * name within that height, down to the size at which three lines fill it. A name that
- * needs more is cut there with an ellipsis. The picker and the accessible name keep
- * the full name.
+ * Never taller than two hero lines, and no word split: useFitLines picks the largest
+ * size at which every word fits the width and the name fits that height, down to the
+ * size at which three lines fill it. A name that still needs more is cut there with an
+ * ellipsis. The picker and the accessible name keep the full name.
  */
 .logHomePlan .logHomeHeadline[data-clamp] {
   display: -webkit-box;

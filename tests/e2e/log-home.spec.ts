@@ -127,11 +127,14 @@ test('the plan name is never taller than two hero lines, with its chevron at the
           if (text.height > twoHeroLines + 1) return false
           const size = parseFloat(getComputedStyle(el).fontSize)
           if (size >= hero || 'clamp' in el.dataset) return true
-          // The largest size that fits: one pixel more would overflow the height.
+          // The largest size that fits: one pixel more would overflow the height, or push a word wider than the name.
           el.style.fontSize = `${size + 1}px`
+          el.style.overflowWrap = 'normal'
+          const wordTooWide = el.scrollWidth > el.clientWidth + 0.5
+          el.style.overflowWrap = ''
           const bigger = height()
           el.style.fontSize = `${size}px`
-          return bigger > twoHeroLines + 0.5
+          return wordTooWide || bigger > twoHeroLines + 0.5
         })(),
       }
     })
@@ -334,3 +337,37 @@ test.describe('empty', () => {
     ).toBeVisible()
   })
 })
+
+for (const width of [320, 375]) {
+  test(`a plan name never splits inside a word in the headline at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openLog(page)
+    for (const name of ['Empuje', 'Hypertrophy', 'Push day', 'Upper body hypertrophy block', 'Full body strength and conditioning week one']) {
+      await page.evaluate((n) => {
+        const p = JSON.parse(localStorage.getItem('gym:plans')!)
+        p[0].name = n
+        localStorage.setItem('gym:plans', JSON.stringify(p))
+      }, name)
+      await page.reload()
+      await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Log' }).click()
+      await expect(planButton(page)).toHaveAccessibleName(`Training plan: ${name}`)
+      const broken = await planButton(page).locator('.logHomeHeadline').evaluate((el) => {
+        // Every word must sit on one line: its box is no taller than a line, and none is cut.
+        const words = el.textContent!.split(' ')
+        const node = el.firstChild!
+        let start = 0
+        const split: string[] = []
+        for (const word of words) {
+          const range = document.createRange()
+          range.setStart(node, start)
+          range.setEnd(node, start + word.length)
+          const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+          if (lines.size > 1) split.push(word)
+          start += word.length + 1
+        }
+        return split
+      })
+      expect(broken, name).toEqual([])
+    }
+  })
+}
