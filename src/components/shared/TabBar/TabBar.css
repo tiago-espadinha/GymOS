@@ -20,6 +20,19 @@
   cursor: pointer;
 }
 
+@media (max-width: 600px) {
+  :root:lang(es) .tab-bar__tab,
+  :root:lang(pt) .tab-bar__tab {
+    padding: 0; /* the long labels need the whole quarter */
+  }
+}
+
+/* ESTADÍSTICAS is the longest label: four tabs fit 320px at this size. Full size from 550px. */
+:root:lang(es) .tab-bar__tab,
+:root:lang(pt) .tab-bar__tab {
+  font-size: min(var(--text-tab), 4vw);
+}
+
 .tab-bar__tab[aria-current='page'] {
   border-top: var(--border-tab-active);
   color: var(--color-accent);

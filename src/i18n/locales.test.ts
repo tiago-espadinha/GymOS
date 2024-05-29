@@ -24,9 +24,14 @@ describe("resolveLang", () => {
     for (const bad of ["fr", "xx", "", 42, {}, null, undefined]) expect(resolveLang(bad, ["pt-PT"], ALL)).toBe("pt");
     expect(resolveLang("fr", ["de"], ALL)).toBe("en");
   });
-  it("ignores a language with no dictionary yet", () => {
-    expect(AVAILABLE_LANGS).toEqual(["en"]);
-    expect(resolveLang("es", ["pt-PT"])).toBe("en");
-    expect(resolveLang(null, ["es-ES"])).toBe("en");
+  it("offers every language by default", () => {
+    expect(AVAILABLE_LANGS).toEqual(["en", "es", "pt"]);
+    expect(resolveLang("es", ["pt-PT"])).toBe("es");
+    expect(resolveLang(null, ["es-MX"])).toBe("es");
+    expect(resolveLang(null, ["pt-BR"])).toBe("pt");
+    expect(resolveLang(null, ["fr"])).toBe("en");
+  });
+  it("ignores a language that is not in the available list", () => {
+    expect(resolveLang("es", ["pt-PT"], ["en", "pt"])).toBe("pt");
   });
 });

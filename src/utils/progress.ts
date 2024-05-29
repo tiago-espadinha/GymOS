@@ -147,6 +147,6 @@ export function exerciseHistory(
 
 /** Splits a metric label such as "100kg × 10" into the big figure and the rest. */
 export function splitLabel(label: string): { figure: string; unit: string } {
-  const match = label.match(/^([\d.:]+)\s*(.*)$/);
+  const match = label.match(/^([\d.,:]+)\s*(.*)$/);
   return match ? { figure: match[1], unit: match[2] } : { figure: label, unit: "" };
 }

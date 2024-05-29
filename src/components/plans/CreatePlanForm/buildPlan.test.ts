@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlan, errorCount, validatePlan, NAME_ERROR, NO_EXERCISES_ERROR } from "./buildPlan";
+import { buildPlan, errorCount, validatePlan, nameError, noExercisesError } from "./buildPlan";
 import { Exercise, TrainingPlan } from "../../../types";
 
 const bench: Exercise = {
@@ -43,13 +43,13 @@ describe("buildPlan", () => {
 
   it("requires a plan name", () => {
     expect(buildPlan("  ", "", [run])).toEqual({
-      errors: { name: NAME_ERROR, exercises: undefined, unnamed: [] },
+      errors: { name: nameError(), exercises: undefined, unnamed: [] },
     });
   });
 
   it("requires at least one exercise", () => {
     expect(buildPlan("Push day", "", [])).toEqual({
-      errors: { name: undefined, exercises: NO_EXERCISES_ERROR, unnamed: [] },
+      errors: { name: undefined, exercises: noExercisesError(), unnamed: [] },
     });
   });
 

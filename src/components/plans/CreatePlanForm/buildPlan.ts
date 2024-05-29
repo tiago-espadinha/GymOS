@@ -2,10 +2,9 @@ import { getDictionary } from "../../../i18n/lang";
 import { generateId } from "../../../utils/id";
 import { Exercise, TrainingPlan } from "../../../types";
 
-const messages = getDictionary().planForm;
-export const NAME_ERROR = messages.nameError;
-export const EXERCISE_NAME_ERROR = messages.exerciseNameError;
-export const NO_EXERCISES_ERROR = messages.noExercisesError;
+export const nameError = () => getDictionary().planForm.nameError;
+export const exerciseNameError = () => getDictionary().planForm.exerciseNameError;
+export const noExercisesError = () => getDictionary().planForm.noExercisesError;
 
 export interface PlanErrors {
   name?: string;
@@ -17,8 +16,8 @@ export interface PlanErrors {
 
 export function validatePlan(name: string, exercises: Exercise[]): PlanErrors {
   return {
-    name: name.trim() ? undefined : NAME_ERROR,
-    exercises: exercises.length ? undefined : NO_EXERCISES_ERROR,
+    name: name.trim() ? undefined : nameError(),
+    exercises: exercises.length ? undefined : noExercisesError(),
     unnamed: exercises.filter((e) => !e.name.trim()).map((e) => e.id),
   };
 }

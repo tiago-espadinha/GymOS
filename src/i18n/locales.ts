@@ -1,8 +1,8 @@
 /** Every language the app can name; AVAILABLE_LANGS is the subset that has a dictionary today. */
 export type Lang = "en" | "es" | "pt";
 
-/** Languages with a finished dictionary. Spanish and Portuguese join this list with their dictionaries. */
-export const AVAILABLE_LANGS: readonly Lang[] = ["en"];
+/** Languages with a dictionary. */
+export const AVAILABLE_LANGS: readonly Lang[] = ["en", "es", "pt"];
 
 export const DEFAULT_LANG: Lang = "en";
 
@@ -25,7 +25,7 @@ export const FORMAT_LOCALES: Record<Lang, FormatLocales> = {
   pt: { date: "pt-PT", dateCompact: "pt-PT", number: "pt-PT" },
 };
 
-const isLang = (value: unknown): value is Lang => value === "en" || value === "es" || value === "pt";
+export const isLang = (value: unknown): value is Lang => value === "en" || value === "es" || value === "pt";
 
 const baseLanguage = (tag: string): string => tag.toLowerCase().split(/[-_]/)[0];
 

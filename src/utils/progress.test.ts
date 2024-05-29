@@ -170,6 +170,10 @@ describe('exerciseHistory', () => {
 })
 
 describe('splitLabel', () => {
+  it('keeps a decimal comma in the figure', () => {
+    expect(splitLabel('82,5 kg/rep.')).toEqual({ figure: '82,5', unit: 'kg/rep.' })
+  })
+
   it.each([
     ['40kg × 12', '40', 'kg × 12'],
     ['40.0 kg/rep', '40.0', 'kg/rep'],

@@ -43,7 +43,7 @@ test('Settings is a tab, lit while open, with Appearance, Units, Timers, Languag
   await expect(page.getByRole('button', { name: 'Close' })).toHaveCount(0)
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Appearance', 'Units', 'Timers', 'Language', 'Data'])
 
-  await expect(page.locator('.settingsRow').filter({ hasText: 'App language' })).toContainText('English')
+  await expect(page.locator('.settingsRow').filter({ hasText: 'App language' })).toContainText('Device')
 
   await expect(page.getByRole('group', { name: 'Weight unit' }).getByRole('button', { name: 'kg' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('group', { name: 'Distance unit' }).getByRole('button', { name: 'km' })).toHaveAttribute('aria-pressed', 'true')

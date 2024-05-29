@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getDictionary } from "../../../i18n/lang";
 import { SaveFailedAlert, SegmentedControl } from "../../shared";
 import { AccentPicker } from "./AccentPicker";
+import { LanguageRow } from "./LanguageRow";
 import { Section, SettingRow } from "./Section";
 import { TimerSection } from "./TimerSection";
 import {
@@ -67,9 +68,7 @@ export function PreferenceSections() {
       <TimerSection />
 
       <Section title={d.language}>
-        <SettingRow label={d.appLanguage}>
-          <span className="settingsRowValue">{d.languageName}</span>
-        </SettingRow>
+        <LanguageRow />
       </Section>
     </>
   );
