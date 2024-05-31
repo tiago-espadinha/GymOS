@@ -1,0 +1,112 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity var(--motion-press) linear;
+}
+
+.button:active:not(:disabled) {
+  opacity: 0.8;
+}
+
+.button:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* primary: 72, full width */
+.button--primary {
+  width: 100%;
+  min-height: var(--size-action-primary);
+  padding: 0 var(--space-6);
+  border: 0;
+  font-size: var(--text-button);
+}
+
+.button--primary-light {
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+.button--primary-dark {
+  background: var(--color-on-accent);
+  color: var(--color-accent);
+}
+
+.button--primary-accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button--primary-dark:focus-visible {
+  outline-color: var(--color-on-accent);
+}
+
+/* secondary: 64, outlined, full width */
+.button--secondary {
+  width: 100%;
+  min-height: var(--size-action);
+  padding: 0 var(--space-4);
+  border: var(--border-control);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-button);
+}
+
+.button--secondary-danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/* pill: 44, compact */
+.button--pill {
+  min-height: var(--size-control);
+  min-width: var(--size-control);
+  padding: 0 var(--space-4);
+  font-size: var(--text-button-compact);
+}
+
+.button--pill-accent {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button--pill-white {
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+}
+
+.button--pill-outline-white {
+  background: transparent;
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.button--pill-outline-black {
+  background: transparent;
+  border-color: var(--color-on-accent);
+  color: var(--color-on-accent);
+}
+
+.button--pill-outline-danger {
+  background: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.button--pill-outline-black:focus-visible {
+  outline-color: var(--color-on-accent);
+}

@@ -6,12 +6,12 @@ import '@fontsource/inter/latin-600.css'
 import '@fontsource/inter/latin-700.css'
 import './styles/tokens.css'
 import './styles/textLink.css'
-import './index.css'
-import App from './App.tsx'
-import { applyAccent, loadAccent } from './utils/accentPrefs'
+import './styles/global.css'
+import App from './app/App.tsx'
+import { applyAccent, loadAccent } from './prefs/accentPrefs'
 import { applyLang, getLang } from './i18n/lang'
-import { loadTimerPrefs } from './utils/timerPrefs'
-import { listenForTaps } from './utils/timerSound'
+import { loadTimerPrefs } from './prefs/timerPrefs'
+import { listenForTaps } from './prefs/timerSound'
 
 // Before the first paint, so a chosen accent never flashes the default.
 applyAccent(loadAccent())

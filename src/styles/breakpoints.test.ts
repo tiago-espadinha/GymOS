@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PHONE_QUERY, WIDE_QUERY } from '../hooks/useMediaQuery'
+import { PHONE_QUERY, WIDE_QUERY } from '@/shared/hooks/useMediaQuery'
 
 const sheets = import.meta.glob<string>('/src/**/*.css', {
   query: '?raw',
