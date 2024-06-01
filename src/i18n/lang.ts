@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { saveToStorage } from "../utils/storage";
+import { saveToStorage } from "@/data/storage";
 import { en, fill, type Dictionary, type PluralForms } from "./dictionary";
 import { es } from "./es";
 import { pt } from "./pt";

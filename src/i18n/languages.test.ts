@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { muscleLabel } from "../constants/muscleGroups";
-import type { TrainingPlan, WorkoutSession } from "../types";
-import { exportToCSV, importFromCSV } from "../utils/csv";
-import { computeMetric, getExerciseMeta } from "../utils/metrics";
-import { formatSet } from "../utils/sessionList";
-import { planSummary } from "../utils/plans";
+import { muscleLabel } from "@/domain/muscleGroups";
+import type { TrainingPlan, WorkoutSession } from "@/domain/types";
+import { exportToCSV, importFromCSV } from "@/data/csv";
+import { computeMetric, getExerciseMeta } from "@/domain/metrics";
+import { formatSet } from "@/domain/sessionList";
+import { planSummary } from "@/domain/plans";
 import { getLang, saveLangChoice } from "./lang";
 
 const plans: TrainingPlan[] = [

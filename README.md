@@ -29,10 +29,10 @@ React 19 and TypeScript, built with Vite. Recharts draws the Stats chart. Data l
 
 ## Engineering highlights
 
-- **Timers that survive reloads.** A running timer is stored as a start time and a target rather than a counter, so it shows the right time after a reload or a backgrounded tab (`src/hooks/useTimer.ts`; reload tests in `tests/e2e/session-list.spec.ts` and `tests/e2e/timed-set.spec.ts`).
-- **Unfinished work never leaks.** An in-progress session is kept under its own storage key and only joins the saved sessions on Save, so Stats and the CSV export see finished sessions only (`src/utils/activeSession.ts`).
-- **A refused save on Finish or New plan is not silent.** If the browser refuses the write, the screen stays open with a Not saved alert and Try again, and Finish offers the session as a CSV download (`tests/e2e/save-failed.spec.ts`).
-- **Import is reviewed before it writes.** The file is parsed and summarised first; nothing is stored until the user picks Add to my data or Replace my data, and a bad file leaves the data untouched (`src/utils/csv.ts`, `src/utils/importData.ts`, `tests/e2e/data.spec.ts`).
+- **Timers that survive reloads.** A running timer is stored as a start time and a target rather than a counter, so it shows the right time after a reload or a backgrounded tab (`src/shared/hooks/useTimer.ts`; reload tests in `tests/e2e/log/session-list.spec.ts` and `tests/e2e/timers/timed-set.spec.ts`).
+- **Unfinished work never leaks.** An in-progress session is kept under its own storage key and only joins the saved sessions on Save, so Stats and the CSV export see finished sessions only (`src/domain/activeSession.ts`).
+- **A refused save on Finish or New plan is not silent.** If the browser refuses the write, the screen stays open with a Not saved alert and Try again, and Finish offers the session as a CSV download (`tests/e2e/app/save-failed.spec.ts`).
+- **Import is reviewed before it writes.** The file is parsed and summarised first; nothing is stored until the user picks Add to my data or Replace my data, and a bad file leaves the data untouched (`src/data/csv.ts`, `src/data/importData.ts`, `tests/e2e/settings/data.spec.ts`).
 - **Accessibility is tested, not assumed.** axe (WCAG 2.1 A and AA) runs on each screen and its main states in the end-to-end suite, and the shared controls have a 44 px minimum hit area.
 
 ## Run it

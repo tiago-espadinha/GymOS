@@ -1,1 +1,0 @@
-export { ProgressTab } from './ProgressTab';
