@@ -9,14 +9,7 @@ interface InputProps {
   style?: CSSProperties;
 }
 
-export function Input({
-  value,
-  onChange,
-  placeholder,
-  ariaLabel,
-  type = "text",
-  style: x,
-}: InputProps) {
+export function Input({ value, onChange, placeholder, ariaLabel, type = "text", style: x }: InputProps) {
   return (
     <input
       type={type}

@@ -124,7 +124,9 @@ export function DateSheet({ value, onChange, onClose }: DateSheetProps) {
         )}
       </div>
       <Calendar key={value} value={value} min={EARLIEST} max={todayStr} onPick={pick} />
-      <Button kind="secondary" onClick={onClose}>{getDictionary().common.close}</Button>
+      <Button kind="secondary" onClick={onClose}>
+        {getDictionary().common.close}
+      </Button>
     </Sheet>
   );
 }

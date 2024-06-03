@@ -32,11 +32,7 @@ export function AccentPicker() {
           </button>
         ))}
       </div>
-      {saveFailures > 0 && (
-        <SaveFailedAlert key={saveFailures}>
-          {d.accentSaveFailed}
-        </SaveFailedAlert>
-      )}
+      {saveFailures > 0 && <SaveFailedAlert key={saveFailures}>{d.accentSaveFailed}</SaveFailedAlert>}
     </>
   );
 }

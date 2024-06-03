@@ -27,22 +27,36 @@ export function ExerciseTracking({ meta, set }: ExerciseTrackingProps) {
 
   if (meta.trackingType === "reps") {
     return (
-      <Switch label={d.trackWeight} description={fill(d.trackWeightHint, { unit: weightLabel(units.weight) })} checked={trackWeight}
-        onChange={(on) => set({ trackWeight: on })} />
+      <Switch
+        label={d.trackWeight}
+        description={fill(d.trackWeightHint, { unit: weightLabel(units.weight) })}
+        checked={trackWeight}
+        onChange={(on) => set({ trackWeight: on })}
+      />
     );
   }
 
   return (
     <>
       {category === "cardio" && (
-        <Switch label={d.trackDistance} description={fill(d.trackDistanceHint, { unit: units.distance })} checked={trackDistance}
-          onChange={(on) => set({ trackDistance: on })} />
+        <Switch
+          label={d.trackDistance}
+          description={fill(d.trackDistanceHint, { unit: units.distance })}
+          checked={trackDistance}
+          onChange={(on) => set({ trackDistance: on })}
+        />
       )}
       {!trackDistance && (
         <div className="exerciseRow">
-          <span className="exerciseGroupLabel" aria-hidden="true">{d.betterWhen}</span>
-          <SegmentedControl label={d.betterWhen} options={goalOptions()}
-            value={meta.timeGoal} onChange={(g) => set({ timeGoal: g })} />
+          <span className="exerciseGroupLabel" aria-hidden="true">
+            {d.betterWhen}
+          </span>
+          <SegmentedControl
+            label={d.betterWhen}
+            options={goalOptions()}
+            value={meta.timeGoal}
+            onChange={(g) => set({ timeGoal: g })}
+          />
         </div>
       )}
     </>

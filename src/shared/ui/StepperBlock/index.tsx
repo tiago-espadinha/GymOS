@@ -1,12 +1,16 @@
-import { fill } from '@/i18n/dictionary';
-import { getDictionary, localDecimal } from '@/i18n/lang';
-import { Icon } from '@/shared/ui/Icon';
-import { stepValue } from './stepValue';
-import './StepperBlock.css';
+import { fill } from "@/i18n/dictionary";
+import { getDictionary, localDecimal } from "@/i18n/lang";
+import { Icon } from "@/shared/ui/Icon";
+import { stepValue } from "./stepValue";
+import "./StepperBlock.css";
 
 // Longer typed values step down in size so they stay inside a half-width block.
 const inputSize = (length: number) =>
-  length > 4 ? " stepper-block__input--long stepper-block__input--xlong" : length > 3 ? " stepper-block__input--long" : "";
+  length > 4
+    ? " stepper-block__input--long stepper-block__input--xlong"
+    : length > 3
+      ? " stepper-block__input--long"
+      : "";
 
 interface StepperBlockProps {
   label: string;
@@ -35,7 +39,7 @@ export function StepperBlock({
 }: StepperBlockProps) {
   const d = getDictionary().stepper;
   return (
-    <div role="group" aria-label={label} className={`stepper-block${outlined ? ' stepper-block--outlined' : ''}`}>
+    <div role="group" aria-label={label} className={`stepper-block${outlined ? " stepper-block--outlined" : ""}`}>
       <button
         type="button"
         aria-label={fill(d.decrease, { label })}
@@ -46,14 +50,14 @@ export function StepperBlock({
         <Icon name="minus" size="xl" />
       </button>
       {/* A typed field announces itself; only a read-only reading needs the live region. */}
-      <div className="stepper-block__reading" aria-live={onType ? undefined : 'polite'}>
+      <div className="stepper-block__reading" aria-live={onType ? undefined : "polite"}>
         {onType ? (
           <input
             className={`stepper-block__value stepper-block__input${inputSize((text ?? "").length)}`}
             aria-label={label}
             inputMode="decimal"
             placeholder="0"
-            value={localDecimal(text ?? '')}
+            value={localDecimal(text ?? "")}
             onChange={(e) => onType(e.target.value)}
           />
         ) : (

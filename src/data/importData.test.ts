@@ -22,7 +22,11 @@ describe("mergeImport", () => {
   it("adds new plans and sessions and counts them, skipping sessions already there", () => {
     const result = mergeImport([plan("Push", ["Bench"])], [session("2026-11-16", "Push")], {
       plans: [plan("Pull", ["Row"])],
-      sessions: [session("2026-11-16", "Push"), session("2026-11-16", "Push", "other notes"), session("2026-11-17", "Pull")],
+      sessions: [
+        session("2026-11-16", "Push"),
+        session("2026-11-16", "Push", "other notes"),
+        session("2026-11-17", "Pull"),
+      ],
     });
 
     expect(result.plans.map((p) => p.name)).toEqual(["Push", "Pull"]);

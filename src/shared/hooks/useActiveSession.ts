@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  ActiveSession,
-  loadActiveSession,
-  saveActiveSession,
-} from "@/domain/activeSession";
+import { ActiveSession, loadActiveSession, saveActiveSession } from "@/domain/activeSession";
 import { ExerciseLog } from "@/domain/types";
 
 export function useActiveSession() {
@@ -14,8 +10,7 @@ export function useActiveSession() {
   }, [session]);
 
   const update = useCallback(
-    (patch: Partial<ActiveSession>) =>
-      setSession((current) => (current ? { ...current, ...patch } : current)),
+    (patch: Partial<ActiveSession>) => setSession((current) => (current ? { ...current, ...patch } : current)),
     [],
   );
 

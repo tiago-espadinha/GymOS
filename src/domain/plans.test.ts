@@ -98,17 +98,15 @@ describe("dates and labels", () => {
   });
 
   it("adds the last trained date to the actions summary when there is one", () => {
-    expect(planActionsSummary(plan(["Legs", "Legs"]), sessions, "2026-06-10")).toBe(
-      "2 exercises · last trained 2 May",
-    );
+    expect(planActionsSummary(plan(["Legs", "Legs"]), sessions, "2026-06-10")).toBe("2 exercises · last trained 2 May");
     expect(planActionsSummary(plan(["Legs"], { id: "x" }), sessions, "2026-06-10")).toBe("1 exercise");
-    expect(planActionsSummary(plan(["Legs"]), sessions, "2027-01-01")).toBe(
-      "1 exercise · last trained 2 May 2026",
-    );
+    expect(planActionsSummary(plan(["Legs"]), sessions, "2027-01-01")).toBe("1 exercise · last trained 2 May 2026");
   });
 
   it("says when an archived plan was archived", () => {
-    expect(archivedSummary(plan(["A"], { archivedAt: "2026-06-10" }), "2026-06-10")).toBe("Archived today · 1 exercise");
+    expect(archivedSummary(plan(["A"], { archivedAt: "2026-06-10" }), "2026-06-10")).toBe(
+      "Archived today · 1 exercise",
+    );
     expect(archivedSummary(plan(["A", "B"], { archivedAt: "2026-10-12" }), "2026-11-01")).toBe(
       "Archived 12 Oct · 2 exercises",
     );
@@ -180,7 +178,10 @@ describe("editing a plan", () => {
     notes: "",
     exercises: names.map(([exId, name]) => ({ id: exId, name, muscleGroup: "Chest", sets: [] })),
   });
-  const renameBench = { ...before, exercises: [{ ...before.exercises[0], name: "Barbell bench" }, before.exercises[1]] };
+  const renameBench = {
+    ...before,
+    exercises: [{ ...before.exercises[0], name: "Barbell bench" }, before.exercises[1]],
+  };
 
   it("replaces the plan in place, keeping its position and archive state", () => {
     const archived = { ...before, isArchived: true, archivedAt: "2026-10-01" };
@@ -192,7 +193,10 @@ describe("editing a plan", () => {
   });
 
   it("carries an exercise rename into this plan's sessions only, matched by id", () => {
-    const own = logged("s1", "p1", [["e1", "Bench press"], ["e2", "Dips"]]);
+    const own = logged("s1", "p1", [
+      ["e1", "Bench press"],
+      ["e2", "Dips"],
+    ]);
     const imported = logged("s2", "p1", [["x9", "Bench press"]]);
     const otherPlan = logged("s3", "p2", [["e1", "Bench press"]]);
     const { sessions, changed } = carryRenames([own, imported, otherPlan], before, renameBench);
@@ -213,10 +217,16 @@ describe("editing a plan", () => {
   });
 
   it("leaves past sessions alone when exercises are removed, added or retyped", () => {
-    const own = logged("s1", "p1", [["e1", "Bench press"], ["e2", "Dips"]]);
+    const own = logged("s1", "p1", [
+      ["e1", "Bench press"],
+      ["e2", "Dips"],
+    ]);
     const after: TrainingPlan = {
       ...before,
-      exercises: [{ ...before.exercises[0], muscleGroup: "Triceps" }, { id: "e3", name: "Fly", muscleGroup: "Chest" }],
+      exercises: [
+        { ...before.exercises[0], muscleGroup: "Triceps" },
+        { id: "e3", name: "Fly", muscleGroup: "Chest" },
+      ],
     };
     const { sessions, changed } = carryRenames([own], before, after);
     expect(changed).toBe(0);
@@ -224,9 +234,13 @@ describe("editing a plan", () => {
   });
 
   it("says what a rename does to history, or nothing when no session changes", () => {
-    expect(renameNote(before, renameBench, 6)).toBe("Bench press is now Barbell bench in 6 past sessions and in Stats.");
+    expect(renameNote(before, renameBench, 6)).toBe(
+      "Bench press is now Barbell bench in 6 past sessions and in Stats.",
+    );
     expect(renameNote(before, { ...before, name: "Push A" }, 1)).toBe("Push is now Push A in 1 past session.");
-    expect(renameNote(before, { ...renameBench, name: "Push A" }, 3)).toBe("2 renames carry into 3 past sessions and Stats.");
+    expect(renameNote(before, { ...renameBench, name: "Push A" }, 3)).toBe(
+      "2 renames carry into 3 past sessions and Stats.",
+    );
     expect(renameNote(before, renameBench, 0)).toBeNull();
     const cleared = { ...before, exercises: [{ ...before.exercises[0], name: "" }, before.exercises[1]] };
     const own = logged("s1", "p1", [["e1", "Bench press"]]);

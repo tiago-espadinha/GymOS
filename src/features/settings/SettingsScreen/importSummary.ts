@@ -8,7 +8,10 @@ export const count = (n: number, noun: "plan" | "session" | "row") => {
 };
 
 export const plansAndSessions = (plans: number, sessions: number) =>
-  fill(getDictionary().importText.plansAndSessions, { plans: count(plans, "plan"), sessions: count(sessions, "session") });
+  fill(getDictionary().importText.plansAndSessions, {
+    plans: count(plans, "plan"),
+    sessions: count(sessions, "session"),
+  });
 
 /** "17 plans and 168 sessions found", plus the rows the parser left out. */
 export function foundText(data: CSVImport): string {

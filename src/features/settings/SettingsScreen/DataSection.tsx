@@ -24,7 +24,15 @@ interface DataSectionProps {
 }
 
 /** The backup card. It never changes during an import: each step opens in a sheet. */
-export function DataSection({ plans, sessions, setPlans, setSessions, pickImport, onPickImportHandled, onSeeStats }: DataSectionProps) {
+export function DataSection({
+  plans,
+  sessions,
+  setPlans,
+  setSessions,
+  pickImport,
+  onPickImportHandled,
+  onSeeStats,
+}: DataSectionProps) {
   const d = getDictionary().settings;
   const units = useUnitPrefs();
   const headingId = useId();
@@ -71,7 +79,12 @@ export function DataSection({ plans, sessions, setPlans, setSessions, pickImport
   const replace = (data: CSVImport) => {
     setPlans(data.plans);
     setSessions(data.sessions);
-    show({ kind: "done", message: fill(getDictionary().importText.replaced, { counts: plansAndSessions(data.plans.length, data.sessions.length) }) });
+    show({
+      kind: "done",
+      message: fill(getDictionary().importText.replaced, {
+        counts: plansAndSessions(data.plans.length, data.sessions.length),
+      }),
+    });
   };
 
   // Plans and sessions only: accent, units and other preferences stay.
@@ -96,7 +109,9 @@ export function DataSection({ plans, sessions, setPlans, setSessions, pickImport
           <span className="dataCard__count">{count(sessions.length, "session")}</span>
         </p>
         <div className="dataCard__actions">
-          <Button kind="secondary" onClick={exportData}>{d.export}</Button>
+          <Button kind="secondary" onClick={exportData}>
+            {d.export}
+          </Button>
           <Button kind="secondary" ref={importButton} onClick={chooseFile}>
             {d.import}
           </Button>

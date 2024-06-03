@@ -19,4 +19,5 @@ export function timeSeconds(text: string): number {
 }
 
 /** Stored seconds as the field shows them; empty for no time. */
-export const secondsTime = (seconds: string): string => (Number(seconds) > 0 ? formatClock(Number(seconds) * 1000) : "");
+export const secondsTime = (seconds: string): string =>
+  Number(seconds) > 0 ? formatClock(Number(seconds) * 1000) : "";

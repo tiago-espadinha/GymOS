@@ -22,13 +22,17 @@ export function TargetRow({ targetMs, canShorten = true, keepAStep = false, onAd
   return (
     <>
       {canShorten ? (
-        <TimerButton onClick={() => onAdjust(-step)} disabled={keepAStep && seconds <= step}>{fill(L.lessSeconds, { n: step })}</TimerButton>
+        <TimerButton onClick={() => onAdjust(-step)} disabled={keepAStep && seconds <= step}>
+          {fill(L.lessSeconds, { n: step })}
+        </TimerButton>
       ) : (
         <span />
       )}
       <label className="timerTarget">
         <TimeField label={L.timerTarget} seconds={seconds} onCommit={onType} />
-        <span className="timerTargetCaption" aria-hidden="true">{L.target}</span>
+        <span className="timerTargetCaption" aria-hidden="true">
+          {L.target}
+        </span>
       </label>
       <TimerButton onClick={() => onAdjust(step)}>{fill(L.moreSeconds, { n: step })}</TimerButton>
     </>

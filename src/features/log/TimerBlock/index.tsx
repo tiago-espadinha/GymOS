@@ -26,7 +26,19 @@ interface TimerBlockProps {
 // The block fills from the bottom as time passes. The countdown is drawn twice,
 // once on the empty part and once, inverted, on the filled part; the fill clips
 // the second copy, so the numeral stays readable without any blend mode.
-export function TimerBlock({ tone, label, setNumber, meta, countdown, caption, fillPct, filling = false, status, actions, children }: TimerBlockProps) {
+export function TimerBlock({
+  tone,
+  label,
+  setNumber,
+  meta,
+  countdown,
+  caption,
+  fillPct,
+  filling = false,
+  status,
+  actions,
+  children,
+}: TimerBlockProps) {
   // A live region only announces changes, so it is filled once the block has mounted.
   const L = getDictionary().logTimers;
   const [armed, setArmed] = useState(false);
@@ -51,7 +63,10 @@ export function TimerBlock({ tone, label, setNumber, meta, countdown, caption, f
 
   return (
     <div className={`timerUnit timerUnit--${tone}${actions ? " timerUnit--actions" : ""}`}>
-      <section className={`timerBlock timerBlock--${tone}${wave ? " timerBlock--filling" : ""}`} aria-label={fill(L.timerAria, { label })}>
+      <section
+        className={`timerBlock timerBlock--${tone}${wave ? " timerBlock--filling" : ""}`}
+        aria-label={fill(L.timerAria, { label })}
+      >
         <div className="timerBlockFace" role="timer" aria-label={fill(L.timerFaceAria, { label, countdown })}>
           {face}
         </div>
@@ -69,7 +84,15 @@ export function TimerBlock({ tone, label, setNumber, meta, countdown, caption, f
 }
 
 /** A step pill inside the block (− and +). */
-export function TimerButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
+export function TimerButton({
+  onClick,
+  disabled,
+  children,
+}: {
+  onClick: () => void;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
   return (
     <button type="button" className="timerBlockButton" onClick={onClick} disabled={disabled}>
       {children}

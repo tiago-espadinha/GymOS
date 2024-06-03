@@ -20,11 +20,7 @@ export function TimerSection() {
     if (saveTimerPrefs({ ...timers, ...next })) setSaveFailures(0);
     else setSaveFailures((n) => n + 1);
   };
-  const alert = saveFailures > 0 && (
-    <SaveFailedAlert key={saveFailures}>
-      {s.timerSaveFailed}
-    </SaveFailedAlert>
-  );
+  const alert = saveFailures > 0 && <SaveFailedAlert key={saveFailures}>{s.timerSaveFailed}</SaveFailedAlert>;
   // iPhone browsers have no vibration, so the switch would do nothing there.
   const canVibrate = "vibrate" in navigator;
 

@@ -48,19 +48,23 @@ export interface SetDraft {
 // first set of last time.
 export function seedDraft(exercise: ExerciseLog, history: Set[], unit: WeightUnit = "kg"): SetDraft {
   const last = exercise.sets.findLast(isLoggedSet) ?? history[0];
-  return last ? { weight: weightText(last.weight, unit), reps: last.reps, seededKg: last.weight } : { weight: "", reps: "" };
+  return last
+    ? { weight: weightText(last.weight, unit), reps: last.reps, seededKg: last.weight }
+    : { weight: "", reps: "" };
 }
 
 // Writes the draft to the current set, appending it when the current set is virtual. The weight is stored in kg.
-export function logDraft(exercise: ExerciseLog, draft: SetDraft, unit: WeightUnit = "kg"): { exercise: ExerciseLog; setId: string } {
+export function logDraft(
+  exercise: ExerciseLog,
+  draft: SetDraft,
+  unit: WeightUnit = "kg",
+): { exercise: ExerciseLog; setId: string } {
   const index = currentSetIndex(exercise);
   const current = exercise.sets[index];
   const { seededKg } = draft;
   const untouched = seededKg !== undefined && draft.weight === weightText(seededKg, unit);
   const weight = untouched ? seededKg : storedWeight(draft.weight, unit);
   const logged: Set = { ...(current ?? { id: generateId() }), weight, reps: draft.reps };
-  const sets = current
-    ? exercise.sets.map((s, i) => (i === index ? logged : s))
-    : [...exercise.sets, logged];
+  const sets = current ? exercise.sets.map((s, i) => (i === index ? logged : s)) : [...exercise.sets, logged];
   return { exercise: { ...exercise, sets }, setId: logged.id };
 }

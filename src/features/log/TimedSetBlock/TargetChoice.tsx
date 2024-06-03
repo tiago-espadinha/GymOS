@@ -23,7 +23,9 @@ export function TargetChoice({ category, targetSec, onChange }: TargetChoiceProp
 
   return (
     <div className="timedSetTarget">
-      <span className="timedSetLabel" aria-hidden="true">{L.target}</span>
+      <span className="timedSetLabel" aria-hidden="true">
+        {L.target}
+      </span>
       <ChipGroup
         label={L.targetTime}
         options={[
@@ -51,7 +53,9 @@ export function TargetChoice({ category, targetSec, onChange }: TargetChoiceProp
               onChange(seconds);
             }}
           />
-          <span className="timedSetOtherCaption" aria-hidden="true">{L.target}</span>
+          <span className="timedSetOtherCaption" aria-hidden="true">
+            {L.target}
+          </span>
         </label>
       )}
     </div>

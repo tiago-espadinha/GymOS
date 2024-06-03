@@ -81,10 +81,18 @@ export function SessionSheet({ session, onDate, onDiscard, onDelete, onClose }: 
             onClick={discard}
           />
           {editing && (
-            <SheetRow title={L.deleteSession} hint={L.forGood} tone="danger" aria-haspopup="dialog" onClick={() => setOpen("delete")} />
+            <SheetRow
+              title={L.deleteSession}
+              hint={L.forGood}
+              tone="danger"
+              aria-haspopup="dialog"
+              onClick={() => setOpen("delete")}
+            />
           )}
         </SheetRows>
-        <Button kind="secondary" onClick={onClose}>{d.common.close}</Button>
+        <Button kind="secondary" onClick={onClose}>
+          {d.common.close}
+        </Button>
       </Sheet>
 
       {open === "date" && <DateSheet value={session.date} onChange={onDate} onClose={() => setOpen(null)} />}
@@ -92,18 +100,19 @@ export function SessionSheet({ session, onDate, onDiscard, onDelete, onClose }: 
         <ConfirmSheet
           kicker={L.discardKicker}
           title={editing ? L.discardChangesTitle : L.discardSessionTitle}
-          text={
-            editing
-              ? L.discardChangesText
-              : L.discardSessionText
-          }
+          text={editing ? L.discardChangesText : L.discardSessionText}
           confirmLabel={editing ? L.discardChanges : L.discardSession}
           onConfirm={onDiscard}
           onClose={() => setOpen(null)}
         />
       )}
       {open === "delete" && (
-        <DeleteSessionSheet planName={session.planName} date={session.date} onDelete={onDelete} onClose={() => setOpen(null)} />
+        <DeleteSessionSheet
+          planName={session.planName}
+          date={session.date}
+          onDelete={onDelete}
+          onClose={() => setOpen(null)}
+        />
       )}
     </>
   );

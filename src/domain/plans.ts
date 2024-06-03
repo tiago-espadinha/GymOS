@@ -100,7 +100,9 @@ export function defaultPlan(active: TrainingPlan[], sessions: WorkoutSession[]):
 export function planDetailKicker(plan: TrainingPlan, sessions: WorkoutSession[], todayStr: string): string {
   const last = lastTrained(plan.id, sessions);
   const d = getDictionary().plans;
-  return fill(d.planKicker, { when: last ? fill(d.lastTrained, { date: formatDayMonth(last, todayStr) }) : d.notTrainedYet });
+  return fill(d.planKicker, {
+    when: last ? fill(d.lastTrained, { date: formatDayMonth(last, todayStr) }) : d.notTrainedYet,
+  });
 }
 
 // The plan to show once `id` leaves the list: the one after it, else the one before, else none.
@@ -174,5 +176,8 @@ export function renameNote(before: TrainingPlan, after: TrainingPlan, changed: n
   const all = [...exercises.values()];
   if (all.length === 1 && !plan) return fill(d.plans.renameOne, { from: all[0].from, to: all[0].to, where });
   if (all.length === 0 && plan) return fill(d.plans.renamePlan, { from: plan.from, to: plan.to, where });
-  return fill(all.length ? d.plans.renameManyStats : d.plans.renameManyPlain, { n: all.length + Number(!!plan), where });
+  return fill(all.length ? d.plans.renameManyStats : d.plans.renameManyPlain, {
+    n: all.length + Number(!!plan),
+    where,
+  });
 }

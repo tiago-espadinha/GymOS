@@ -19,7 +19,10 @@ beforeEach(() => {
   store = new Map();
   vi.useFakeTimers();
   vi.setSystemTime(NOW);
-  vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, removeItem: (k: string) => store.delete(k) });
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    removeItem: (k: string) => store.delete(k),
+  });
 });
 
 afterEach(() => {
@@ -60,7 +63,10 @@ describe("findRunningRest", () => {
   });
 
   it("ignores a rest from another session and a stale one", () => {
-    store.set(`gym:timer:${restTimerId("other")}`, JSON.stringify({ isRunning: true, startedAt: NOW, accumulatedMs: 0, targetMs: 1, savedAt: NOW }));
+    store.set(
+      `gym:timer:${restTimerId("other")}`,
+      JSON.stringify({ isRunning: true, startedAt: NOW, accumulatedMs: 0, targetMs: 1, savedAt: NOW }),
+    );
     putTimer("s1", { isRunning: true, startedAt: NOW, accumulatedMs: 0, targetMs: 90_000, savedAt: 0 });
     expect(findRunningRest(exercises, NOW)).toBeNull();
   });

@@ -18,7 +18,9 @@ export default function DistanceField({ setNumber, unit, value, onChange, outlin
   return (
     <div className="timedSetTarget">
       {/* The stepper carries the same text as its accessible name. */}
-      <span className="timedSetLabel" aria-hidden="true">{label}</span>
+      <span className="timedSetLabel" aria-hidden="true">
+        {label}
+      </span>
       <StepperBlock
         label={label}
         unit={unit}

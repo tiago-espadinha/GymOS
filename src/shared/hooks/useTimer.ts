@@ -140,13 +140,9 @@ export function useTimer(timerId: string, initialTargetSec: number): TimerContro
   const initial = loadPersisted(timerId);
 
   const [isRunning, setIsRunning] = useState(initial?.isRunning ?? false);
-  const [startedAt, setStartedAt] = useState<number | null>(
-    initial?.isRunning ? initial.startedAt : null,
-  );
+  const [startedAt, setStartedAt] = useState<number | null>(initial?.isRunning ? initial.startedAt : null);
   const [accumulatedMs, setAccumulatedMs] = useState(initial?.accumulatedMs ?? 0);
-  const [targetMs, setTargetMsState] = useState(
-    initial ? initial.targetMs : Math.max(0, initialTargetSec) * 1000,
-  );
+  const [targetMs, setTargetMsState] = useState(initial ? initial.targetMs : Math.max(0, initialTargetSec) * 1000);
   // Held in state (not read during render) so the displayed clock stays a pure function of state.
   const [now, setNow] = useState(() => Date.now());
 
@@ -154,7 +150,8 @@ export function useTimer(timerId: string, initialTargetSec: number): TimerContro
   const cuedRef = useRef(initial?.cued ?? false);
   // The target went by while the app was not loaded.
   const missedRef = useRef(
-    initial?.isRunning === true && initial.startedAt !== null &&
+    initial?.isRunning === true &&
+      initial.startedAt !== null &&
       initial.startedAt + initial.targetMs - initial.accumulatedMs < pageStartedAt,
   );
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -181,9 +178,7 @@ export function useTimer(timerId: string, initialTargetSec: number): TimerContro
     };
   }, [isRunning]);
 
-  const elapsedMs = isRunning && startedAt !== null
-    ? accumulatedMs + Math.max(0, now - startedAt)
-    : accumulatedMs;
+  const elapsedMs = isRunning && startedAt !== null ? accumulatedMs + Math.max(0, now - startedAt) : accumulatedMs;
 
   const overtimeMs = Math.max(0, elapsedMs - targetMs);
   const isComplete = targetMs > 0 && elapsedMs >= targetMs;

@@ -4,9 +4,19 @@ A phone-first gym tracker for logging a set and running a rest timer in a few ta
 
 ## Screenshots
 
+On a phone:
+
 | Plans | Log | Rest timer | Stats |
 | --- | --- | --- | --- |
 | ![Plans list with Push, Pull and Legs, each with a Start button](docs/images/plans.png) | ![Log home with the Push plan ready to start and recent sessions below](docs/images/log-home.png) | ![Rest timer counting down from one minute, with the next bench press set below](docs/images/rest.png) | ![Bench press progress chart with last and best figures, a dot per session and personal records ringed](docs/images/progress.png) |
+
+On a desktop, the tabs move to a top bar and each screen splits into a list and a detail pane:
+
+| Plans | Log |
+| --- | --- |
+| ![Desktop plans screen: the plan list on the left, the Push plan with Start and its three exercises on the right](docs/images/plans-desktop.png) | ![Desktop log home: the Push session card with Start on the left, recent sessions on the right](docs/images/log-home-desktop.png) |
+| **Rest timer** | **Stats** |
+| ![Desktop rest timer: the countdown fills the left half while the bench press weight and reps steppers sit on the right](docs/images/rest-desktop.png) | ![Desktop Stats: the exercise list on the left, the bench press chart with last and best figures on the right](docs/images/progress-desktop.png) |
 
 ## Features
 
@@ -48,7 +58,8 @@ npm run dev
 | --- | --- |
 | `npm run build` | Type-check and build static files into `dist/` |
 | `npm run preview` | Serve the built app |
-| `npm run lint` | ESLint |
+| `npm run lint` | oxlint |
+| `npm run format` | Format the code with oxfmt (`npm run format:check` only checks) |
 | `npx tsc -b` | Type-check only |
 | `npm test` | Unit tests (Vitest) |
 | `npx playwright install chromium webkit` | One-time browser install for the end-to-end tests (WebKit on Linux may also need `sudo npx playwright install-deps webkit`) |
@@ -57,8 +68,9 @@ npm run dev
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md): how the app is put together, where data lives, trust boundaries, failure behaviour and testing.
+- [Tests](tests/README.md): what each test folder covers, how to run the suites, and what isn't automated.
 - [Third-party notices](THIRD_PARTY_NOTICES.md): bundled fonts and their licences.
 
 ## Licence and credits
 
-No licence has been chosen yet, so all rights are reserved. Inter and Big Shoulders Display are used under the SIL Open Font License 1.1; see the notices.
+Released under the [MIT licence](LICENSE). The licence covers the code; the bundled fonts, Inter and Big Shoulders Display, are used under the SIL Open Font License 1.1 and keep their own terms, see the [notices](THIRD_PARTY_NOTICES.md).

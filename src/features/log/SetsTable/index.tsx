@@ -24,7 +24,16 @@ interface SetsTableProps {
 
 // Set, last time and today side by side: logged sets with Edit, the current one
 // inverted with NOW, sets still to come with ✕.
-export function SetsTable({ sets, currentIndex, draftLabel, editing, format, lastTime, onEdit, onRemove }: SetsTableProps) {
+export function SetsTable({
+  sets,
+  currentIndex,
+  draftLabel,
+  editing,
+  format,
+  lastTime,
+  onEdit,
+  onRemove,
+}: SetsTableProps) {
   const d = getDictionary();
   const L = d.logSets;
   const rows = currentIndex === sets.length ? [...sets, null] : sets;
@@ -75,7 +84,12 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
                 {format(set)}
                 <Icon name="check" />
               </span>
-              <button type="button" className="setsTableEdit" aria-label={fill(L.editSetAria, { n })} onClick={() => onEdit(i)}>
+              <button
+                type="button"
+                className="setsTableEdit"
+                aria-label={fill(L.editSetAria, { n })}
+                onClick={() => onEdit(i)}
+              >
                 {d.common.edit}
               </button>
             </li>
@@ -101,7 +115,11 @@ export function SetsTable({ sets, currentIndex, draftLabel, editing, format, las
               {NO_VALUES}
             </span>
             {set && !editing && (
-              <button type="button" className="setsTableRemove" aria-label={fill(L.removeSetAria, { n })} onClick={(e) => {
+              <button
+                type="button"
+                className="setsTableRemove"
+                aria-label={fill(L.removeSetAria, { n })}
+                onClick={(e) => {
                   foldAway(e.currentTarget.closest("li"));
                   onRemove(i);
                 }}

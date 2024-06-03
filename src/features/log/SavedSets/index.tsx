@@ -95,7 +95,8 @@ export function SavedSets({ exercise, onChange, titleId, header, footer }: Saved
       )}
 
       <div className="exerciseLoggerStack">
-        <Button kind="secondary"
+        <Button
+          kind="secondary"
           data-add-set
           onClick={() => onChange({ ...exercise, sets: [...sets, copySet(sets.at(-1), generateId())] })}
         >

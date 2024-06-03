@@ -9,8 +9,7 @@ import { convertDistance, kgTo, storedDistance, storedWeight, trimNumber, weight
 const CSV_HEADER =
   "type,date,name,desc_notes,exercise,muscle,category,tracking,weight,reps,duration,distance,weight_unit,distance_unit";
 // Exports before units had 12 columns, in kg and each exercise's own distance unit.
-const UNITLESS_CSV_HEADER =
-  "type,date,name,desc_notes,exercise,muscle,category,tracking,weight,reps,duration,distance";
+const UNITLESS_CSV_HEADER = "type,date,name,desc_notes,exercise,muscle,category,tracking,weight,reps,duration,distance";
 // Older exports only had the first 8 columns (no category/tracking/duration/distance).
 const LEGACY_CSV_HEADER = "type,date,name,desc_notes,exercise,muscle,weight,reps";
 
@@ -240,7 +239,8 @@ const WEIGHT_UNITS: Record<string, WeightUnit> = { kg: "kg", lb: "lbs", lbs: "lb
 const DISTANCE_UNITS: Record<string, DistanceUnit> = { km: "km", mi: "mi" };
 
 // Own keys only: file text such as "__proto__" must not match an inherited member.
-const lookup = <T>(table: Record<string, T>, key: string): T | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
+const lookup = <T>(table: Record<string, T>, key: string): T | undefined =>
+  Object.hasOwn(table, key) ? table[key] : undefined;
 
 // The units of a row's numbers; files without unit columns are in kg and the exercise's own
 // distance unit. Null when a number's unit is missing or unknown, as guessing would change the value.

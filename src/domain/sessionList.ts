@@ -31,7 +31,8 @@ export function formatSet(set: Set, exercise: ExerciseLog, units: UnitPreference
   if (meta.trackingType === "time") {
     const parts = [];
     if (Number(set.duration) > 0) parts.push(formatClock(Number(set.duration) * 1000));
-    if (parseFloat(set.distance || "") > 0) parts.push(`${localDecimal(distanceText(set.distance!, meta.distanceUnit, units.distance))} ${units.distance}`);
+    if (parseFloat(set.distance || "") > 0)
+      parts.push(`${localDecimal(distanceText(set.distance!, meta.distanceUnit, units.distance))} ${units.distance}`);
     return parts.join(" · ");
   }
   const reps = parseInt(set.reps) > 0 ? set.reps : "";
@@ -71,16 +72,28 @@ export function exerciseSummary(exercise: ExerciseLog, units: UnitPreferences = 
 
 // A row's second line: this session's last set and progress once one is logged,
 // otherwise the first set of last time.
-export function rowSubtitle(exercise: ExerciseLog, history: Set[], units: UnitPreferences = DEFAULT_UNIT_PREFS): string {
+export function rowSubtitle(
+  exercise: ExerciseLog,
+  history: Set[],
+  units: UnitPreferences = DEFAULT_UNIT_PREFS,
+): string {
   const L = getDictionary().logExercise;
   const { done, total } = exerciseStats(exercise);
-  if (done > 0) return `${lastValues(exercise, units)} · ${done < total ? fill(L.progress, { done, total }) : L.doneWord}`;
-  return history.length > 0 ? fill(L.lastValues, { values: formatSet(history[0], exercise, units) }) : L.notLoggedRecently;
+  if (done > 0)
+    return `${lastValues(exercise, units)} · ${done < total ? fill(L.progress, { done, total }) : L.doneWord}`;
+  return history.length > 0
+    ? fill(L.lastValues, { values: formatSet(history[0], exercise, units) })
+    : L.notLoggedRecently;
 }
 
 // The sets table's Last cell: last time's set at the same position, in the chosen units;
 // a dash where last time had fewer sets.
-export function lastTimeValue(exercise: ExerciseLog, history: Set[], index: number, units: UnitPreferences = DEFAULT_UNIT_PREFS): string {
+export function lastTimeValue(
+  exercise: ExerciseLog,
+  history: Set[],
+  index: number,
+  units: UnitPreferences = DEFAULT_UNIT_PREFS,
+): string {
   const then = history[index];
   return (then && formatSet(then, exercise, units)) || NO_VALUES;
 }

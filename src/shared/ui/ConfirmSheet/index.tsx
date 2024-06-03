@@ -23,7 +23,15 @@ interface ConfirmSheetProps {
  * dialog. Keep it gets focus, even when the text holds a link; the destructive
  * choice is the danger outline below it.
  */
-export function ConfirmSheet({ kicker, title, text, confirmLabel, onConfirm, keepLabel = getDictionary().common.keepIt, onClose }: ConfirmSheetProps) {
+export function ConfirmSheet({
+  kicker,
+  title,
+  text,
+  confirmLabel,
+  onConfirm,
+  keepLabel = getDictionary().common.keepIt,
+  onClose,
+}: ConfirmSheetProps) {
   const titleId = useId();
   const bodyId = useId();
   return (

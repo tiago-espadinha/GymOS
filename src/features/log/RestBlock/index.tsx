@@ -25,8 +25,16 @@ export function RestBlock({ setId, setNumber, meta, category, autoStart, onEnd }
   const L = getDictionary().logTimers;
   const { restSec } = useTimerPrefs();
   const {
-    isRunning, isComplete, elapsedMs, targetMs, overtimeMs, progress,
-    start, reset, adjustTargetSec, setTargetSec,
+    isRunning,
+    isComplete,
+    elapsedMs,
+    targetMs,
+    overtimeMs,
+    progress,
+    start,
+    reset,
+    adjustTargetSec,
+    setTargetSec,
   } = useTimer(restTimerId(setId), restSec[category]);
   // A target of 0 means the rest is already over (useTimer treats it as "no target").
   const over = isComplete || targetMs === 0;
@@ -57,7 +65,11 @@ export function RestBlock({ setId, setNumber, meta, category, autoStart, onEnd }
       status={over ? L.restOver : L.restStarted}
       // One label before and after the target, so the way out never moves or changes.
       // data-end-rest: Set done hands its focus to this button.
-      actions={<Button kind="secondary" onClick={end} data-end-rest>{L.endRest}</Button>}
+      actions={
+        <Button kind="secondary" onClick={end} data-end-rest>
+          {L.endRest}
+        </Button>
+      }
     >
       <TargetRow targetMs={targetMs} canShorten={!over} onAdjust={adjustTargetSec} onType={setTargetSec} />
     </TimerBlock>

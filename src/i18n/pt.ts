@@ -12,7 +12,10 @@ export const pt: Dictionary = {
     row: { one: "linha", other: "linhas" },
     personalRecord: { one: "{n} recorde pessoal", other: "{n} recordes pessoais" },
     stagnationPoint: { one: "{n} ponto de estagnação", other: "{n} pontos de estagnação" },
-    sessionAlreadyHere: { one: "{n} sessão que já estava aqui foi ignorada.", other: "{n} sessões que já estavam aqui foram ignoradas." },
+    sessionAlreadyHere: {
+      one: "{n} sessão que já estava aqui foi ignorada.",
+      other: "{n} sessões que já estavam aqui foram ignoradas.",
+    },
     thingToFix: { one: "{n} coisa a corrigir antes de guardar", other: "{n} coisas a corrigir antes de guardar" },
   },
   common: {
@@ -95,7 +98,8 @@ export const pt: Dictionary = {
     exercisesHeading: "Exercícios · {n}",
     addExercise: "Adicionar exercício",
     exerciseRemoved: "Exercício {n} removido",
-    saveFailed: "Este navegador recusou guardar o plano: o armazenamento está cheio ou bloqueado. O seu plano continua neste ecrã. Tente novamente.",
+    saveFailed:
+      "Este navegador recusou guardar o plano: o armazenamento está cheio ou bloqueado. O seu plano continua neste ecrã. Tente novamente.",
     tryAgain: "Tentar novamente",
     saveChanges: "Guardar alterações",
     savePlan: "Guardar plano",
@@ -168,7 +172,8 @@ export const pt: Dictionary = {
     noPlansTitle: "Ainda não há planos",
     noSessionsTitle: "Ainda não há sessões",
     noPlansText: "As sessões partem de um plano. Crie um com os exercícios que repete.",
-    noSessionsText: "As sessões partem de um plano. Crie um, carregue em Começar e cada sessão que guardar aparece aqui.",
+    noSessionsText:
+      "As sessões partem de um plano. Crie um, carregue em Começar e cada sessão que guardar aparece aqui.",
     newPlan: "Novo plano",
     editAria: "Editar {plan}, {when}",
     recentSessions: "Sessões recentes",
@@ -284,7 +289,8 @@ export const pt: Dictionary = {
     editingDot: "A editar ·",
     sessionDate: "Data da sessão: ",
     done: "Feito",
-    saveFailed: "Este navegador recusou guardar a sessão: o armazenamento está cheio ou bloqueado. As suas séries continuam neste ecrã. Tente novamente ou descarregue-as para não perder nada.",
+    saveFailed:
+      "Este navegador recusou guardar a sessão: o armazenamento está cheio ou bloqueado. As suas séries continuam neste ecrã. Tente novamente ou descarregue-as para não perder nada.",
     notes: "Notas · opcional",
     notesPlaceholder: "Como correu? Algum recorde ou contratempo?",
     moved: "{unit} movidos",
@@ -338,7 +344,8 @@ export const pt: Dictionary = {
       "Peso por repetição na sessão: tudo o que levantou (peso × repetições, todas as séries) a dividir pelas suas repetições totais.",
     strengthPeak: "A sua melhor série da sessão, ordenada por peso × repetições; o gráfico mostra o seu peso.",
     strengthTotal: "Volume: peso × repetições somado em todas as séries da sessão.",
-    strengthE1rm: "Uma repetição máxima estimada a partir da sua melhor série de cada sessão (Epley: peso × (1 + repetições ÷ 30)).",
+    strengthE1rm:
+      "Uma repetição máxima estimada a partir da sua melhor série de cada sessão (Epley: peso × (1 + repetições ÷ 30)).",
     repsAverage: "Repetições por série na sessão.",
     repsPeak: "Mais repetições numa série.",
     repsTotal: "Todas as repetições da sessão somadas.",
@@ -353,7 +360,8 @@ export const pt: Dictionary = {
   stats: {
     title: "Estatísticas",
     emptyTitle: "Ainda não há estatísticas",
-    emptyWithPlans: "Registe a sua primeira sessão e aqui aparecem a última marca, a melhor e a tendência de cada exercício.",
+    emptyWithPlans:
+      "Registe a sua primeira sessão e aqui aparecem a última marca, a melhor e a tendência de cada exercício.",
     emptyNoPlans: "Registe algumas sessões e aqui aparecem a última marca, a melhor e a tendência de cada exercício.",
     goToLog: "Ir para o Registo",
     newPlan: "Novo plano",
@@ -364,7 +372,10 @@ export const pt: Dictionary = {
     down: "Desce {amount}",
     beatsPrevious: "{gain} sobre a sua melhor marca anterior ({figure}, {date}).",
     nothingLoggedTitle: "Ainda não há registos",
-    inPlans: { one: "{name} está em {n} plano mas não tem séries guardadas.", other: "{name} está em {n} planos mas não tem séries guardadas." },
+    inPlans: {
+      one: "{name} está em {n} plano mas não tem séries guardadas.",
+      other: "{name} está em {n} planos mas não tem séries guardadas.",
+    },
     noSavedSets: "{name} não tem séries guardadas.",
     nothingLoggedHint: "Registe-o numa sessão e aqui aparecem a última marca, a melhor e a tendência.",
     metric: "Métrica",
@@ -410,17 +421,20 @@ export const pt: Dictionary = {
     cyan: "Ciano",
     violet: "Violeta",
     red: "Vermelho",
-    accentSaveFailed: "O navegador recusou guardar a sua cor de destaque, por isso ficou como estava. Liberte espaço e tente novamente.",
+    accentSaveFailed:
+      "O navegador recusou guardar a sua cor de destaque, por isso ficou como estava. Liberte espaço e tente novamente.",
     units: "Unidades",
     weight: "Peso",
     weightUnit: "Unidade de peso",
     distance: "Distância",
     distanceUnit: "Unidade de distância",
-    unitSaveFailed: "O navegador recusou guardar a sua escolha de unidades, por isso ficou como estava. Liberte espaço e tente novamente.",
+    unitSaveFailed:
+      "O navegador recusou guardar a sua escolha de unidades, por isso ficou como estava. Liberte espaço e tente novamente.",
     timers: "Temporizadores",
     restAfterSet: "Descanso após uma série",
     restFor: "Descanso de {name}",
-    timerSaveFailed: "O navegador recusou guardar a sua escolha de temporizador, por isso ficou como estava. Liberte espaço e tente novamente.",
+    timerSaveFailed:
+      "O navegador recusou guardar a sua escolha de temporizador, por isso ficou como estava. Liberte espaço e tente novamente.",
     restAfterHolds: "Descanso após manter",
     restAfterHoldsHint: "Um exercício de manter termina no seu objetivo e descansa. Não o cardio.",
     sound: "Som",
@@ -437,7 +451,8 @@ export const pt: Dictionary = {
     language: "Idioma",
     appLanguage: "Idioma da app",
     languageDevice: "Dispositivo",
-    languageSaveFailed: "O navegador recusou guardar o seu idioma, por isso ficou como estava. Liberte espaço e tente novamente.",
+    languageSaveFailed:
+      "O navegador recusou guardar o seu idioma, por isso ficou como estava. Liberte espaço e tente novamente.",
     data: "Dados",
     onThisDevice: "Neste dispositivo",
     export: "Exportar",
@@ -446,7 +461,8 @@ export const pt: Dictionary = {
     deleteAll: "Eliminar todos os dados",
     deleteKicker: "Eliminar para sempre",
     deleteTitle: "Eliminar todos os dados?",
-    deleteText: "{what} são eliminados deste dispositivo e não podem ser recuperados. A sua cor de destaque, unidades e definições de temporizador mantêm-se.",
+    deleteText:
+      "{what} são eliminados deste dispositivo e não podem ser recuperados. A sua cor de destaque, unidades e definições de temporizador mantêm-se.",
     exportFirst: "Exporte primeiro uma cópia de segurança",
     deleteConfirm: "Eliminar tudo",
     aboutHint: "Os dados ficam neste dispositivo",
@@ -472,7 +488,8 @@ export const pt: Dictionary = {
     found: "{counts} encontrados",
     foundSkipped: "{found}. Ignorado: {rows}; falta uma coluna, um campo ou uma unidade, ou não é reconhecido.",
     nothingFound: "Não foram encontrados planos nem sessões neste ficheiro.",
-    nothingFoundSkipped: "Não foram encontrados planos nem sessões. Ignorado: {rows}; falta uma coluna, um campo ou uma unidade, ou não é reconhecido.",
+    nothingFoundSkipped:
+      "Não foram encontrados planos nem sessões. Ignorado: {rows}; falta uma coluna, um campo ou uma unidade, ou não é reconhecido.",
     nothingNew: "Nada de novo: todos os planos e sessões já cá estavam.",
     added: "Acrescentados {counts}.",
     addedWithSkipped: "{added} {skipped}",

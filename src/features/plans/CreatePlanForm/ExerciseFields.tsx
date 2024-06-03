@@ -38,7 +38,9 @@ export function ExerciseFields({ exercise, number, invalid, onChange, onRemove }
   return (
     <div className={`exerciseCard${invalid ? " exerciseCard--error" : ""}`}>
       <div className="exerciseCardHead">
-        <span className="exerciseNumber" aria-hidden="true">{number}</span>
+        <span className="exerciseNumber" aria-hidden="true">
+          {number}
+        </span>
         <input
           className="exerciseNameInput"
           aria-label={fill(d.exerciseNameAria, { n: number })}
@@ -50,27 +52,53 @@ export function ExerciseFields({ exercise, number, invalid, onChange, onRemove }
           onChange={(e) => set({ name: e.target.value })}
         />
       </div>
-      {invalid && <p id={errorId} className="exerciseError exerciseCardError"><Icon name="warning" />{exerciseNameError()}</p>}
+      {invalid && (
+        <p id={errorId} className="exerciseError exerciseCardError">
+          <Icon name="warning" />
+          {exerciseNameError()}
+        </p>
+      )}
 
       <div className="exerciseGroup">
-        <span className="exerciseGroupLabel" aria-hidden="true">{d.category}</span>
-        <SegmentedControl label={d.category} options={categoryOptions()} value={meta.category}
-          onChange={(c) => onChange(withCategory(exercise, c))} />
+        <span className="exerciseGroupLabel" aria-hidden="true">
+          {d.category}
+        </span>
+        <SegmentedControl
+          label={d.category}
+          options={categoryOptions()}
+          value={meta.category}
+          onChange={(c) => onChange(withCategory(exercise, c))}
+        />
       </div>
 
       <div className="exercisePair">
-        <Select label={d.muscleGroup} value={exercise.muscleGroup} options={MUSCLE_GROUPS} display={muscleLabel}
-          onChange={(g) => set({ muscleGroup: g })} />
+        <Select
+          label={d.muscleGroup}
+          value={exercise.muscleGroup}
+          options={MUSCLE_GROUPS}
+          display={muscleLabel}
+          onChange={(g) => set({ muscleGroup: g })}
+        />
         <div className="exerciseGroup">
-          <span className="exerciseGroupLabel" aria-hidden="true">{d.measuredIn}</span>
-          <SegmentedControl label={d.measuredIn} tone="accent" options={trackingOptions()} value={meta.trackingType}
-            onChange={(t) => set({ trackingType: t })} />
+          <span className="exerciseGroupLabel" aria-hidden="true">
+            {d.measuredIn}
+          </span>
+          <SegmentedControl
+            label={d.measuredIn}
+            tone="accent"
+            options={trackingOptions()}
+            value={meta.trackingType}
+            onChange={(t) => set({ trackingType: t })}
+          />
         </div>
       </div>
 
       <ExerciseTracking meta={meta} set={set} />
 
-      <button type="button" className="exerciseRemove" aria-label={fill(d.removeAria, { n: number })}
+      <button
+        type="button"
+        className="exerciseRemove"
+        aria-label={fill(d.removeAria, { n: number })}
         onClick={(e) => {
           foldAway(e.currentTarget.closest("li"));
           onRemove();

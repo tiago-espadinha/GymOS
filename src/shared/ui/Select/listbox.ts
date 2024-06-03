@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent } from "react";
 
 /** One Tab stop (the selected option); Up/Down/Home/End move between options, Enter or Space picks one. */
 export function moveListboxFocus(e: KeyboardEvent<HTMLDivElement>) {

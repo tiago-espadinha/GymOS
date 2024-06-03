@@ -1,7 +1,7 @@
-import { getDictionary } from '@/i18n/lang';
-import { useId, type ReactNode } from 'react';
-import { Button } from '@/shared/ui/Button';
-import './EmptyState.css';
+import { getDictionary } from "@/i18n/lang";
+import { useId, type ReactNode } from "react";
+import { Button } from "@/shared/ui/Button";
+import "./EmptyState.css";
 
 interface EmptyStateProps {
   /** Short label above the title; hidden from screen readers, which get the tab's h1. */

@@ -9,14 +9,7 @@ interface SearchProps {
   children: React.ReactNode;
 }
 
-export function Search({ 
-  value, 
-  onChange, 
-  onFocus, 
-  placeholder, 
-  isOpen, 
-  children 
-}: SearchProps) {
+export function Search({ value, onChange, onFocus, placeholder, isOpen, children }: SearchProps) {
   return (
     <div className="searchableSelect">
       <input
@@ -29,11 +22,7 @@ export function Search({
         }}
         onFocus={onFocus}
       />
-      {isOpen && (
-        <div className="searchSelectDropdown">
-          {children}
-        </div>
-      )}
+      {isOpen && <div className="searchSelectDropdown">{children}</div>}
     </div>
   );
 }

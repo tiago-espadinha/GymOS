@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { ExerciseLog, Set } from "./types";
-import { NO_VALUES, currentExerciseId, currentSetNumber, exerciseStats, exerciseSummary, lastTimeValue, lastValues, rowSubtitle, sessionTotals } from "./sessionList";
+import {
+  NO_VALUES,
+  currentExerciseId,
+  currentSetNumber,
+  exerciseStats,
+  exerciseSummary,
+  lastTimeValue,
+  lastValues,
+  rowSubtitle,
+  sessionTotals,
+} from "./sessionList";
 
 const set = (over: Partial<Set> = {}): Set => ({ id: Math.random().toString(), weight: "", reps: "", ...over });
 
@@ -98,7 +108,10 @@ describe("exerciseSummary", () => {
 
 describe("currentSetNumber", () => {
   it("is the first set with nothing logged", () => {
-    expect(currentSetNumber(exercise([set({ weight: "60", reps: "8" }), set(), set()]))).toEqual({ number: 2, total: 3 });
+    expect(currentSetNumber(exercise([set({ weight: "60", reps: "8" }), set(), set()]))).toEqual({
+      number: 2,
+      total: 3,
+    });
   });
 
   it("is a virtual next set once every set is logged", () => {

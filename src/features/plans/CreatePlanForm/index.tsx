@@ -76,34 +76,59 @@ export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePl
   };
 
   return (
-    <form ref={formRef} className="createPlanForm" aria-labelledby="createPlanFormTitle" noValidate
+    <form
+      ref={formRef}
+      className="createPlanForm"
+      aria-labelledby="createPlanFormTitle"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         save();
       }}
     >
       <header className="createPlanFormHeader">
-        <h1 id="createPlanFormTitle" className="createPlanFormTitle">{plan ? d.editTitle : d.newTitle}</h1>
-        <button type="button" className="createPlanFormCancel" onClick={cancel}>{getDictionary().common.cancel}</button>
+        <h1 id="createPlanFormTitle" className="createPlanFormTitle">
+          {plan ? d.editTitle : d.newTitle}
+        </h1>
+        <button type="button" className="createPlanFormCancel" onClick={cancel}>
+          {getDictionary().common.cancel}
+        </button>
       </header>
 
       <div className="createPlanFormName">
-        <Field label={d.name} name="planName" value={name} onChange={(e) => setName(e.target.value)}
-          placeholder={d.namePlaceholder} error={errors?.name} />
+        <Field
+          label={d.name}
+          name="planName"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={d.namePlaceholder}
+          error={errors?.name}
+        />
       </div>
-      <Field label={d.description} value={desc} onChange={(e) => setDesc(e.target.value)}
-        placeholder={d.descriptionPlaceholder} />
+      <Field
+        label={d.description}
+        value={desc}
+        onChange={(e) => setDesc(e.target.value)}
+        placeholder={d.descriptionPlaceholder}
+      />
 
       <section className="createPlanFormExercises" aria-labelledby="createPlanFormExercisesTitle">
-        <h2 id="createPlanFormExercisesTitle" className="createPlanFormSection">{fill(d.exercisesHeading, { n: exercises.length })}</h2>
+        <h2 id="createPlanFormExercisesTitle" className="createPlanFormSection">
+          {fill(d.exercisesHeading, { n: exercises.length })}
+        </h2>
         <ul className="createPlanFormList" role="list">
           {exercises.map((ex, i) => {
             const invalid = !!errors?.unnamed.includes(ex.id);
             return (
               <li key={ex.id}>
                 {ex.id === openId ? (
-                  <ExerciseFields exercise={ex} number={i + 1} invalid={invalid} onChange={list.update}
-                    onRemove={() => list.remove(ex.id)} />
+                  <ExerciseFields
+                    exercise={ex}
+                    number={i + 1}
+                    invalid={invalid}
+                    onChange={list.update}
+                    onRemove={() => list.remove(ex.id)}
+                  />
                 ) : (
                   <ExerciseSummary exercise={ex} number={i + 1} invalid={invalid} onExpand={() => list.open(ex.id)} />
                 )}
@@ -111,7 +136,12 @@ export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePl
             );
           })}
         </ul>
-        {errors?.exercises && <p className="exerciseError"><Icon name="warning" />{errors.exercises}</p>}
+        {errors?.exercises && (
+          <p className="exerciseError">
+            <Icon name="warning" />
+            {errors.exercises}
+          </p>
+        )}
         <Button kind="secondary" data-add-exercise onClick={list.add}>
           <Icon name="plus" size="md" />
           {d.addExercise}
@@ -120,8 +150,14 @@ export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePl
 
       <div className="createPlanFormBar">
         {removed && (
-          <Toast key={removed.exercise.id} inline message={fill(d.exerciseRemoved, { n: removed.index + 1 })} actionLabel={getDictionary().common.undo}
-            onAction={list.undo} onDismiss={list.clearRemoved} />
+          <Toast
+            key={removed.exercise.id}
+            inline
+            message={fill(d.exerciseRemoved, { n: removed.index + 1 })}
+            actionLabel={getDictionary().common.undo}
+            onAction={list.undo}
+            onDismiss={list.clearRemoved}
+          />
         )}
         {count > 0 && (
           <p role="alert" className="createPlanFormSummary">
@@ -130,19 +166,23 @@ export function CreatePlanForm({ plan, historyNote, onSave, onCancel }: CreatePl
           </p>
         )}
         {/* Keyed on the count, so a refused Try again is announced again. */}
-        {saveFailures > 0 && (
-          <SaveFailedAlert key={saveFailures}>
-            {d.saveFailed}
-          </SaveFailedAlert>
-        )}
+        {saveFailures > 0 && <SaveFailedAlert key={saveFailures}>{d.saveFailed}</SaveFailedAlert>}
         {note && <p className="createPlanFormNote">{note}</p>}
-        <Button kind="primary" type="submit">{saveFailures > 0 ? d.tryAgain : plan ? d.saveChanges : d.savePlan}</Button>
+        <Button kind="primary" type="submit">
+          {saveFailures > 0 ? d.tryAgain : plan ? d.saveChanges : d.savePlan}
+        </Button>
       </div>
 
       {confirmDiscard && plan && (
-        <ConfirmSheet kicker={d.discardKicker} title={d.discardTitle} text={fill(d.discardText, { name: plan.name })}
-          confirmLabel={d.discardConfirm} keepLabel={d.keepEditing} onConfirm={onCancel}
-          onClose={() => setConfirmDiscard(false)} />
+        <ConfirmSheet
+          kicker={d.discardKicker}
+          title={d.discardTitle}
+          text={fill(d.discardText, { name: plan.name })}
+          confirmLabel={d.discardConfirm}
+          keepLabel={d.keepEditing}
+          onConfirm={onCancel}
+          onClose={() => setConfirmDiscard(false)}
+        />
       )}
     </form>
   );

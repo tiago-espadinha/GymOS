@@ -7,7 +7,7 @@ GymOS is a frontend-only single-page app. A React tree holds plans and logged se
 - Language and framework: TypeScript, React 19
 - Build tool: Vite, with `tsc -b` for type checking
 - Charts: Recharts
-- Runtime: a modern browser; Node.js 22.13+ (22.x) or 24+ for development (the floor set by Vitest, ESLint and axe-core)
+- Runtime: a modern browser; Node.js 22.13+ (22.x) or 24+ for development (the floor set by Vitest and axe-core)
 - Package manager: npm (`package-lock.json` is committed)
 - Entry points: `index.html` loads `src/main.tsx`, which renders `src/app/App.tsx`, which renders `src/app/AppShell.tsx`
 
@@ -100,6 +100,6 @@ There are no environment variables (`.env.example` declares none) and no runtime
 - Unit: Vitest, colocated as `src/**/*.test.ts` (and `scripts/**`). It covers storage, unit conversion and rounding, CSV parsing and export, import merging and its summary, session and set models, the active session, stats series, metrics and personal records, rest timer rules, clock formatting, the hold phase, plan building, editing (in place, renames carried into past sessions), archive, restore and delete, dates, and the shared controls' sizing and colour rules. `build/serviceWorker.test.ts` checks the worker's precache list and cache name against a real build. Run `npm test`.
 - End to end: Playwright in `tests/e2e/`, against the built app on port 4173 (set `E2E_PORT` to use another) in a Pixel 7 mobile Chromium profile; the date picker, timer wave, picker scroll and edit session specs also run in an iPhone 13 WebKit profile. There is one spec per area: plans and new plan, Log home and its session history, the session date picker, the session list and set logging, rest timers and their cleanup, timed sets, offline reload through the service worker, finish and save, save failures, Stats (`progress*.spec.ts`) and its empty states, Settings and its Data section, the app shell and its tablet and wide layouts, fonts, shared controls (44 px hit areas, and each button role by computed style), a smoke load of the four tabs and a Spanish and Portuguese walk with fit checks. `session-journey.spec.ts` runs a whole session from Log home to Recent. Run `npm run test:e2e`.
 - Accessibility: axe (WCAG 2.1 A and AA) runs inside those specs on each screen and its main states, and `accessibility.spec.ts` adds the four tabs, the plan sheets and the new-plan form. `npm run test:e2e` runs all of it; `npx playwright test accessibility` runs only that file.
-- Lint and types: `npm run lint` and `npx tsc -b`.
+- Lint, format and types: `npm run lint` (oxlint), `npm run format:check` (oxfmt) and `npx tsc -b`.
 - Continuous integration: none configured.
 - Not automated: browsers other than Chromium (except those WebKit specs), iOS Safari itself, real devices, sound and vibration cues, how the motion looks and feels, and install to a home screen.

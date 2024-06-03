@@ -1,7 +1,7 @@
-import { useId, useState } from 'react';
-import { ListboxSheet } from '@/shared/ui/ListboxSheet';
-import { Icon } from '@/shared/ui/Icon';
-import './Select.css';
+import { useId, useState } from "react";
+import { ListboxSheet } from "@/shared/ui/ListboxSheet";
+import { Icon } from "@/shared/ui/Icon";
+import "./Select.css";
 
 interface SelectProps {
   /** Visible label over the field; also titles the sheet. */
@@ -27,7 +27,9 @@ export function Select({ label, value, options, display = (o) => o, onChange }: 
 
   return (
     <div className="select">
-      <span id={labelId} className="select__label">{label}</span>
+      <span id={labelId} className="select__label">
+        {label}
+      </span>
       <button
         type="button"
         className="select__button"
@@ -36,7 +38,9 @@ export function Select({ label, value, options, display = (o) => o, onChange }: 
         aria-labelledby={`${labelId} ${valueId}`}
         onClick={() => setOpen(true)}
       >
-        <span id={valueId} className="select__value">{display(value)}</span>
+        <span id={valueId} className="select__value">
+          {display(value)}
+        </span>
         <Icon name="chevron-down" className="select__chevron" />
       </button>
 

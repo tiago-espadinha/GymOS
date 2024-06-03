@@ -31,7 +31,18 @@ const itemId = (exerciseId: string) => `sessionItem-${exerciseId}`;
 const titleId = (exerciseId: string) => `exerciseTitle-${exerciseId}`;
 
 // The list of exercises, or one exercise as a full screen.
-export function SessionList({ planName, exercises, onChangeExercise, sessions, editingId, header, actions, finish, openId, onOpen }: SessionListProps) {
+export function SessionList({
+  planName,
+  exercises,
+  onChangeExercise,
+  sessions,
+  editingId,
+  header,
+  actions,
+  finish,
+  openId,
+  onOpen,
+}: SessionListProps) {
   const names = exercises.map((ex) => ex.name).join("\n");
   const units = useUnitPrefs();
   // Keyed by name, which only changes with the plan, not on every logged set.
@@ -44,7 +55,8 @@ export function SessionList({ planName, exercises, onChangeExercise, sessions, e
   // The ticks as the list left them, so sets logged on an exercise's screen fill in when the list returns.
   const [seenDone, setSeenDone] = useState<Record<string, number>>({});
   const open = (id: string | null) => {
-    if (openId === null && id !== null) setSeenDone(Object.fromEntries(exercises.map((ex) => [ex.id, exerciseStats(ex).done])));
+    if (openId === null && id !== null)
+      setSeenDone(Object.fromEntries(exercises.map((ex) => [ex.id, exerciseStats(ex).done])));
     onOpen(id);
   };
 
