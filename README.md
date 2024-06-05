@@ -59,6 +59,7 @@ npm run dev
 | `npm run build` | Type-check and build static files into `dist/` |
 | `npm run preview` | Serve the built app |
 | `npm run lint` | oxlint |
+| `npm run check` | oxlint plus the oxfmt format check, as the quality gate runs it |
 | `npm run format` | Format the code with oxfmt (`npm run format:check` only checks) |
 | `npx tsc -b` | Type-check only |
 | `npm test` | Unit tests (Vitest) |
