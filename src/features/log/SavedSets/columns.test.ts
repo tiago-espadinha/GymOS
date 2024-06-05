@@ -3,7 +3,13 @@ import type { ExerciseLog } from "@/domain/types";
 import { copySet, setColumns } from "./columns";
 
 const units = { weight: "kg", distance: "km" } as const;
-const exercise = (extra: Partial<ExerciseLog>): ExerciseLog => ({ id: "e", name: "x", muscleGroup: "Core", sets: [], ...extra });
+const exercise = (extra: Partial<ExerciseLog>): ExerciseLog => ({
+  id: "e",
+  name: "x",
+  muscleGroup: "Core",
+  sets: [],
+  ...extra,
+});
 const keys = (extra: Partial<ExerciseLog>) => setColumns(exercise(extra), units).map((c) => c.key);
 
 describe("saved set columns", () => {

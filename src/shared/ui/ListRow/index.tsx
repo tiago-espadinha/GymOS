@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import './ListRow.css';
+import type { ReactNode } from "react";
+import "./ListRow.css";
 
 interface ListRowProps {
   /** A position shown in a leading column, e.g. the exercise's place in the session. */
@@ -15,7 +15,7 @@ interface ListRowProps {
 }
 
 export function ListRow({ number, title, subtitle, trailing, current, onClick }: ListRowProps) {
-  const className = `list-row${subtitle || current ? ' list-row--tall' : ''}${current ? ' list-row--current' : ''}${onClick ? ' list-row--button' : ''}`;
+  const className = `list-row${subtitle || current ? " list-row--tall" : ""}${current ? " list-row--current" : ""}${onClick ? " list-row--button" : ""}`;
   const content = (
     <>
       {/* Hidden from the accessible name, which starts with the title. */}
@@ -34,19 +34,14 @@ export function ListRow({ number, title, subtitle, trailing, current, onClick }:
 
   if (onClick) {
     return (
-      <button
-        type="button"
-        className={className}
-        aria-current={current ? 'true' : undefined}
-        onClick={onClick}
-      >
+      <button type="button" className={className} aria-current={current ? "true" : undefined} onClick={onClick}>
         {content}
       </button>
     );
   }
 
   return (
-    <div aria-current={current ? 'true' : undefined} className={className}>
+    <div aria-current={current ? "true" : undefined} className={className}>
       {content}
     </div>
   );

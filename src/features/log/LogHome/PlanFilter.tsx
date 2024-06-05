@@ -51,9 +51,7 @@ export function PlanFilter({ plans, total, value, onChange }: PlanFilterProps) {
         onClick={() => setOpen(true)}
       >
         <Icon name="filter" size="md" />
-        {active && (
-          <span className="logHomeFilterName">{active.name}</span>
-        )}
+        {active && <span className="logHomeFilterName">{active.name}</span>}
       </button>
       {open && (
         <ListboxSheet

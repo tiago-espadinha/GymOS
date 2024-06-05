@@ -17,11 +17,21 @@ export function PlanCard({ plan, onOpen, onStart, onMore }: PlanCardProps) {
   const d = getDictionary();
   return (
     <li className="planRow">
-      <button type="button" className="planRow__text planRow__open" data-plan-open={plan.id} onClick={() => onOpen(plan)}>
+      <button
+        type="button"
+        className="planRow__text planRow__open"
+        data-plan-open={plan.id}
+        onClick={() => onOpen(plan)}
+      >
         <span className="planRow__name">{plan.name}</span>
         <span className="planRow__meta">{planSummary(plan)}</span>
       </button>
-      <Button kind="pill" tone="accent" onClick={() => onStart(plan)} aria-label={fill(d.plans.startAria, { name: plan.name })}>
+      <Button
+        kind="pill"
+        tone="accent"
+        onClick={() => onStart(plan)}
+        aria-label={fill(d.plans.startAria, { name: plan.name })}
+      >
         {d.common.start}
       </Button>
       <IconButton

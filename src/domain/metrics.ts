@@ -67,9 +67,7 @@ export function resolveBranch(meta: ExerciseMeta): MetricBranch {
 }
 
 export function availableMetrics(branch: MetricBranch): MetricKind[] {
-  return branch === "strength"
-    ? ["average", "peak", "total", "e1rm"]
-    : ["average", "peak", "total"];
+  return branch === "strength" ? ["average", "peak", "total", "e1rm"] : ["average", "peak", "total"];
 }
 
 // Every branch defaults to "average" - it's the most representative single
@@ -163,7 +161,9 @@ export function formatMetricNumber(value: number, meta: ExerciseMeta, metric: Me
   const branch = resolveBranch(meta);
   if (branch === "strength") {
     const kg = weightLabel(meta.weightUnit);
-    return metric === "average" ? `${localDecimal(value.toFixed(1))} ${perRep(kg)}` : `${localDecimal(value.toFixed(1))} ${kg}`;
+    return metric === "average"
+      ? `${localDecimal(value.toFixed(1))} ${perRep(kg)}`
+      : `${localDecimal(value.toFixed(1))} ${kg}`;
   }
   if (branch === "reps") {
     return `${localDecimal(value.toFixed(1))} ${getDictionary().metrics.reps}`;
@@ -178,11 +178,7 @@ export function formatMetricNumber(value: number, meta: ExerciseMeta, metric: Me
  * Computes a single Average/Peak/Total/e1RM value + display label for one
  * session's worth of sets. Returns null if there's nothing valid to show.
  */
-export function computeMetric(
-  sets: Set[],
-  meta: ExerciseMeta,
-  metric: MetricKind,
-): MetricResult | null {
+export function computeMetric(sets: Set[], meta: ExerciseMeta, metric: MetricKind): MetricResult | null {
   const branch = resolveBranch(meta);
   const higherIsBetter = higherIsBetterFor(branch, metric, meta.timeGoal);
   const kg = weightLabel(meta.weightUnit);
@@ -225,9 +221,7 @@ export function computeMetric(
     const totalReps = valid.reduce((sum, s) => sum + num(s.reps), 0);
     const average = totalReps / valid.length;
     const weighted = valid.filter((s) => num(s.weight) > 0);
-    const avgWeight = weighted.length
-      ? weighted.reduce((sum, s) => sum + num(s.weight), 0) / weighted.length
-      : 0;
+    const avgWeight = weighted.length ? weighted.reduce((sum, s) => sum + num(s.weight), 0) / weighted.length : 0;
     const peakSet = pickBestRepsSet(valid);
     const peakReps = peakSet ? num(peakSet.reps) : 0;
     const peakWeight = peakSet ? num(peakSet.weight) : 0;
@@ -254,9 +248,7 @@ export function computeMetric(
     const totalSec = valid.reduce((sum, s) => sum + num(s.duration), 0);
     const averageSec = totalSec / valid.length;
     const weighted = valid.filter((s) => num(s.weight) > 0);
-    const avgWeight = weighted.length
-      ? weighted.reduce((sum, s) => sum + num(s.weight), 0) / weighted.length
-      : 0;
+    const avgWeight = weighted.length ? weighted.reduce((sum, s) => sum + num(s.weight), 0) / weighted.length : 0;
     const peakSet = pickBestTimeSet(valid, meta.timeGoal);
     const peakSec = peakSet ? num(peakSet.duration) : 0;
     const peakWeight = peakSet ? num(peakSet.weight) : 0;

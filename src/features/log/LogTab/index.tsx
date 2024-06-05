@@ -4,13 +4,7 @@ import { fill } from "@/i18n/dictionary";
 import { Icon, IconButton, Button } from "@/shared/ui";
 import { today, formatDateMeta } from "@/shared/lib/date";
 import { ExerciseLog, TrainingPlan, WorkoutSession } from "@/domain/types";
-import {
-  ActiveSession,
-  fromPlan,
-  fromSaved,
-  hasLoggedSets,
-  toWorkoutSession,
-} from "@/domain/activeSession";
+import { ActiveSession, fromPlan, fromSaved, hasLoggedSets, toWorkoutSession } from "@/domain/activeSession";
 import { generateId } from "@/shared/lib/id";
 import { stopTimers } from "@/shared/hooks/useTimer";
 import { exportToCSV } from "@/data/csv";
@@ -171,7 +165,9 @@ export function LogTab({
       )}
 
       <div role="status" className="visuallyHidden">
-        {justSaved ? fill(justSaved.updated ? d.sessionUpdated : d.sessionSaved, { plan: justSaved.planName }) : deleted}
+        {justSaved
+          ? fill(justSaved.updated ? d.sessionUpdated : d.sessionSaved, { plan: justSaved.planName })
+          : deleted}
       </div>
 
       {session && actionsOpen && (
@@ -229,7 +225,8 @@ export function LogTab({
                       aria-haspopup="dialog"
                       onClick={() => setActionsOpen(true)}
                     />
-                    <Button kind="pill"
+                    <Button
+                      kind="pill"
                       id={FINISH_ID}
                       tone={allDone ? "white" : "outline-white"}
                       onClick={openDone}
@@ -264,7 +261,12 @@ export function LogTab({
               onDateChange={setHomeDate}
               onStart={startPlan}
               onEdit={startEdit}
-              justSaved={justSaved && { id: justSaved.id, label: justSaved.updated ? getDictionary().logHome.justUpdated : getDictionary().logHome.justSaved }}
+              justSaved={
+                justSaved && {
+                  id: justSaved.id,
+                  label: justSaved.updated ? getDictionary().logHome.justUpdated : getDictionary().logHome.justSaved,
+                }
+              }
               onNewPlan={onNewPlan}
               onImport={onImport}
             />

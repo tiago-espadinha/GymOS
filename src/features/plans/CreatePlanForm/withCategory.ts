@@ -1,8 +1,4 @@
-import {
-  DEFAULT_TRACKING_TYPE,
-  DEFAULT_TRACK_WEIGHT,
-  DEFAULT_TRACK_DISTANCE,
-} from "@/domain/exerciseTypes";
+import { DEFAULT_TRACKING_TYPE, DEFAULT_TRACK_WEIGHT, DEFAULT_TRACK_DISTANCE } from "@/domain/exerciseTypes";
 import { Exercise, ExerciseCategory } from "@/domain/types";
 
 export function withCategory(exercise: Exercise, category: ExerciseCategory): Exercise {

@@ -38,7 +38,9 @@ describe("translations", () => {
     it(`${lang} has the same keys and placeholders as English`, () => {
       const own = leaves(getDictionary(lang));
       expect(own.map(([path]) => path)).toEqual(english.map(([path]) => path));
-      own.forEach(([path, text], i) => expect(placeholders(text), `${lang} ${path}`).toEqual(placeholders(english[i][1])));
+      own.forEach(([path, text], i) =>
+        expect(placeholders(text), `${lang} ${path}`).toEqual(placeholders(english[i][1])),
+      );
     });
     it(`${lang} keeps the leading and trailing spaces English relies on`, () => {
       const own = leaves(getDictionary(lang));

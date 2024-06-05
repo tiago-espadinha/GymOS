@@ -74,7 +74,9 @@ export function setFromDisplay(edited: Set, original: Set, prefs: UnitPreference
   };
   if (edited.distance !== undefined) {
     result.distance =
-      edited.distance === shown.distance ? original.distance : storedDistance(edited.distance, prefs.distance, storedUnit);
+      edited.distance === shown.distance
+        ? original.distance
+        : storedDistance(edited.distance, prefs.distance, storedUnit);
   }
   return result;
 }

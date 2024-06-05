@@ -19,7 +19,14 @@ beforeEach(() => {
 
 describe("loadLang", () => {
   it("follows the device: es-* gives Spanish, pt-* Portuguese, anything else English", () => {
-    const expected = [[["es-MX"], "es"], [["pt-BR"], "pt"], [["pt-PT"], "pt"], [["fr-FR"], "en"], [["en-US"], "en"], [[], "en"]] as const;
+    const expected = [
+      [["es-MX"], "es"],
+      [["pt-BR"], "pt"],
+      [["pt-PT"], "pt"],
+      [["fr-FR"], "en"],
+      [["en-US"], "en"],
+      [[], "en"],
+    ] as const;
     for (const [langs, lang] of expected) {
       setDevice([...langs]);
       expect(loadLang()).toBe(lang);
@@ -61,7 +68,12 @@ describe("saveLangChoice", () => {
     expect(loadLang()).toBe("en");
   });
   it("reports a refused write and leaves the language alone", () => {
-    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => { throw new Error("full"); } });
+    vi.stubGlobal("localStorage", {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("full");
+      },
+    });
     expect(saveLangChoice("en")).toBe(false);
     expect(root.lang).toBe("");
   });

@@ -12,7 +12,10 @@ export const es: Dictionary = {
     row: { one: "fila", other: "filas" },
     personalRecord: { one: "{n} récord personal", other: "{n} récords personales" },
     stagnationPoint: { one: "{n} punto de estancamiento", other: "{n} puntos de estancamiento" },
-    sessionAlreadyHere: { one: "Se omitió {n} sesión que ya estaba aquí.", other: "Se omitieron {n} sesiones que ya estaban aquí." },
+    sessionAlreadyHere: {
+      one: "Se omitió {n} sesión que ya estaba aquí.",
+      other: "Se omitieron {n} sesiones que ya estaban aquí.",
+    },
     thingToFix: { one: "{n} cosa por corregir antes de guardar", other: "{n} cosas por corregir antes de guardar" },
   },
   common: {
@@ -95,7 +98,8 @@ export const es: Dictionary = {
     exercisesHeading: "Ejercicios · {n}",
     addExercise: "Añadir ejercicio",
     exerciseRemoved: "Ejercicio {n} eliminado",
-    saveFailed: "Este navegador no quiso guardar el plan: el almacenamiento está lleno o bloqueado. Tu plan sigue en esta pantalla. Inténtalo de nuevo.",
+    saveFailed:
+      "Este navegador no quiso guardar el plan: el almacenamiento está lleno o bloqueado. Tu plan sigue en esta pantalla. Inténtalo de nuevo.",
     tryAgain: "Reintentar",
     saveChanges: "Guardar cambios",
     savePlan: "Guardar plan",
@@ -284,7 +288,8 @@ export const es: Dictionary = {
     editingDot: "Editando ·",
     sessionDate: "Fecha de la sesión: ",
     done: "Hecho",
-    saveFailed: "Este navegador no quiso guardar la sesión: el almacenamiento está lleno o bloqueado. Tus series siguen en esta pantalla. Inténtalo de nuevo o descárgalas para no perder nada.",
+    saveFailed:
+      "Este navegador no quiso guardar la sesión: el almacenamiento está lleno o bloqueado. Tus series siguen en esta pantalla. Inténtalo de nuevo o descárgalas para no perder nada.",
     notes: "Notas · opcional",
     notesPlaceholder: "¿Cómo fue? ¿Algún récord o contratiempo?",
     moved: "{unit} movidos",
@@ -338,7 +343,8 @@ export const es: Dictionary = {
       "Peso por repetición en la sesión: todo lo que levantaste (peso × repeticiones, todas las series) dividido entre tus repeticiones totales.",
     strengthPeak: "Tu mejor serie de la sesión, ordenada por peso × repeticiones; el gráfico muestra su peso.",
     strengthTotal: "Volumen: peso × repeticiones sumado en todas las series de la sesión.",
-    strengthE1rm: "Una repetición máxima estimada a partir de tu mejor serie de cada sesión (Epley: peso × (1 + repeticiones ÷ 30)).",
+    strengthE1rm:
+      "Una repetición máxima estimada a partir de tu mejor serie de cada sesión (Epley: peso × (1 + repeticiones ÷ 30)).",
     repsAverage: "Repeticiones por serie en la sesión.",
     repsPeak: "Más repeticiones en una serie.",
     repsTotal: "Todas las repeticiones de la sesión sumadas.",
@@ -353,8 +359,10 @@ export const es: Dictionary = {
   stats: {
     title: "Estadísticas",
     emptyTitle: "Aún no hay estadísticas",
-    emptyWithPlans: "Registra tu primera sesión y aquí verás la última marca, la mejor y la tendencia de cada ejercicio.",
-    emptyNoPlans: "Registra unas cuantas sesiones y aquí verás la última marca, la mejor y la tendencia de cada ejercicio.",
+    emptyWithPlans:
+      "Registra tu primera sesión y aquí verás la última marca, la mejor y la tendencia de cada ejercicio.",
+    emptyNoPlans:
+      "Registra unas cuantas sesiones y aquí verás la última marca, la mejor y la tendencia de cada ejercicio.",
     goToLog: "Ir a Registro",
     newPlan: "Nuevo plan",
     last: "Última",
@@ -364,7 +372,10 @@ export const es: Dictionary = {
     down: "Baja {amount}",
     beatsPrevious: "{gain} sobre tu mejor marca anterior ({figure}, {date}).",
     nothingLoggedTitle: "Aún no hay registros",
-    inPlans: { one: "{name} está en {n} plan pero no tiene series guardadas.", other: "{name} está en {n} planes pero no tiene series guardadas." },
+    inPlans: {
+      one: "{name} está en {n} plan pero no tiene series guardadas.",
+      other: "{name} está en {n} planes pero no tiene series guardadas.",
+    },
     noSavedSets: "{name} no tiene series guardadas.",
     nothingLoggedHint: "Regístralo en una sesión y aquí verás tu última marca, la mejor y la tendencia.",
     metric: "Métrica",
@@ -410,17 +421,20 @@ export const es: Dictionary = {
     cyan: "Cian",
     violet: "Violeta",
     red: "Rojo",
-    accentSaveFailed: "El navegador no quiso guardar tu acento, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
+    accentSaveFailed:
+      "El navegador no quiso guardar tu acento, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
     units: "Unidades",
     weight: "Peso",
     weightUnit: "Unidad de peso",
     distance: "Distancia",
     distanceUnit: "Unidad de distancia",
-    unitSaveFailed: "El navegador no quiso guardar tu elección de unidades, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
+    unitSaveFailed:
+      "El navegador no quiso guardar tu elección de unidades, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
     timers: "Temporizadores",
     restAfterSet: "Descanso tras una serie",
     restFor: "Descanso de {name}",
-    timerSaveFailed: "El navegador no quiso guardar tu elección de temporizador, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
+    timerSaveFailed:
+      "El navegador no quiso guardar tu elección de temporizador, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
     restAfterHolds: "Descanso tras mantener",
     restAfterHoldsHint: "Un ejercicio de mantener termina en su objetivo y descansa. No el cardio.",
     sound: "Sonido",
@@ -437,7 +451,8 @@ export const es: Dictionary = {
     language: "Idioma",
     appLanguage: "Idioma de la app",
     languageDevice: "Dispositivo",
-    languageSaveFailed: "El navegador no quiso guardar tu idioma, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
+    languageSaveFailed:
+      "El navegador no quiso guardar tu idioma, así que se dejó como estaba. Libera espacio e inténtalo de nuevo.",
     data: "Datos",
     onThisDevice: "En este dispositivo",
     export: "Exportar",
@@ -446,7 +461,8 @@ export const es: Dictionary = {
     deleteAll: "Eliminar todos los datos",
     deleteKicker: "Eliminar para siempre",
     deleteTitle: "¿Eliminar todos los datos?",
-    deleteText: "{what} se eliminan de este dispositivo y no se pueden recuperar. Tu acento, unidades y ajustes de temporizador se conservan.",
+    deleteText:
+      "{what} se eliminan de este dispositivo y no se pueden recuperar. Tu acento, unidades y ajustes de temporizador se conservan.",
     exportFirst: "Exporta antes una copia de seguridad",
     deleteConfirm: "Eliminar todo",
     aboutHint: "Los datos se quedan en este dispositivo",
@@ -472,7 +488,8 @@ export const es: Dictionary = {
     found: "{counts} encontrados",
     foundSkipped: "{found}. Omitido: {rows}; falta una columna, un campo o una unidad, o no se reconoce.",
     nothingFound: "No se encontraron planes ni sesiones en este archivo.",
-    nothingFoundSkipped: "No se encontraron planes ni sesiones. Omitido: {rows}; falta una columna, un campo o una unidad, o no se reconoce.",
+    nothingFoundSkipped:
+      "No se encontraron planes ni sesiones. Omitido: {rows}; falta una columna, un campo o una unidad, o no se reconoce.",
     nothingNew: "Nada nuevo: todos los planes y sesiones ya estaban aquí.",
     added: "Se añadieron {counts}.",
     addedWithSkipped: "{added} {skipped}",

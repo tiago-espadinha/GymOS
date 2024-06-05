@@ -135,7 +135,9 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
     const root = rootRef.current;
     if (editingIndex !== null) root?.querySelector<HTMLInputElement>(".setSteppers input")?.focus();
     else if (editedIndex.current !== null) {
-      const edit = root?.querySelector<HTMLElement>(`[aria-label="${fill(getDictionary().logSets.editSetAria, { n: editedIndex.current + 1 })}"]`);
+      const edit = root?.querySelector<HTMLElement>(
+        `[aria-label="${fill(getDictionary().logSets.editSetAria, { n: editedIndex.current + 1 })}"]`,
+      );
       // With a rest running the table steps aside, so the title takes focus.
       (edit ?? root?.querySelector<HTMLElement>(".setsTable") ?? document.getElementById(titleId))?.focus();
     }
@@ -147,7 +149,8 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
     : rest
       ? fill(L.nextSetOf, { n: number, total })
       : fill(L.setOf, { n: number, total });
-  const startEdit = (i: number) => setEditing({ index: i, draft: setToDisplay(exercise.sets[i], units, meta.distanceUnit) });
+  const startEdit = (i: number) =>
+    setEditing({ index: i, draft: setToDisplay(exercise.sets[i], units, meta.distanceUnit) });
   const editingRow = editing && editedSet && { index: editing.index, label: format(editedSet) };
   // A timed set needs a time; a distance alone is not a set.
   const canSave = editing !== null && (timed ? Number(editing.draft.duration) > 0 : isLoggedSet(editing.draft));
@@ -227,7 +230,13 @@ export function ExerciseLogger({ exercise, onChange, history, titleId, header, f
             <SetSteppers draft={draft} onChange={setDraft} trackWeight={meta.trackWeight} />
             {/* Only End rest moves on from a rest; the steppers stay to set up the next set. */}
             {!rest && (
-              <Button kind="primary" tone="accent" onClick={setDone} disabled={!isLoggedSet(draftSet(draft))} data-set-done>
+              <Button
+                kind="primary"
+                tone="accent"
+                onClick={setDone}
+                disabled={!isLoggedSet(draftSet(draft))}
+                data-set-done
+              >
                 {L.setDone}
               </Button>
             )}

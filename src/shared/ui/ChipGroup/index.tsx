@@ -1,4 +1,4 @@
-import './ChipGroup.css';
+import "./ChipGroup.css";
 
 interface ChipGroupProps<T extends string> {
   label: string;
@@ -7,12 +7,7 @@ interface ChipGroupProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-export function ChipGroup<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: ChipGroupProps<T>) {
+export function ChipGroup<T extends string>({ label, options, value, onChange }: ChipGroupProps<T>) {
   return (
     <div role="group" aria-label={label} className="chip-group">
       {options.map((option) => (

@@ -1,14 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { leaveSheet } from './leave';
-import './Sheet.css';
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { leaveSheet } from "./leave";
+import "./Sheet.css";
 
 interface SheetProps {
   /** id of the heading that names the sheet. */
   labelledBy: string;
   describedBy?: string;
   /** alertdialog for a confirmation that needs an answer. */
-  role?: 'dialog' | 'alertdialog';
+  role?: "dialog" | "alertdialog";
   /** Escape, Cancel or a tap outside the sheet. */
   onClose: () => void;
   /** Covers the whole screen, tab bar included, for a long list such as the plan picker. */
@@ -19,7 +19,8 @@ interface SheetProps {
 // Open sheets, so a sheet stacked on another doesn't unlock the page when it closes.
 let openSheets = 0;
 
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /** a is b, or a comes before b in the document (a containing b counts). */
 const atOrBefore = (a: Node, b: Node) =>
@@ -52,7 +53,7 @@ function keepTabInside(sheet: HTMLElement, e: KeyboardEvent<HTMLElement>) {
  * behind doesn't scroll while a sheet is open, even when a swipe runs past the
  * end of the sheet's own content.
  */
-export function Sheet({ labelledBy, describedBy, role = 'dialog', onClose, full, children }: SheetProps) {
+export function Sheet({ labelledBy, describedBy, role = "dialog", onClose, full, children }: SheetProps) {
   const ref = useRef<HTMLElement>(null);
   const close = useRef(onClose);
   useEffect(() => {
@@ -81,9 +82,13 @@ export function Sheet({ labelledBy, describedBy, role = 'dialog', onClose, full,
     }
 
     openSheets += 1;
-    document.documentElement.classList.add('sheetOpen');
+    document.documentElement.classList.add("sheetOpen");
 
-    (sheet.querySelector<HTMLElement>('[data-autofocus]') ?? sheet.querySelector<HTMLElement>(FOCUSABLE) ?? sheet).focus();
+    (
+      sheet.querySelector<HTMLElement>("[data-autofocus]") ??
+      sheet.querySelector<HTMLElement>(FOCUSABLE) ??
+      sheet
+    ).focus();
 
     // Close on the click that ends a press begun outside, not on the press itself: closing
     // early un-inerts the page and the click then lands on the control behind. A sheet made
@@ -102,15 +107,15 @@ export function Sheet({ labelledBy, describedBy, role = 'dialog', onClose, full,
       e.stopPropagation();
       close.current();
     };
-    document.addEventListener('pointerdown', onPointerDown, true);
-    document.addEventListener('click', onClick, true);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("click", onClick, true);
 
     return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true);
-      document.removeEventListener('click', onClick, true);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("click", onClick, true);
       madeInert.forEach((el) => (el.inert = false));
       openSheets -= 1;
-      if (openSheets === 0) document.documentElement.classList.remove('sheetOpen');
+      if (openSheets === 0) document.documentElement.classList.remove("sheetOpen");
       if (opener?.isConnected) opener.focus();
     };
   }, []);
@@ -118,18 +123,18 @@ export function Sheet({ labelledBy, describedBy, role = 'dialog', onClose, full,
   return createPortal(
     <section
       ref={ref}
-      className={full ? 'sheet sheet--full' : 'sheet'}
+      className={full ? "sheet sheet--full" : "sheet"}
       role={role}
       aria-modal="true"
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       tabIndex={-1}
       onKeyDown={(e) => {
-        if (e.key === 'Escape') {
+        if (e.key === "Escape") {
           e.stopPropagation();
           onClose();
         }
-        if (e.key === 'Tab') keepTabInside(e.currentTarget, e);
+        if (e.key === "Tab") keepTabInside(e.currentTarget, e);
       }}
     >
       {children}

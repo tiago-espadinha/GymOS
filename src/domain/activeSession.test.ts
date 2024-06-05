@@ -40,7 +40,10 @@ describe("active session", () => {
   it("starts from a plan with one empty set per exercise", () => {
     const s = fromPlan(plan, "2026-11-17");
     expect(s).toMatchObject({ planId: "p1", planName: "Push", date: "2026-11-17", notes: "" });
-    expect(s.exercises.map((e) => [e.name, e.sets.length])).toEqual([["Bench", 1], ["Dips", 1]]);
+    expect(s.exercises.map((e) => [e.name, e.sets.length])).toEqual([
+      ["Bench", 1],
+      ["Dips", 1],
+    ]);
     expect(hasLoggedSets(s)).toBe(false);
   });
 
@@ -79,8 +82,26 @@ describe("active session", () => {
     ["a string", JSON.stringify("hi")],
     ["missing fields", JSON.stringify({ planId: "p1" })],
     ["bad exercises", JSON.stringify({ planId: "p", planName: "n", date: "d", notes: "", exercises: [{ id: 1 }] })],
-    ["bad sets", JSON.stringify({ planId: "p", planName: "n", date: "d", notes: "", exercises: [{ id: "e", name: "n", sets: [null] }] })],
-    ["a set without weight and reps", JSON.stringify({ planId: "p", planName: "n", date: "d", notes: "", exercises: [{ id: "e", name: "n", sets: [{ id: "s" }] }] })],
+    [
+      "bad sets",
+      JSON.stringify({
+        planId: "p",
+        planName: "n",
+        date: "d",
+        notes: "",
+        exercises: [{ id: "e", name: "n", sets: [null] }],
+      }),
+    ],
+    [
+      "a set without weight and reps",
+      JSON.stringify({
+        planId: "p",
+        planName: "n",
+        date: "d",
+        notes: "",
+        exercises: [{ id: "e", name: "n", sets: [{ id: "s" }] }],
+      }),
+    ],
   ])("starts in browse mode when storage holds %s", (_label, raw) => {
     store.set(ACTIVE_SESSION_KEY, raw);
     expect(loadActiveSession()).toBeNull();

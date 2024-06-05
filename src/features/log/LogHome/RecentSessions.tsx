@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatDateFull } from "@/shared/lib/date";
-import { newestFirst, sessionCells, sessionPlanKey, sessionPlans, sessionStats, sessionSummary } from "@/domain/sessions";
+import {
+  newestFirst,
+  sessionCells,
+  sessionPlanKey,
+  sessionPlans,
+  sessionStats,
+  sessionSummary,
+} from "@/domain/sessions";
 import { WorkoutSession } from "@/domain/types";
 import { useUnitPrefs } from "@/prefs/unitPrefs";
 import { getDictionary } from "@/i18n/lang";
@@ -47,7 +54,12 @@ function SessionRow({ session, onEdit, savedLabel }: SessionRowProps) {
         <span className="logHomeItemCell logHomeItemNotes">{cells.notes}</span>
       </div>
       {/* The saved row is white, so its pill is outlined black. */}
-      <Button kind="pill" tone={savedLabel ? "outline-black" : "outline-white"} onClick={() => onEdit(session)} aria-label={fill(dict.logHome.editAria, { plan: session.planName, when })}>
+      <Button
+        kind="pill"
+        tone={savedLabel ? "outline-black" : "outline-white"}
+        onClick={() => onEdit(session)}
+        aria-label={fill(dict.logHome.editAria, { plan: session.planName, when })}
+      >
         {dict.common.edit}
       </Button>
     </li>
@@ -86,7 +98,10 @@ export function RecentSessions({ sessions, onEdit, justSaved, empty }: RecentSes
   };
 
   return (
-    <section aria-labelledby="logHomeRecentTitle" className={visible.length ? "logHomeRecent" : "logHomeRecent logHomeRecent--empty"}>
+    <section
+      aria-labelledby="logHomeRecentTitle"
+      className={visible.length ? "logHomeRecent" : "logHomeRecent logHomeRecent--empty"}
+    >
       <div className="logHomeRecentHead">
         <h2 id="logHomeRecentTitle" className="logHomeLabel">
           {d.recentSessions}
@@ -106,13 +121,20 @@ export function RecentSessions({ sessions, onEdit, justSaved, empty }: RecentSes
       ) : (
         <ul ref={listRef} className="logHomeList" role="list">
           {visible.map((s) => (
-            <SessionRow key={s.id} session={s} onEdit={onEdit} savedLabel={s.id === justSaved?.id ? justSaved.label : undefined} />
+            <SessionRow
+              key={s.id}
+              session={s}
+              onEdit={onEdit}
+              savedLabel={s.id === justSaved?.id ? justSaved.label : undefined}
+            />
           ))}
         </ul>
       )}
       {hasMore && (
         <div className="logHomeMoreWrap">
-          <Button kind="secondary" onClick={showMore}>{d.showMore}</Button>
+          <Button kind="secondary" onClick={showMore}>
+            {d.showMore}
+          </Button>
         </div>
       )}
       {paged && !hasMore && <p className="logHomeEnd">{fill(d.allShown, { n: matching.length })}</p>}

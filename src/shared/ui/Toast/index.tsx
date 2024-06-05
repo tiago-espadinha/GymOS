@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { leaveToast } from './leave';
-import './Toast.css';
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { leaveToast } from "./leave";
+import "./Toast.css";
 
 interface ToastProps {
   message: string;
@@ -30,9 +30,9 @@ export function Toast({ message, actionLabel, onAction, onDismiss, inline = fals
       placeAtClick.current = toast?.getBoundingClientRect();
       window.setTimeout(() => (placeAtClick.current = undefined));
     };
-    document.addEventListener('click', record, true);
+    document.addEventListener("click", record, true);
     return () => {
-      document.removeEventListener('click', record, true);
+      document.removeEventListener("click", record, true);
       if (toast) leaveToast(toast, placeAtClick.current);
     };
   }, []);
@@ -50,7 +50,7 @@ export function Toast({ message, actionLabel, onAction, onDismiss, inline = fals
   return (
     <div
       ref={ref}
-      className={`toast${inline ? ' toast--inline' : ''}`}
+      className={`toast${inline ? " toast--inline" : ""}`}
       role="status"
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
@@ -58,11 +58,7 @@ export function Toast({ message, actionLabel, onAction, onDismiss, inline = fals
       onPointerLeave={() => setPaused(false)}
     >
       <span className="toast__message">{message}</span>
-      <button
-        type="button"
-        className="toast__action"
-        onClick={onAction}
-      >
+      <button type="button" className="toast__action" onClick={onAction}>
         {actionLabel}
       </button>
     </div>

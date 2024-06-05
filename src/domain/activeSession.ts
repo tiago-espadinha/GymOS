@@ -41,12 +41,7 @@ export function fromSaved(saved: WorkoutSession): ActiveSession {
 }
 
 export function isLoggedSet(s: Set): boolean {
-  return (
-    parseFloat(s.weight) > 0 ||
-    parseInt(s.reps) > 0 ||
-    Number(s.duration) > 0 ||
-    parseFloat(s.distance || "") > 0
-  );
+  return parseFloat(s.weight) > 0 || parseInt(s.reps) > 0 || Number(s.duration) > 0 || parseFloat(s.distance || "") > 0;
 }
 
 export function hasLoggedSets(session: ActiveSession): boolean {
@@ -70,8 +65,7 @@ export function toWorkoutSession(session: ActiveSession, id: string): WorkoutSes
   };
 }
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 // Storage is untrusted: anything that is not the expected shape means "no
 // session", so a bad value can never trap the user outside the tab bar.
@@ -95,11 +89,7 @@ export function parseActiveSession(raw: unknown): ActiveSession | null {
       typeof ex.name === "string" &&
       Array.isArray(ex.sets) &&
       ex.sets.every(
-        (s) =>
-          isObject(s) &&
-          typeof s.id === "string" &&
-          typeof s.weight === "string" &&
-          typeof s.reps === "string",
+        (s) => isObject(s) && typeof s.id === "string" && typeof s.weight === "string" && typeof s.reps === "string",
       ),
   );
   if (!valid) return null;

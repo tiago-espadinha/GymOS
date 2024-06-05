@@ -21,7 +21,12 @@ export function findRunningRest(exercises: ExerciseLog[], now: number): RunningR
       if (timer && (!latest || timer.startedAt > latest.startedAt)) {
         latest = {
           startedAt: timer.startedAt,
-          rest: { exerciseId: exercise.id, exerciseName: exercise.name, remainingMs: timer.remainingMs, overtimeMs: timer.overtimeMs },
+          rest: {
+            exerciseId: exercise.id,
+            exerciseName: exercise.name,
+            remainingMs: timer.remainingMs,
+            overtimeMs: timer.overtimeMs,
+          },
         };
       }
     }

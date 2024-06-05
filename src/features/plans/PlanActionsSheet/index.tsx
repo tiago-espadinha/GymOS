@@ -19,14 +19,26 @@ export function PlanActionsSheet({ plan, sessions, today, onEdit, onArchive, onC
   const d = getDictionary();
   return (
     <Sheet labelledBy={titleId} onClose={onClose}>
-      <SheetHead titleId={titleId} tone="accent" kicker={d.plans.planWord} title={plan.name}
-        meta={planActionsSummary(plan, sessions, today)} />
+      <SheetHead
+        titleId={titleId}
+        tone="accent"
+        kicker={d.plans.planWord}
+        title={plan.name}
+        meta={planActionsSummary(plan, sessions, today)}
+      />
       <SheetRows>
         <SheetRow title={d.plans.editPlan} hint={d.plans.editHint} hintUnder onClick={() => onEdit(plan)} />
-        <SheetRow title={d.plans.archivePlan} hint={d.plans.archiveHint} hintUnder
-          tone="danger" onClick={() => onArchive(plan)} />
+        <SheetRow
+          title={d.plans.archivePlan}
+          hint={d.plans.archiveHint}
+          hintUnder
+          tone="danger"
+          onClick={() => onArchive(plan)}
+        />
       </SheetRows>
-      <Button kind="secondary" onClick={onClose}>{d.common.close}</Button>
+      <Button kind="secondary" onClick={onClose}>
+        {d.common.close}
+      </Button>
     </Sheet>
   );
 }

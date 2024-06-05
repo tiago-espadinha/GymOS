@@ -25,7 +25,15 @@ interface FinishScreenProps {
   onBack: () => void;
 }
 
-export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, onDownload, onBack }: FinishScreenProps) {
+export function FinishScreen({
+  session,
+  onNotes,
+  onDate,
+  onSave,
+  saveFailures,
+  onDownload,
+  onBack,
+}: FinishScreenProps) {
   const dict = getDictionary();
   const L = dict.finish;
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -42,7 +50,12 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
     { value: totals.exercises, label: plural(getLang(), totals.exercises, dict.count.exercise) },
     { value: totals.sets, label: plural(getLang(), totals.sets, dict.count.set) },
     ...(totals.volume > 0
-      ? [{ value: formatNumber(Math.round(kgTo(totals.volume, units.weight))), label: fill(L.moved, { unit: weightLabel(units.weight) }) }]
+      ? [
+          {
+            value: formatNumber(Math.round(kgTo(totals.volume, units.weight))),
+            label: fill(L.moved, { unit: weightLabel(units.weight) }),
+          },
+        ]
       : []),
   ];
 
@@ -91,11 +104,7 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
 
       <div className="finishActions">
         {/* Keyed on the count, so a refused Try again is announced again. */}
-        {saveFailed && (
-          <SaveFailedAlert key={saveFailures}>
-            {L.saveFailed}
-          </SaveFailedAlert>
-        )}
+        {saveFailed && <SaveFailedAlert key={saveFailures}>{L.saveFailed}</SaveFailedAlert>}
         <div className="field">
           <label htmlFor={notesId} className="field__label">
             {L.notes}
@@ -113,7 +122,9 @@ export function FinishScreen({ session, onNotes, onDate, onSave, saveFailures, o
           {saveFailed ? L.tryAgain : editing ? L.saveChanges : L.saveSession}
         </Button>
         {saveFailed && (
-          <Button kind="secondary" onClick={onDownload}>{L.download}</Button>
+          <Button kind="secondary" onClick={onDownload}>
+            {L.download}
+          </Button>
         )}
       </div>
 

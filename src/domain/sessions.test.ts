@@ -31,7 +31,16 @@ describe("sessionStats", () => {
   });
 
   it("treats blank or non-numeric values as zero volume but still counts the set", () => {
-    expect(sessionStats(session([[{ weight: "", reps: "10" }, { weight: "abc", reps: "" }]]))).toEqual({
+    expect(
+      sessionStats(
+        session([
+          [
+            { weight: "", reps: "10" },
+            { weight: "abc", reps: "" },
+          ],
+        ]),
+      ),
+    ).toEqual({
       sets: 2,
       volume: 0,
     });
@@ -40,7 +49,11 @@ describe("sessionStats", () => {
 
 describe("sessionCells", () => {
   it("splits a row into sets, volume and notes", () => {
-    expect(sessionCells({ sets: 9, volume: 2988.4 }, "Grip\ngave out.")).toEqual({ sets: "9 sets", volume: "2,988 kg", notes: "Grip gave out." });
+    expect(sessionCells({ sets: 9, volume: 2988.4 }, "Grip\ngave out.")).toEqual({
+      sets: "9 sets",
+      volume: "2,988 kg",
+      notes: "Grip gave out.",
+    });
     expect(sessionCells({ sets: 1, volume: 0 })).toEqual({ sets: "1 set", volume: "", notes: "" });
     expect(sessionCells({ sets: 3, volume: 1000 }, "", "lbs").volume).toBe("2,205 lb");
   });

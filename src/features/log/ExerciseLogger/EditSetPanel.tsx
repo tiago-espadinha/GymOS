@@ -23,7 +23,18 @@ interface EditSetPanelProps {
 }
 
 // Outlined fields for a logged set (a time is typed, the rest step), then Save, with Cancel left and Delete right.
-export function EditSetPanel({ set, index, timed, trackWeight, distanceUnit, canSave, onChange, onSave, onDelete, onCancel }: EditSetPanelProps) {
+export function EditSetPanel({
+  set,
+  index,
+  timed,
+  trackWeight,
+  distanceUnit,
+  canSave,
+  onChange,
+  onSave,
+  onDelete,
+  onCancel,
+}: EditSetPanelProps) {
   const L = getDictionary().logSets;
   const n = index + 1;
   return (
@@ -46,7 +57,13 @@ export function EditSetPanel({ set, index, timed, trackWeight, distanceUnit, can
             </span>
           </label>
           {distanceUnit && (
-            <DistanceField setNumber={n} unit={distanceUnit} value={set.distance ?? ""} onChange={(d) => onChange({ ...set, distance: d })} outlined />
+            <DistanceField
+              setNumber={n}
+              unit={distanceUnit}
+              value={set.distance ?? ""}
+              onChange={(d) => onChange({ ...set, distance: d })}
+              outlined
+            />
           )}
         </div>
       ) : (

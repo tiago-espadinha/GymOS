@@ -2,13 +2,7 @@ import { useSyncExternalStore } from "react";
 import { saveToStorage } from "@/data/storage";
 
 /** The accents offered in Settings, in picker order. Their colours live in tokens.css as --accent-<id>. */
-export const ACCENTS = [
-  { id: "amber" },
-  { id: "lime" },
-  { id: "cyan" },
-  { id: "violet" },
-  { id: "red" },
-] as const;
+export const ACCENTS = [{ id: "amber" }, { id: "lime" }, { id: "cyan" }, { id: "violet" }, { id: "red" }] as const;
 
 export type AccentId = (typeof ACCENTS)[number]["id"];
 

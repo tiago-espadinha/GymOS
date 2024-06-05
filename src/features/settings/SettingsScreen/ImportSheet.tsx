@@ -39,7 +39,13 @@ export function ImportSheet({ step, deletes, onAdd, onReplace, onChooseFile, onS
     <Sheet labelledBy={titleId} onClose={onClose}>
       {step.kind === "ready" && (
         <>
-          <SheetHead titleId={titleId} tone="accent-kicker" kicker={s.importFileReady} title={s.restoreBackup} focusTitle />
+          <SheetHead
+            titleId={titleId}
+            tone="accent-kicker"
+            kicker={s.importFileReady}
+            title={s.restoreBackup}
+            focusTitle
+          />
           <FileName name={step.fileName} />
           <p className="sheet__text">{foundText(step.data)}</p>
           <SheetRows>
@@ -58,7 +64,9 @@ export function ImportSheet({ step, deletes, onAdd, onReplace, onChooseFile, onS
               onClick={() => onReplace(step.data)}
             />
           </SheetRows>
-          <Button kind="secondary" onClick={onClose}>{s.cancelImport}</Button>
+          <Button kind="secondary" onClick={onClose}>
+            {s.cancelImport}
+          </Button>
         </>
       )}
       {step.kind === "error" && (
@@ -79,8 +87,12 @@ export function ImportSheet({ step, deletes, onAdd, onReplace, onChooseFile, onS
           <FileName name={step.fileName} />
           <p className="sheet__text">{step.message}</p>
           <p className="sheet__text">{s.nothingChanged}</p>
-          <Button kind="secondary" onClick={onChooseFile}>{s.chooseAnother}</Button>
-          <Button kind="secondary" onClick={onClose}>{d.common.close}</Button>
+          <Button kind="secondary" onClick={onChooseFile}>
+            {s.chooseAnother}
+          </Button>
+          <Button kind="secondary" onClick={onClose}>
+            {d.common.close}
+          </Button>
         </>
       )}
       {step.kind === "done" && (
@@ -101,7 +113,9 @@ export function ImportSheet({ step, deletes, onAdd, onReplace, onChooseFile, onS
           <Button kind="primary" tone="accent" onClick={onSeeStats}>
             {s.seeStats}
           </Button>
-          <Button kind="secondary" onClick={onClose}>{d.common.done}</Button>
+          <Button kind="secondary" onClick={onClose}>
+            {d.common.done}
+          </Button>
         </>
       )}
     </Sheet>

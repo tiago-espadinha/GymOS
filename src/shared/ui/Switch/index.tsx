@@ -1,4 +1,4 @@
-import './Switch.css';
+import "./Switch.css";
 
 interface SwitchProps {
   label: string;
@@ -17,7 +17,7 @@ export function Switch({ label, description, checked, onChange }: SwitchProps) {
       </span>
       <span className="switch__track" aria-hidden="true">
         <span className="switch__thumb" />
-        <span className="switch__state">{checked ? 'On' : 'Off'}</span>
+        <span className="switch__state">{checked ? "On" : "Off"}</span>
       </span>
     </button>
   );

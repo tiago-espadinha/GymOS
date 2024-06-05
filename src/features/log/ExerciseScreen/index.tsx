@@ -60,7 +60,11 @@ export function ExerciseScreen({
             key={ex.id}
             type="button"
             className={`exerciseSegment${current ? " exerciseSegment--current" : finished ? " exerciseSegment--done" : ""}`}
-            aria-label={fill(finished ? L.segmentDone : L.segment, { name: ex.name, n: i + 1, total: exercises.length })}
+            aria-label={fill(finished ? L.segmentDone : L.segment, {
+              name: ex.name,
+              n: i + 1,
+              total: exercises.length,
+            })}
             aria-current={current ? "step" : undefined}
             onClick={() => onOpen(ex.id)}
           />
@@ -87,7 +91,8 @@ export function ExerciseScreen({
     >
       <span className="exerciseNextCardText">
         <span className="exerciseNextCardName">
-          {L.finish}<span className="visuallyHidden">{L.sessionHidden}</span>
+          {L.finish}
+          <span className="visuallyHidden">{L.sessionHidden}</span>
         </span>
       </span>
       <Icon name="arrow-right" size="lg" />
@@ -112,7 +117,11 @@ export function ExerciseScreen({
   const shared = { exercise, onChange, titleId, header, footer: card };
 
   return (
-    <section className={`exerciseScreen${saved ? " exerciseScreen--saved" : ""}`} hidden={hidden} aria-labelledby={titleId}>
+    <section
+      className={`exerciseScreen${saved ? " exerciseScreen--saved" : ""}`}
+      hidden={hidden}
+      aria-labelledby={titleId}
+    >
       {saved ? <SavedSets {...shared} /> : <ExerciseLogger {...shared} history={history} />}
     </section>
   );

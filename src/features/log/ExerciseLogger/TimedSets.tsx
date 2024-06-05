@@ -46,7 +46,10 @@ export function TimedSets(props: TimedSetsProps) {
     if (parseFloat(distance) > 0) logged.distance = storedDistance(distance, units.distance, distanceUnit);
     onChange({
       ...exercise,
-      sets: index < exercise.sets.length ? exercise.sets.map((s, i) => (i === index ? logged : s)) : [...exercise.sets, logged],
+      sets:
+        index < exercise.sets.length
+          ? exercise.sets.map((s, i) => (i === index ? logged : s))
+          : [...exercise.sets, logged],
     });
     if (chainRest && rest) props.onRest(id);
   };

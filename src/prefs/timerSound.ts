@@ -20,9 +20,12 @@ export const TIMER_SOUNDS: Record<TimerSound, { len: number; tones: Tone[] }> = 
   bell: {
     len: 1.9,
     tones: [0, 0.28].flatMap((at) =>
-      [[1, 0.28], [2.0, 0.14], [2.76, 0.1], [5.4, 0.05]].map(([m, peak]) => (
-        { at, f: 620 * m, peak, dur: 1.6 / Math.sqrt(m), attack: 0.003 }
-      )),
+      [
+        [1, 0.28],
+        [2.0, 0.14],
+        [2.76, 0.1],
+        [5.4, 0.05],
+      ].map(([m, peak]) => ({ at, f: 620 * m, peak, dur: 1.6 / Math.sqrt(m), attack: 0.003 })),
     ),
   },
   chime: {
@@ -43,7 +46,8 @@ let current: { id: string; out: GainNode; next?: ReturnType<typeof setTimeout> }
 
 export function unlockAudio() {
   try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const Ctx =
+      window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     context ??= new Ctx();
     // iOS also reports "interrupted" after a call or a spell in the background.
     if (context.state !== "running") void context.resume().catch(() => {});

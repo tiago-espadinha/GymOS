@@ -36,7 +36,11 @@ export function PlanDetail({ id, plan, sessions, today, saved = null, onBack, on
             <Icon name="chevron-left" />
             {d.common.plans}
           </button>
-          {saved && <Button kind="pill" tone="white" onClick={onBack}>{d.common.done}</Button>}
+          {saved && (
+            <Button kind="pill" tone="white" onClick={onBack}>
+              {d.common.done}
+            </Button>
+          )}
         </div>
       )}
       {saved ? (
@@ -46,11 +50,18 @@ export function PlanDetail({ id, plan, sessions, today, saved = null, onBack, on
       ) : (
         <p className="planDetail__kicker">{planDetailKicker(plan, sessions, today)}</p>
       )}
-      <Title id={titleId} className="planDetail__name" tabIndex={-1} aria-describedby={saved ? savedId : undefined}>{plan.name}</Title>
+      <Title id={titleId} className="planDetail__name" tabIndex={-1} aria-describedby={saved ? savedId : undefined}>
+        {plan.name}
+      </Title>
       <p className="planDetail__meta">{planSummary(plan)}</p>
       {plan.desc && <p className="planDetail__desc">{plan.desc}</p>}
       <div className="planDetail__actions">
-        <Button kind="primary" tone="accent" onClick={() => onStart(plan)} aria-label={fill(d.plans.startAria, { name: plan.name })}>
+        <Button
+          kind="primary"
+          tone="accent"
+          onClick={() => onStart(plan)}
+          aria-label={fill(d.plans.startAria, { name: plan.name })}
+        >
           {d.common.start}
         </Button>
         <IconButton
@@ -66,7 +77,9 @@ export function PlanDetail({ id, plan, sessions, today, saved = null, onBack, on
       <ol className="planDetail__exercises">
         {plan.exercises.map((ex, i) => (
           <li key={ex.id} className="planDetail__exercise">
-            <span className="planDetail__number" aria-hidden="true">{i + 1}</span>
+            <span className="planDetail__number" aria-hidden="true">
+              {i + 1}
+            </span>
             <span className="planDetail__exerciseName">{ex.name}</span>
             <span className="planDetail__exerciseMeta">{describeExercise(ex, distance)}</span>
           </li>

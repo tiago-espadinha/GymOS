@@ -3,7 +3,14 @@ import { addedText, foundText, nothingFoundText, plansAndSessions } from "./impo
 
 const data = (plans: number, sessions: number, skippedRows = 0) => ({
   plans: Array.from({ length: plans }, () => ({ id: "", name: "", desc: "", exercises: [] })),
-  sessions: Array.from({ length: sessions }, () => ({ id: "", planId: "", planName: "", date: "", notes: "", exercises: [] })),
+  sessions: Array.from({ length: sessions }, () => ({
+    id: "",
+    planId: "",
+    planName: "",
+    date: "",
+    notes: "",
+    exercises: [],
+  })),
   skippedRows,
 });
 
@@ -14,12 +21,16 @@ describe("import summary text", () => {
   });
 
   it("reports skipped rows", () => {
-    expect(foundText(data(2, 3, 1))).toBe("2 plans and 3 sessions found. 1 row skipped: a column, field or unit was missing or unknown.");
+    expect(foundText(data(2, 3, 1))).toBe(
+      "2 plans and 3 sessions found. 1 row skipped: a column, field or unit was missing or unknown.",
+    );
   });
 
   it("explains an import with nothing in it", () => {
     expect(nothingFoundText(0)).toBe("No plans or sessions found in this file.");
-    expect(nothingFoundText(2)).toBe("No plans or sessions found: 2 rows skipped because a column, field or unit was missing or unknown.");
+    expect(nothingFoundText(2)).toBe(
+      "No plans or sessions found: 2 rows skipped because a column, field or unit was missing or unknown.",
+    );
   });
 
   it("says when an add brought nothing new", () => {

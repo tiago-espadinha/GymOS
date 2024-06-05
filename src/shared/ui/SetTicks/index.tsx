@@ -1,7 +1,7 @@
-import { fill } from '@/i18n/dictionary';
-import { getDictionary } from '@/i18n/lang';
-import { useState } from 'react';
-import './SetTicks.css';
+import { fill } from "@/i18n/dictionary";
+import { getDictionary } from "@/i18n/lang";
+import { useState } from "react";
+import "./SetTicks.css";
 
 interface SetTicksProps {
   total: number;
@@ -25,17 +25,13 @@ export function SetTicks({ total, done, seen = done }: SetTicksProps) {
   }
 
   return (
-    <span
-      role="img"
-      aria-label={fill(getDictionary().setTicks.label, { done, total })}
-      className="set-ticks"
-    >
+    <span role="img" aria-label={fill(getDictionary().setTicks.label, { done, total })} className="set-ticks">
       {Array.from({ length: total }, (_, i) => {
         const filling = fresh && i >= fresh.from && i < fresh.to;
         return (
           <span
             key={i}
-            className={`set-ticks__tick${i < done ? ' set-ticks__tick--done' : ''}${filling ? ' set-ticks__tick--fill' : ''}`}
+            className={`set-ticks__tick${i < done ? " set-ticks__tick--done" : ""}${filling ? " set-ticks__tick--fill" : ""}`}
           />
         );
       })}

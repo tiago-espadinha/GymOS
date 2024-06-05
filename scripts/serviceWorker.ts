@@ -1,32 +1,32 @@
-import { createHash } from 'node:crypto'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
-import type { Plugin } from 'vite'
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import type { Plugin } from "vite";
 
-export const CACHE_PREFIX = 'gymos-'
-const SW_FILE = 'sw.js'
+export const CACHE_PREFIX = "gymos-";
+const SW_FILE = "sw.js";
 
 export interface BuiltFile {
   /** Path relative to the build root, with forward slashes. */
-  path: string
-  content: string | Uint8Array
+  path: string;
+  content: string | Uint8Array;
 }
 
 /** Cache name derived from every built file, so any content change gives a new cache. */
 export function cacheName(files: BuiltFile[]): string {
-  const hash = createHash('sha256')
+  const hash = createHash("sha256");
   for (const file of [...files].sort((a, b) => a.path.localeCompare(b.path))) {
-    hash.update(file.path).update('\0').update(file.content).update('\0')
+    hash.update(file.path).update("\0").update(file.content).update("\0");
   }
-  return CACHE_PREFIX + hash.digest('hex').slice(0, 12)
+  return CACHE_PREFIX + hash.digest("hex").slice(0, 12);
 }
 
 export function precacheUrls(files: BuiltFile[]): string[] {
   return files
     .map((file) => file.path)
-    .filter((path) => path !== SW_FILE && !path.endsWith('.map'))
-    .map((path) => '/' + path)
-    .sort()
+    .filter((path) => path !== SW_FILE && !path.endsWith(".map"))
+    .map((path) => "/" + path)
+    .sort();
 }
 
 /**
@@ -80,36 +80,36 @@ self.addEventListener('fetch', (event) => {
       .then((hit) => hit || fetch(request)),
   )
 })
-`
+`;
 }
 
 function listFiles(dir: string): BuiltFile[] {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => {
-      const full = join(entry.parentPath, entry.name)
-      return { path: relative(dir, full).split(sep).join('/'), content: readFileSync(full) }
-    })
+      const full = join(entry.parentPath, entry.name);
+      return { path: relative(dir, full).split(sep).join("/"), content: readFileSync(full) };
+    });
 }
 
 /** Writes sw.js into the build, precaching the bundle and the public folder. Root hosting assumed. */
 export function serviceWorker(): Plugin {
-  let publicDir = ''
+  let publicDir = "";
   return {
-    name: 'gymos-service-worker',
-    apply: 'build',
+    name: "gymos-service-worker",
+    apply: "build",
     // Run after Vite's HTML plugin has emitted index.html into the bundle.
-    enforce: 'post',
+    enforce: "post",
     configResolved(config) {
-      publicDir = config.publicDir
+      publicDir = config.publicDir;
     },
     generateBundle(_options, bundle) {
       const files: BuiltFile[] = Object.values(bundle).map((item) => ({
         path: item.fileName,
-        content: item.type === 'chunk' ? item.code : item.source,
-      }))
-      if (publicDir) files.push(...listFiles(publicDir))
-      this.emitFile({ type: 'asset', fileName: SW_FILE, source: renderServiceWorker(files) })
+        content: item.type === "chunk" ? item.code : item.source,
+      }));
+      if (publicDir) files.push(...listFiles(publicDir));
+      this.emitFile({ type: "asset", fileName: SW_FILE, source: renderServiceWorker(files) });
     },
-  }
+  };
 }

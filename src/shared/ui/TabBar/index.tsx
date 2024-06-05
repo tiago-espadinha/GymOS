@@ -1,5 +1,5 @@
-import { getDictionary } from '@/i18n/lang';
-import './TabBar.css';
+import { getDictionary } from "@/i18n/lang";
+import "./TabBar.css";
 
 /**
  * Marks the tapped tab to slide the marker in from the tab that was current: where that tab
@@ -10,10 +10,10 @@ function slideFromCurrent(button: HTMLElement | undefined) {
   const bar = button?.parentElement;
   const from = bar?.querySelector<HTMLElement>('[aria-current="page"]');
   if (!button || !bar || !from || from === button) return;
-  bar.querySelectorAll<HTMLElement>('[data-slide]').forEach((tab) => delete tab.dataset.slide);
-  button.style.setProperty('--slide-x', `${from.offsetLeft - button.offsetLeft}px`);
-  button.style.setProperty('--slide-scale', String(from.offsetWidth / button.offsetWidth));
-  button.dataset.slide = '';
+  bar.querySelectorAll<HTMLElement>("[data-slide]").forEach((tab) => delete tab.dataset.slide);
+  button.style.setProperty("--slide-x", `${from.offsetLeft - button.offsetLeft}px`);
+  button.style.setProperty("--slide-scale", String(from.offsetWidth / button.offsetWidth));
+  button.dataset.slide = "";
 }
 
 interface TabBarProps<T extends string> {
@@ -29,7 +29,7 @@ export function TabBar<T extends string>({ tabs, active, onChange }: TabBarProps
         <button
           key={tab.id}
           type="button"
-          aria-current={tab.id === active ? 'page' : undefined}
+          aria-current={tab.id === active ? "page" : undefined}
           className="tab-bar__tab"
           onClick={(event) => {
             slideFromCurrent(event.currentTarget);

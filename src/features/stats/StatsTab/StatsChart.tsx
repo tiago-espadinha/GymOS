@@ -1,7 +1,16 @@
 import { getDictionary } from "@/i18n/lang";
 import type { ComponentProps } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, getNiceTickValues } from "recharts";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  getNiceTickValues,
+} from "recharts";
 import { formatDate } from "@/shared/lib/date";
 import type { StatsPoint } from "@/domain/stats";
 import { lineStart, type Box } from "./chartLayout";
@@ -141,7 +150,15 @@ function PointDot({ cx, cy, index, lastIndex, payload }: DotProps) {
   }
   if (payload?.pr) {
     return (
-      <circle data-kind="pr" cx={cx} cy={cy} r={6} fill="var(--color-bg)" stroke="var(--color-accent)" strokeWidth={3} />
+      <circle
+        data-kind="pr"
+        cx={cx}
+        cy={cy}
+        r={6}
+        fill="var(--color-bg)"
+        stroke="var(--color-accent)"
+        strokeWidth={3}
+      />
     );
   }
   return <circle data-kind="session" cx={cx} cy={cy} r={lastIndex >= DENSE_POINTS ? 3 : 4} fill="var(--color-text)" />;

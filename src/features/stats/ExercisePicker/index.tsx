@@ -1,4 +1,13 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { fill } from "@/i18n/dictionary";
 import { countNoun, getDictionary } from "@/i18n/lang";
 import { Icon, moveListboxFocus, Sheet } from "@/shared/ui";
@@ -27,7 +36,10 @@ interface ExerciseSearchProps {
 function historyText({ count, lastDate }: ReturnType<typeof exerciseHistory>, todayStr: string) {
   const d = getDictionary();
   if (!lastDate) return d.stats.noSessionsYet;
-  return fill(d.stats.sessionsLast, { sessions: countNoun(count, d.count.session), date: formatDayMonth(lastDate, todayStr) });
+  return fill(d.stats.sessionsLast, {
+    sessions: countNoun(count, d.count.session),
+    date: formatDayMonth(lastDate, todayStr),
+  });
 }
 
 /** Cancelling mousedown stops a press from taking focus; the click still follows. */
@@ -37,7 +49,17 @@ const keepFocus = (e: MouseEvent) => e.preventDefault();
  * A search over the exercises. Typing filters by name; Down moves from the
  * field into the list, where arrows move and Enter or Space picks.
  */
-export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabel, autoFocus, keepFocusOnPress, action, placeholder }: ExerciseSearchProps) {
+export function ExerciseSearch({
+  exercises,
+  sessions,
+  selected,
+  onPick,
+  listLabel,
+  autoFocus,
+  keepFocusOnPress,
+  action,
+  placeholder,
+}: ExerciseSearchProps) {
   const d = getDictionary();
   const names = exercises.map((ex) => ex.name);
   const history = useMemo(
@@ -132,7 +154,10 @@ export function ExerciseSearch({ exercises, sessions, selected, onPick, listLabe
   );
 }
 
-interface ExercisePickerProps extends Omit<ExerciseSearchProps, "listLabel" | "autoFocus" | "keepFocusOnPress" | "action" | "placeholder"> {
+interface ExercisePickerProps extends Omit<
+  ExerciseSearchProps,
+  "listLabel" | "autoFocus" | "keepFocusOnPress" | "action" | "placeholder"
+> {
   onClose: () => void;
 }
 
@@ -151,7 +176,12 @@ export function ExercisePicker({ onClose, ...search }: ExercisePickerProps) {
         autoFocus
         keepFocusOnPress
         action={
-          <button type="button" className="sheet__cancel exercisePicker__close" onMouseDown={keepFocus} onClick={onClose}>
+          <button
+            type="button"
+            className="sheet__cancel exercisePicker__close"
+            onMouseDown={keepFocus}
+            onClick={onClose}
+          >
             {d.common.close}
           </button>
         }

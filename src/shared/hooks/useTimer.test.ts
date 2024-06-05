@@ -19,8 +19,7 @@ describe("formatRestClock", () => {
 describe("readElapsedMs", () => {
   const NOW = 1_000_000_000_000;
   let store: Map<string, string>;
-  const put = (state: object) =>
-    store.set("gym:timer:t", JSON.stringify({ targetMs: 30_000, savedAt: NOW, ...state }));
+  const put = (state: object) => store.set("gym:timer:t", JSON.stringify({ targetMs: 30_000, savedAt: NOW, ...state }));
 
   beforeEach(() => {
     store = new Map();

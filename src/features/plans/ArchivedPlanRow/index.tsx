@@ -25,10 +25,20 @@ export function ArchivedPlanRow({ plan, today, onRestore, onDelete }: ArchivedPl
         <span className="planRow__meta">{keepTogether(archivedSummary(plan, today))}</span>
       </span>
       <span className="planRow__actions">
-        <Button kind="pill" tone="outline-white" onClick={() => onRestore(plan)} aria-label={fill(d.restoreAria, { name: plan.name })}>
+        <Button
+          kind="pill"
+          tone="outline-white"
+          onClick={() => onRestore(plan)}
+          aria-label={fill(d.restoreAria, { name: plan.name })}
+        >
           {d.restore}
         </Button>
-        <Button kind="pill" tone="outline-danger" onClick={() => onDelete(plan)} aria-label={fill(d.deleteAria, { name: plan.name })}>
+        <Button
+          kind="pill"
+          tone="outline-danger"
+          onClick={() => onDelete(plan)}
+          aria-label={fill(d.deleteAria, { name: plan.name })}
+        >
           {d.delete}
         </Button>
       </span>

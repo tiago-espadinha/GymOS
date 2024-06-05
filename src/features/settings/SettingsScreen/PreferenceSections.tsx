@@ -5,11 +5,7 @@ import { AccentPicker } from "./AccentPicker";
 import { LanguageRow } from "./LanguageRow";
 import { Section, SettingRow } from "./Section";
 import { TimerSection } from "./TimerSection";
-import {
-  saveUnitPrefs,
-  useUnitPrefs,
-  type UnitPreferences,
-} from "@/prefs/unitPrefs";
+import { saveUnitPrefs, useUnitPrefs, type UnitPreferences } from "@/prefs/unitPrefs";
 
 /** Appearance, Units, Timers and Language. A unit choice the browser refuses to store is undone, so the screen shows what is stored. */
 export function PreferenceSections() {
@@ -58,11 +54,7 @@ export function PreferenceSections() {
             />
           </SettingRow>
         </div>
-        {saveFailures > 0 && (
-          <SaveFailedAlert key={saveFailures}>
-            {d.unitSaveFailed}
-          </SaveFailedAlert>
-        )}
+        {saveFailures > 0 && <SaveFailedAlert key={saveFailures}>{d.unitSaveFailed}</SaveFailedAlert>}
       </Section>
 
       <TimerSection />

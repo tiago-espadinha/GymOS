@@ -78,7 +78,15 @@ const runPlans: TrainingPlan[] = [
     name: "Cardio",
     desc: "",
     exercises: [
-      { id: "r", name: "Run", muscleGroup: "Cardio", category: "cardio", trackingType: "time", trackDistance: true, distanceUnit: "mi" },
+      {
+        id: "r",
+        name: "Run",
+        muscleGroup: "Cardio",
+        category: "cardio",
+        trackingType: "time",
+        trackDistance: true,
+        distanceUnit: "mi",
+      },
       { id: "b", name: "Bike", muscleGroup: "Cardio", category: "cardio", trackingType: "time", trackDistance: true },
     ],
   },
@@ -92,7 +100,12 @@ const runSessions = (weight: string, distance: string, distanceUnit: "km" | "mi"
     notes: "",
     exercises: [
       {
-        id: "r", name: "Run", muscleGroup: "Cardio", category: "cardio", trackingType: "time", distanceUnit,
+        id: "r",
+        name: "Run",
+        muscleGroup: "Cardio",
+        category: "cardio",
+        trackingType: "time",
+        distanceUnit,
         sets: [{ id: "x", weight, reps: "", duration: "1500", distance }],
       },
     ],
@@ -118,7 +131,9 @@ describe("importFromCSV with units", () => {
     const set = setOf(csv);
     expect(weightText(set.weight, "kg")).toBe("100");
     expect(distanceText(set.distance!, "mi", "mi")).toBe("5");
-    expect(exportToCSV(importFromCSV(csv).plans, importFromCSV(csv).sessions, { weight: "lbs", distance: "km" })).toBe(csv);
+    expect(exportToCSV(importFromCSV(csv).plans, importFromCSV(csv).sessions, { weight: "lbs", distance: "km" })).toBe(
+      csv,
+    );
   });
 
   it("converts each row by its own units", () => {
@@ -130,7 +145,11 @@ describe("importFromCSV with units", () => {
       "session,2026-11-17,Push,,Run,Cardio,cardio,time,,,1500,3.1,kg,mi",
     ].join("\n");
     const { sessions } = importFromCSV(csv);
-    expect(sessions[0].exercises[0].sets.map((s) => s.weight)).toEqual(["100", storedWeight("135", "lbs"), storedWeight("135", "lbs")]);
+    expect(sessions[0].exercises[0].sets.map((s) => s.weight)).toEqual([
+      "100",
+      storedWeight("135", "lbs"),
+      storedWeight("135", "lbs"),
+    ]);
     expect(Number(sessions[1].exercises[0].sets[0].distance)).toBeCloseTo(4.98897, 5);
   });
 
@@ -172,7 +191,9 @@ describe("importFromCSV", () => {
     const [session] = imported.sessions;
     expect(session).toMatchObject({ planName: "Push, heavy", date: "2026-11-16", notes: "felt strong" });
     expect(session.planId).toBe(imported.plans[0].id);
-    expect(session.exercises.map((e) => e.sets.map(({ weight, reps, duration }) => ({ weight, reps, duration })))).toEqual([
+    expect(
+      session.exercises.map((e) => e.sets.map(({ weight, reps, duration }) => ({ weight, reps, duration }))),
+    ).toEqual([
       [
         { weight: "60", reps: "10", duration: undefined },
         { weight: "62.5", reps: "8", duration: undefined },
@@ -182,7 +203,7 @@ describe("importFromCSV", () => {
   });
 
   it("round-trips notes and names with line breaks, quotes and commas", () => {
-    const notes = ['line one\nline two', '\nstarts and ends\n', 'said "go", then\r\nwent', ""];
+    const notes = ["line one\nline two", "\nstarts and ends\n", 'said "go", then\r\nwent', ""];
     const multiline: WorkoutSession[] = notes.map((note, i) => ({
       ...sessions[0],
       id: `s${i}`,
@@ -209,14 +230,14 @@ describe("importFromCSV", () => {
   it("keeps a quote inside an unquoted value and padding around a row from merging or skipping rows", () => {
     const csv = [
       UNITLESS_HEADER,
-      'plan,,Push,5\'10" lifter,Bench Press,Chest,strength,reps,,,,',
+      "plan,,Push,5'10\" lifter,Bench Press,Chest,strength,reps,,,,",
       "  session,2026-11-16,Push,,Bench Press,Chest,strength,reps,60,10,,  ",
       "session,2026-11-17,Push,,Bench Press,Chest,strength,reps,62.5,8,,",
     ].join("\n");
     const result = importFromCSV(csv);
 
     expect(result.skippedRows).toBe(0);
-    expect(result.plans[0].desc).toBe('5\'10" lifter');
+    expect(result.plans[0].desc).toBe("5'10\" lifter");
     expect(result.sessions).toHaveLength(2);
   });
 

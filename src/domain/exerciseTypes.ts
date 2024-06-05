@@ -1,11 +1,7 @@
 import { getDictionary } from "@/i18n/lang";
 import { ExerciseCategory, TrackingType } from "./types";
 
-export const EXERCISE_CATEGORIES: ExerciseCategory[] = [
-  "strength",
-  "calisthenics",
-  "cardio",
-];
+export const EXERCISE_CATEGORIES: ExerciseCategory[] = ["strength", "calisthenics", "cardio"];
 
 export const categoryLabel = (category: ExerciseCategory): string => getDictionary().categories[category];
 

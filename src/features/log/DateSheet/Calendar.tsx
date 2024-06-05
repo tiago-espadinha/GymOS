@@ -158,7 +158,17 @@ function Day({ date, chosen, focused, today, outside, onPick, onFocus }: DayProp
 }
 
 /** aria-disabled, not disabled: a focused button that becomes disabled drops focus to the page. */
-function MonthStep({ label, icon, blocked, onStep }: { label: string; icon: IconName; blocked: boolean; onStep: () => void }) {
+function MonthStep({
+  label,
+  icon,
+  blocked,
+  onStep,
+}: {
+  label: string;
+  icon: IconName;
+  blocked: boolean;
+  onStep: () => void;
+}) {
   return (
     <button
       type="button"

@@ -26,13 +26,18 @@ export function ExerciseSummary({ exercise, number, invalid, onExpand }: Exercis
       data-exercise-header={exercise.id}
       onClick={onExpand}
     >
-      <span className="exerciseNumber" aria-hidden="true">{number}</span>
+      <span className="exerciseNumber" aria-hidden="true">
+        {number}
+      </span>
       <span className="exerciseSummaryText">
         <span className={`exerciseSummaryName${name ? "" : " exerciseSummaryName--empty"}`}>
           {name || fill(d.exerciseDefault, { n: number })}
         </span>
         {invalid ? (
-          <span className="exerciseError"><Icon name="warning" />{exerciseNameError()}</span>
+          <span className="exerciseError">
+            <Icon name="warning" />
+            {exerciseNameError()}
+          </span>
         ) : (
           <span className="exerciseSummaryMeta">{describeExercise(exercise, distance)}</span>
         )}

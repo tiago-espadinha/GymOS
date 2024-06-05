@@ -53,7 +53,17 @@ function PlanPreview({ plan }: { plan: TrainingPlan }) {
   );
 }
 
-export function LogHome({ plans, sessions, date, onDateChange, onStart, onEdit, justSaved, onNewPlan, onImport }: LogHomeProps) {
+export function LogHome({
+  plans,
+  sessions,
+  date,
+  onDateChange,
+  onStart,
+  onEdit,
+  justSaved,
+  onNewPlan,
+  onImport,
+}: LogHomeProps) {
   const dict = getDictionary();
   const d = dict.logHome;
   const [planId, setPlanId] = useState("");
@@ -62,9 +72,7 @@ export function LogHome({ plans, sessions, date, onDateChange, onStart, onEdit, 
   // A chosen plan that was archived or deleted meanwhile falls back to the default.
   const plan = activePlans.find((p) => p.id === planId) ?? defaultPlan(activePlans, sessions);
 
-  const emptyRecent = (
-    <p className="logHomeEmptyText">{d.emptyRecent}</p>
-  );
+  const emptyRecent = <p className="logHomeEmptyText">{d.emptyRecent}</p>;
   const hasContent = Boolean(plan) || sessions.length > 0;
 
   return (
@@ -96,20 +104,19 @@ export function LogHome({ plans, sessions, date, onDateChange, onStart, onEdit, 
         <EmptyState
           kicker={d.newSession}
           title={sessions.length ? d.noPlansTitle : d.noSessionsTitle}
-          text={
-            sessions.length
-              ? d.noPlansText
-              : d.noSessionsText
+          text={sessions.length ? d.noPlansText : d.noSessionsText}
+          action={
+            <>
+              <Icon name="plus" />
+              {d.newPlan}
+            </>
           }
-          action={<><Icon name="plus" />{d.newPlan}</>}
           onAction={onNewPlan}
           onImport={onImport}
         />
       )}
 
-      {hasContent && (
-        <RecentSessions sessions={sessions} onEdit={onEdit} justSaved={justSaved} empty={emptyRecent} />
-      )}
+      {hasContent && <RecentSessions sessions={sessions} onEdit={onEdit} justSaved={justSaved} empty={emptyRecent} />}
 
       {open === "plan" && plan && (
         <PlanPicker

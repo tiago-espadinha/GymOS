@@ -30,7 +30,12 @@ export function TimerSoundRow({ sound, repeat, onPick, open, onOpenChange, alert
 
   return (
     <>
-      <button type="button" className="settingsRow settingsSound" aria-haspopup="dialog" onClick={() => onOpenChange(true)}>
+      <button
+        type="button"
+        className="settingsRow settingsSound"
+        aria-haspopup="dialog"
+        onClick={() => onOpenChange(true)}
+      >
         <span className="settingsRowLabel">{d.timerSound}</span>
         <span className="settingsRowValue">{names[sound]}</span>
       </button>

@@ -62,7 +62,9 @@ export function TimedSetBlock(props: TimedSetBlockProps) {
   }, [chainRest, timer.isComplete]);
 
   const name = category === "cardio" ? L.effort : L.hold;
-  const holdTimer = <HoldTimer timer={timer} name={name} setNumber={setNumber} setTotal={setTotal} onDiscard={timer.reset} />;
+  const holdTimer = (
+    <HoldTimer timer={timer} name={name} setNumber={setNumber} setTotal={setTotal} onDiscard={timer.reset} />
+  );
   // While a set is edited the phone hides the hold; the wide split keeps it in its timer half.
   if (props.hidden) return resting ? null : <div className="timedSetWideOnly">{holdTimer}</div>;
 
@@ -81,9 +83,13 @@ export function TimedSetBlock(props: TimedSetBlockProps) {
       {props.heading}
       {timer.isComplete && <p className="timedSetHelp">{L.targetReachedHelp}</p>}
       {choosing && <TargetChoice category={category} targetSec={targetSec} onChange={timer.setTargetSec} />}
-      {distanceUnit && !resting && <DistanceField setNumber={setNumber} unit={distanceUnit} value={distance} onChange={setDistance} />}
+      {distanceUnit && !resting && (
+        <DistanceField setNumber={setNumber} unit={distanceUnit} value={distance} onChange={setDistance} />
+      )}
       {phase === "ready" ? (
-        <Button kind="primary" onClick={startNow}>{fill(resting ? L.startNameNow : L.startName, { name: name.toLowerCase() })}</Button>
+        <Button kind="primary" onClick={startNow}>
+          {fill(resting ? L.startNameNow : L.startName, { name: name.toLowerCase() })}
+        </Button>
       ) : (
         <Button kind="primary" tone="accent" onClick={() => finish()} disabled={heldSec < 1}>
           {phase === "running" ? L.stopAndLog : fill(L.stopAndLogTime, { time: formatClock(timer.elapsedMs) })}

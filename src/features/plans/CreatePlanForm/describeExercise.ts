@@ -16,5 +16,9 @@ function measure(exercise: Exercise, distance: DistanceUnit): string {
 
 /** The subtitle of a collapsed exercise: "Strength · Legs · weight × reps", distance in the unit chosen in Settings. */
 export function describeExercise(exercise: Exercise, distance: DistanceUnit = "km"): string {
-  return [categoryLabel(getExerciseMeta(exercise).category), muscleLabel(exercise.muscleGroup), measure(exercise, distance)].join(" · ");
+  return [
+    categoryLabel(getExerciseMeta(exercise).category),
+    muscleLabel(exercise.muscleGroup),
+    measure(exercise, distance),
+  ].join(" · ");
 }

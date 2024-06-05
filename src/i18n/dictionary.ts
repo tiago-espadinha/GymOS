@@ -20,7 +20,10 @@ export const en = {
     row: { one: "row", other: "rows" },
     personalRecord: { one: "{n} personal record", other: "{n} personal records" },
     stagnationPoint: { one: "{n} stagnation point", other: "{n} stagnation points" },
-    sessionAlreadyHere: { one: "{n} session already here was skipped.", other: "{n} sessions already here were skipped." },
+    sessionAlreadyHere: {
+      one: "{n} session already here was skipped.",
+      other: "{n} sessions already here were skipped.",
+    },
     thingToFix: { one: "{n} thing to fix before saving", other: "{n} things to fix before saving" },
   },
   common: {
@@ -103,7 +106,8 @@ export const en = {
     exercisesHeading: "Exercises · {n}",
     addExercise: "Add exercise",
     exerciseRemoved: "Exercise {n} removed",
-    saveFailed: "This browser refused to store the plan: storage is full or blocked. Your plan is still on this screen. Try again.",
+    saveFailed:
+      "This browser refused to store the plan: storage is full or blocked. Your plan is still on this screen. Try again.",
     tryAgain: "Try again",
     saveChanges: "Save changes",
     savePlan: "Save plan",
@@ -292,7 +296,8 @@ export const en = {
     editingDot: "Editing ·",
     sessionDate: "Session date: ",
     done: "Done",
-    saveFailed: "This browser refused to store the session: storage is full or blocked. Your sets are still on this screen. Try again, or download them so nothing is lost.",
+    saveFailed:
+      "This browser refused to store the session: storage is full or blocked. Your sets are still on this screen. Try again, or download them so nothing is lost.",
     notes: "Notes · optional",
     notesPlaceholder: "How did it go? Any PRs or setbacks?",
     moved: "{unit} moved",
@@ -372,7 +377,10 @@ export const en = {
     down: "Down {amount}",
     beatsPrevious: "{gain} on your previous best ({figure}, {date}).",
     nothingLoggedTitle: "Nothing logged yet",
-    inPlans: { one: "{name} is in {n} plan but has no saved sets.", other: "{name} is in {n} plans but has no saved sets." },
+    inPlans: {
+      one: "{name} is in {n} plan but has no saved sets.",
+      other: "{name} is in {n} plans but has no saved sets.",
+    },
     noSavedSets: "{name} has no saved sets.",
     nothingLoggedHint: "Log it in a session and your last, best and trend show up here.",
     metric: "Metric",
@@ -418,17 +426,20 @@ export const en = {
     cyan: "Cyan",
     violet: "Violet",
     red: "Red",
-    accentSaveFailed: "The browser refused to store your accent, so it was left as it was. Free some space and try again.",
+    accentSaveFailed:
+      "The browser refused to store your accent, so it was left as it was. Free some space and try again.",
     units: "Units",
     weight: "Weight",
     weightUnit: "Weight unit",
     distance: "Distance",
     distanceUnit: "Distance unit",
-    unitSaveFailed: "The browser refused to store your unit choice, so it was left as it was. Free some space and try again.",
+    unitSaveFailed:
+      "The browser refused to store your unit choice, so it was left as it was. Free some space and try again.",
     timers: "Timers",
     restAfterSet: "Rest after a set",
     restFor: "{name} rest",
-    timerSaveFailed: "The browser refused to store your timer choice, so it was left as it was. Free some space and try again.",
+    timerSaveFailed:
+      "The browser refused to store your timer choice, so it was left as it was. Free some space and try again.",
     restAfterHolds: "Rest after holds",
     restAfterHoldsHint: "A hold ends at its target and rests. Not cardio.",
     sound: "Sound",
@@ -445,7 +456,8 @@ export const en = {
     language: "Language",
     appLanguage: "App language",
     languageDevice: "Device",
-    languageSaveFailed: "The browser refused to store your language, so it was left as it was. Free some space and try again.",
+    languageSaveFailed:
+      "The browser refused to store your language, so it was left as it was. Free some space and try again.",
     data: "Data",
     onThisDevice: "On this device",
     export: "Export",
@@ -454,7 +466,8 @@ export const en = {
     deleteAll: "Delete all data",
     deleteKicker: "Delete for good",
     deleteTitle: "Delete all data?",
-    deleteText: "{what} are removed from this device and can't be restored. Your accent, units and timer settings stay.",
+    deleteText:
+      "{what} are removed from this device and can't be restored. Your accent, units and timer settings stay.",
     exportFirst: "Export a backup first",
     deleteConfirm: "Delete everything",
     aboutHint: "Data stays on this device",
@@ -480,7 +493,8 @@ export const en = {
     found: "{counts} found",
     foundSkipped: "{found}. {rows} skipped: a column, field or unit was missing or unknown.",
     nothingFound: "No plans or sessions found in this file.",
-    nothingFoundSkipped: "No plans or sessions found: {rows} skipped because a column, field or unit was missing or unknown.",
+    nothingFoundSkipped:
+      "No plans or sessions found: {rows} skipped because a column, field or unit was missing or unknown.",
     nothingNew: "Nothing new: every plan and session was already here.",
     added: "Added {counts}.",
     addedWithSkipped: "{added} {skipped}",

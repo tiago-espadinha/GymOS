@@ -1,5 +1,5 @@
-import type { ComponentProps } from 'react';
-import './Button.css';
+import type { ComponentProps } from "react";
+import "./Button.css";
 
 /**
  * One button, three shapes (`kind`), each with its own tones:
@@ -20,30 +20,26 @@ import './Button.css';
  *   outline-danger: outlined in the danger colour (Delete).
  */
 interface Tones {
-  primary: 'light' | 'dark' | 'accent';
-  secondary: 'default' | 'danger';
-  pill: 'accent' | 'white' | 'outline-white' | 'outline-black' | 'outline-danger';
+  primary: "light" | "dark" | "accent";
+  secondary: "default" | "danger";
+  pill: "accent" | "white" | "outline-white" | "outline-black" | "outline-danger";
 }
 
 export type ButtonKind = keyof Tones;
 
 const DEFAULT_TONE: { [K in ButtonKind]: Tones[K] } = {
-  primary: 'light',
-  secondary: 'default',
-  pill: 'white',
+  primary: "light",
+  secondary: "default",
+  pill: "white",
 };
 
 type KindProps = { [K in ButtonKind]: { kind: K; tone?: Tones[K] } }[ButtonKind];
 
-type ButtonProps = KindProps & Omit<ComponentProps<'button'>, 'className' | 'style'>;
+type ButtonProps = KindProps & Omit<ComponentProps<"button">, "className" | "style">;
 
-export function Button({ kind, tone, type = 'button', children, ...rest }: ButtonProps) {
+export function Button({ kind, tone, type = "button", children, ...rest }: ButtonProps) {
   return (
-    <button
-      {...rest}
-      type={type}
-      className={`button button--${kind} button--${kind}-${tone ?? DEFAULT_TONE[kind]}`}
-    >
+    <button {...rest} type={type} className={`button button--${kind} button--${kind}-${tone ?? DEFAULT_TONE[kind]}`}>
       {children}
     </button>
   );

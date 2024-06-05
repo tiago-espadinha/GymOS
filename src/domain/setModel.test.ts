@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ExerciseLog, Set, WorkoutSession } from "./types";
-import {
-  allExercisesDone,
-  currentSetIndex,
-  lastTimeSets,
-  logDraft,
-  seedDraft,
-  virtualSetId,
-} from "./setModel";
+import { allExercisesDone, currentSetIndex, lastTimeSets, logDraft, seedDraft, virtualSetId } from "./setModel";
 
 let n = 0;
 const set = (over: Partial<Set> = {}): Set => ({ id: `s${n++}`, weight: "", reps: "", ...over });

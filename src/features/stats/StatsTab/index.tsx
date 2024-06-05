@@ -102,10 +102,7 @@ function Stat({ kicker, point, shown, todayStr, best }: StatProps) {
       </span>
       <span className="statsStatValue">
         {/* 112px, shrunk so long figures such as a five-digit total fit their column. */}
-        <span
-          className="statsStatFigure"
-          style={{ fontSize: `min(var(--text-stat), calc(100cqi / ${ems}))` }}
-        >
+        <span className="statsStatFigure" style={{ fontSize: `min(var(--text-stat), calc(100cqi / ${ems}))` }}>
           {figure}
         </span>
         {unit && <span className="statsStatUnit">{unit}</span>}
@@ -152,7 +149,9 @@ function EmptyExercise({
       <Heading id={titleId} className="statsNoSessionsTitle">
         {s.nothingLoggedTitle}
       </Heading>
-      <p className="statsNoSessionsText">{where} {s.nothingLoggedHint}</p>
+      <p className="statsNoSessionsText">
+        {where} {s.nothingLoggedHint}
+      </p>
       <Button kind="primary" tone="accent" onClick={onGoToLog}>
         {s.goToLog}
       </Button>
@@ -259,12 +258,17 @@ export function StatsTab({
         <EmptyState
           kicker={s.title}
           title={s.emptyTitle}
-          text={
-            hasPlans
-              ? s.emptyWithPlans
-              : s.emptyNoPlans
+          text={hasPlans ? s.emptyWithPlans : s.emptyNoPlans}
+          action={
+            hasPlans ? (
+              s.goToLog
+            ) : (
+              <>
+                <Icon name="plus" />
+                {s.newPlan}
+              </>
+            )
           }
-          action={hasPlans ? s.goToLog : <><Icon name="plus" />{s.newPlan}</>}
           onAction={hasPlans ? onGoToLog : onNewPlan}
           onImport={onImport}
         />
@@ -275,7 +279,11 @@ export function StatsTab({
   const detail = (
     <>
       {figures && (
-        <MetricInfo key={selected.name} label={metricLabel(metric)} text={metricInfo(resolveBranch(meta), metric, meta.timeGoal)}>
+        <MetricInfo
+          key={selected.name}
+          label={metricLabel(metric)}
+          text={metricInfo(resolveBranch(meta), metric, meta.timeGoal)}
+        >
           <SegmentedControl
             label={s.metric}
             options={metricOptions.map((m) => ({ value: m, label: metricLabel(m) }))}
@@ -295,7 +303,12 @@ export function StatsTab({
       ) : (
         <>
           <div className="statsRow" ref={statsRef}>
-            <Stat kicker={s.last} point={figures.last} shown={latestPR ? [figures.last] : [figures.last, figures.best]} todayStr={todayStr} />
+            <Stat
+              kicker={s.last}
+              point={figures.last}
+              shown={latestPR ? [figures.last] : [figures.last, figures.best]}
+              todayStr={todayStr}
+            />
             {latestPR ? (
               <NewPRStat
                 gain={fill(higherIsBetter ? s.up : s.down, {
@@ -305,7 +318,13 @@ export function StatsTab({
                 todayStr={todayStr}
               />
             ) : (
-              <Stat kicker={s.best} point={figures.best} shown={[figures.last, figures.best]} todayStr={todayStr} best />
+              <Stat
+                kicker={s.best}
+                point={figures.best}
+                shown={[figures.last, figures.best]}
+                todayStr={todayStr}
+                best
+              />
             )}
           </div>
 
